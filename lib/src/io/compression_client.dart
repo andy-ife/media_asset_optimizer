@@ -45,6 +45,7 @@ class CompressionClient {
   double compressImage(String path) {
     final input = ImageFile(filePath: path, rawBytes: fs.readAsBytes(path));
 
+    // consider creating an ImageTranscoder so this can be mocked
     final output = compress(ImageFileConfiguration(
         input: input, config: Configuration(jpgQuality: _imageQuality)));
 
