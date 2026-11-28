@@ -46,3 +46,4 @@
 38. ~~Add topics, homepage, repository, issue_tracker to pubspec.yaml~~
 39. Test svgs
 40. Clean up App().start(). It is doing too much setup work
+41. Improve test structure. It's highly disorganized

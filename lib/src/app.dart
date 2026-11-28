@@ -56,6 +56,9 @@ class App {
 
       String? outputPath = cli.outputPath;
       if (outputPath != null) {
+        if (!fs.directoryExists(outputPath)) {
+          fs.createDir(outputPath);
+        }
         if (!fs.isDirectory(outputPath)) {
           throw IsAFileException(outputPath);
         }
