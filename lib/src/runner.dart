@@ -44,7 +44,7 @@ class Runner {
         }
       case CliMode.dryRun:
         {
-          await dryRun();
+          dryRun();
           break;
         }
       case CliMode.none:
@@ -54,7 +54,7 @@ class Runner {
     }
   }
 
-  Future<void> dryRun() async {
+  void dryRun() {
     final compressResult = compressor.analyze();
 
     printer.printDryRunAnalysis(compressResult);

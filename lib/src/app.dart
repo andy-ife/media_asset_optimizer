@@ -34,7 +34,7 @@ class App {
   late final FileSystemClient fs;
   late final Console console;
 
-  void start(List<String> args) async {
+  Future<void> start(List<String> args) async {
     fs.cleanupOnAppExit(onExit: () {
       cleanup();
     });
@@ -45,9 +45,9 @@ class App {
         console.printInfo('Changed project root to: ${fs.projectRoot}');
       }
 
-      final scanner = AssetUsageScanner(fs: fs);
+      final scanner = AssetUsageScanner(fs: fs, console: console);
 
-      final cli = Cli();
+      final cli = Cli(console: console);
       final cliMode = cli.start(args);
 
       if (cliMode == CliMode.none) {
@@ -89,15 +89,15 @@ class App {
           cliMode: cliMode,
           singleFile: cli.singleFile,
           compressor: AssetCompressor(
-              allAssets: allAssets,
-              fs: fs,
-              client: CompressionClient(
-                quality: cli.quality,
-                outputPath: cli.outputPath,
-              )),
-          printer: AnalysisPrinter(
+            allAssets: allAssets,
             fs: fs,
-          ));
+            client: CompressionClient(
+              quality: cli.quality,
+              outputPath: cli.outputPath,
+            ),
+            console: console,
+          ),
+          printer: AnalysisPrinter(fs: fs, console: console));
 
       await runner.run();
     } catch (e) {

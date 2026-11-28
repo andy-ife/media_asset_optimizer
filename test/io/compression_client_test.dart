@@ -31,14 +31,7 @@ void main() {
         'example/web/icons/Icon-192.png',
       )).readAsBytesSync();
 
-      when(() => fs.isWindows).thenReturn(false);
-      when(() => fs.isMacOS).thenReturn(false);
-      when(() => fs.isLinux).thenReturn(true);
-      when(() => fs.fileExists(any())).thenReturn(true);
       when(() => fs.readAsBytes(any())).thenReturn(imageBytes);
-      when(() => fs.writeAsBytes(any(), any())).thenAnswer((_) {});
-      when(() => fs.createFile(any())).thenAnswer((_) {});
-      when(() => fs.deleteSync(any())).thenAnswer((_) {});
       when(() => fs.lengthSync(any())).thenAnswer((invocation) {
         final path = invocation.positionalArguments.first as String;
         return path == smallerFile ? 40 : 100;

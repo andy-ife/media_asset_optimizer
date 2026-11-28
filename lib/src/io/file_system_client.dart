@@ -18,16 +18,16 @@ class FileSystemClient {
   final List<String> ignoredDirs; // folders to ignore during code search
 
   void _findProjectRoot() {
-    var dir = Directory.current;
+    var dir = currentDir;
     while (true) {
-      final pubspecFile = File(p.join(dir.path, 'pubspec.yaml'));
-      if (pubspecFile.existsSync()) {
-        projectRoot = dir.path;
-        pubspecPath = pubspecFile.path;
+      final pubspecPath = p.join(currentDir, 'pubspec.yaml');
+      if (fileExists(pubspecPath)) {
+        projectRoot = currentDir;
+        this.pubspecPath = pubspecPath;
         return;
       }
-      final parentDir = dir.parent;
-      if (parentDir.path == dir.path) {
+      final parentDir = getParentDir(dir);
+      if (parentDir == dir) {
         throw ProjectRootNotFoundException();
       }
       dir = parentDir;
@@ -135,6 +135,10 @@ class FileSystemClient {
   }
 
   String get currentDir => Directory.current.path;
+
+  String getParentDir(String path) {
+    return Directory(path).parent.path;
+  }
 
   Set<String> getFilesRecursivelyRelative(String dirPath) {
     final files = <String>{};

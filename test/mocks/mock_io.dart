@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:media_asset_optimizer/src/io/compression_client.dart';
 import 'package:media_asset_optimizer/src/io/console.dart';
 import 'package:media_asset_optimizer/src/io/file_system_client.dart';
@@ -6,6 +8,7 @@ import 'package:mocktail/mocktail.dart';
 import 'sample_data.dart';
 
 class MockFileSystemClient extends Mock implements FileSystemClient {
+  /// Every [MockFileSystemClient] stubs commonly used methods by default
   MockFileSystemClient() {
     _registerDefaultFsStubs(this);
   }
@@ -24,10 +27,26 @@ class MockConsole extends Mock implements Console {
 }
 
 void _registerDefaultFsStubs(MockFileSystemClient fs) {
+  registerFallbackValue(Uint8List(0));
+  when(() => fs.isWindows).thenReturn(false);
+  when(() => fs.isMacOS).thenReturn(false);
+  when(() => fs.isLinux).thenReturn(true);
   when(() => fs.projectRoot).thenReturn(SAMPLE_PROJECT_ROOT);
+  when(() => fs.currentDir).thenReturn(SAMPLE_PROJECT_ROOT);
   when(() => fs.ignoredDirs).thenReturn(SAMPLE_IGNORED_DIRS);
   when(() => fs.fileExists(any())).thenAnswer((_) => true);
   when(() => fs.lengthSync(any())).thenAnswer((_) => 20);
+  when(() => fs.writeAsBytes(any(), any())).thenAnswer((_) {});
+  when(() => fs.createFile(any())).thenAnswer((_) {});
+  when(() => fs.deleteSync(any())).thenAnswer((_) {});
+  when(() => fs.directoryExists(any())).thenAnswer((_) => true);
+  when(() => fs.exitApp(any())).thenAnswer((_) {});
+  when(() => fs.getFilesRecursivelyRelative(any())).thenAnswer((_) => {});
+  when(() => fs.isDirectory(any())).thenReturn(false);
+  when(() => fs.isFile(any())).thenReturn(false);
+  when(() => fs.cleanupOnAppExit(onExit: any(named: 'onExit')))
+      .thenAnswer((_) {});
+  when(() => fs.createDir(any())).thenAnswer((_) {});
 }
 
 void _registerDefaultCompressionClientStubs(MockCompressionClient client) {
@@ -44,6 +63,10 @@ void _registerDefaultConsoleStubs(MockConsole console) {
   when(() => console.printHint(any())).thenAnswer((_) {});
   when(() => console.buildTree(any())).thenAnswer((_) => {});
   when(() => console.printWarning(any())).thenAnswer((_) {});
+  when(() => console.resetConsole()).thenAnswer((_) {});
+  when(() => console.printSelect(
+      message: any(named: 'message'),
+      optionsAndHints: any(named: 'optionsAndHints'))).thenAnswer((_) => 0);
 }
 
 void stubPrintLoading<T>(MockConsole console) {
