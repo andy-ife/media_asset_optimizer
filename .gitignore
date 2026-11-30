@@ -9,10 +9,7 @@ pubspec.lock
 # FVM Version Cache
 .fvm/
 
-# C++, Obj-C code
-*.cpp
-*.mm
-CMakeLists.txt
+# C++, Obj-C builds
 build/
 
 # VS code settings
