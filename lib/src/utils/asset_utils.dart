@@ -1,3 +1,4 @@
+import 'package:media_asset_optimizer/src/io/file_system_client.dart';
 import 'package:path/path.dart' as p;
 
 enum AssetType { image, video, audio, unkown }
@@ -55,4 +56,10 @@ class AssetUtils {
           : isAudio(path)
               ? AssetType.audio
               : AssetType.unkown;
+
+  static bool isCurrentlyUnsupported(String path, FileSystemClient fs) {
+    final extension = p.extension(path).toLowerCase();
+    if (extension == '.webp' || extension == '.svg') return true;
+    return false;
+  }
 }

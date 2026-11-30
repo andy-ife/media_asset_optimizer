@@ -1,5 +1,6 @@
 import 'package:media_asset_optimizer/src/io/file_system_client.dart';
 import 'package:media_asset_optimizer/src/exception/file_exception.dart';
+import 'package:path/path.dart' as p;
 
 class FfmpegTranscoder {
   /// Uses pre-installed ffmpeg binary on the user's system
@@ -25,23 +26,24 @@ class FfmpegTranscoder {
         (21 + (85 - normalizedQuality) * (30 / 84)).round().clamp(0, 51);
     final audioBitrate = (normalizedQuality * 1.5).round().clamp(32, 320);
 
+    final isWebm = p.extension(outputPath).toLowerCase() == '.webm';
+
     final command = ffmpegPath ?? 'ffmpeg';
     final args = [
       '-y',
       '-i',
       inputPath,
       '-c:v',
-      'libx264',
-      '-preset',
-      'slow',
+      isWebm ? 'libvpx-vp9' : 'libx264',
+      ...(isWebm ? ['-cpu-used', '2'] : ['-preset', 'slow']),
       '-crf',
       '$crf',
       '-c:a',
-      'libmp3lame',
+      isWebm ? 'libopus' : 'libmp3lame',
       '-ar',
-      '44100',
+      isWebm ? '48000' : '44100',
       '-sample_fmt',
-      's16p',
+      isWebm ? 's16' : 's16p',
       '-b:a',
       '${audioBitrate}k',
       outputPath
