@@ -38,6 +38,7 @@ class AssetUtils {
     '.ogg',
     '.opus',
     '.wav',
+    '.aac'
   ];
 
   static bool isImage(String path) =>

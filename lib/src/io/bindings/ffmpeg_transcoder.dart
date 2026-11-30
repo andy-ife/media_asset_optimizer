@@ -26,7 +26,23 @@ class FfmpegTranscoder {
         (21 + (85 - normalizedQuality) * (30 / 84)).round().clamp(0, 51);
     final audioBitrate = (normalizedQuality * 1.5).round().clamp(32, 320);
 
-    final isWebm = p.extension(outputPath).toLowerCase() == '.webm';
+    final extension = p.extension(outputPath).toLowerCase();
+    final isWebm = extension == '.webm';
+    final isAac = extension == '.aac';
+    final isOgg = extension == '.ogg';
+
+    final audioCodec = isWebm
+        ? 'libopus'
+        : isAac
+            ? 'aac'
+            : isOgg
+                ? 'libvorbis'
+                : 'libmp3lame';
+    final sampleFormat = isWebm
+        ? 's16'
+        : (isAac || isOgg)
+            ? 'fltp'
+            : 's16p';
 
     final command = ffmpegPath ?? 'ffmpeg';
     final args = [
@@ -39,11 +55,11 @@ class FfmpegTranscoder {
       '-crf',
       '$crf',
       '-c:a',
-      isWebm ? 'libopus' : 'libmp3lame',
+      audioCodec,
       '-ar',
       isWebm ? '48000' : '44100',
       '-sample_fmt',
-      isWebm ? 's16' : 's16p',
+      sampleFormat,
       '-b:a',
       '${audioBitrate}k',
       outputPath

@@ -6,7 +6,7 @@ sealed class FileException implements Exception {
   @override
   String toString() =>
       message ??
-      'A file error has occured. Please ensure all input paths are valid';
+      'A file error has occured. Please ensure all input paths are valid or try increasing the quality';
 }
 
 class GeneralFileException extends FileException {

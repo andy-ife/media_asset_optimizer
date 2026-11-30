@@ -51,13 +51,13 @@ void main() {
       ]);
     });
 
-    test('uses AV1 + Opus settings for .webm outputs', () {
+    test('uses VP9 + Opus settings for .webm outputs', () {
       expect(transcode('videos/clip.webm'), [
         '-y',
         '-i',
         'videos/clip',
         '-c:v',
-        'libaom-av1',
+        'libvpx-vp9',
         '-cpu-used',
         '2',
         '-crf',
@@ -74,9 +74,59 @@ void main() {
       ]);
     });
 
-    test('recognizes .webm outputs regardless of case', () {
-      expect(transcode('videos/clip.WEBM'), contains('libaom-av1'));
+    test('uses AAC settings for .aac outputs', () {
+      expect(transcode('audio/clip.aac'), [
+        '-y',
+        '-i',
+        'videos/clip',
+        '-c:v',
+        'libx264',
+        '-preset',
+        'slow',
+        '-crf',
+        '21',
+        '-c:a',
+        'aac',
+        '-ar',
+        '44100',
+        '-sample_fmt',
+        'fltp',
+        '-b:a',
+        '128k',
+        'audio/clip.aac',
+      ]);
+    });
+
+    test('uses Vorbis settings for .ogg outputs', () {
+      expect(transcode('audio/clip.ogg'), [
+        '-y',
+        '-i',
+        'videos/clip',
+        '-c:v',
+        'libx264',
+        '-preset',
+        'slow',
+        '-crf',
+        '21',
+        '-c:a',
+        'libvorbis',
+        '-ar',
+        '44100',
+        '-sample_fmt',
+        'fltp',
+        '-b:a',
+        '128k',
+        'audio/clip.ogg',
+      ]);
+    });
+
+    test('recognizes special extensions regardless of case', () {
+      expect(transcode('videos/clip.WEBM'), contains('libvpx-vp9'));
       expect(transcode('videos/clip.WEBM'), contains('libopus'));
+      expect(transcode('audio/clip.AAC'), contains('aac'));
+      expect(transcode('audio/clip.AAC'), contains('fltp'));
+      expect(transcode('audio/clip.OGG'), contains('libvorbis'));
+      expect(transcode('audio/clip.OGG'), contains('fltp'));
     });
   });
 }
