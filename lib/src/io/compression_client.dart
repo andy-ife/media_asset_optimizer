@@ -1,3 +1,6 @@
+import 'dart:isolate';
+
+import 'package:media_asset_optimizer/src/exception/file_exception.dart';
 import 'package:media_asset_optimizer/src/io/bindings/av_transcoder.dart';
 import 'package:media_asset_optimizer/src/io/bindings/ffmpeg_transcoder.dart';
 import 'package:media_asset_optimizer/src/io/bindings/mf_transcoder.dart';
@@ -10,28 +13,39 @@ import 'package:image_compression/image_compression.dart';
 
 class CompressionClient {
   CompressionClient({
-    FileSystemClient? fs,
+    required this.fs,
     this.quality,
     this.outputPath,
     this.ffmpegPath,
-  }) {
-    this.fs = fs ?? FileSystemClient();
-    if (this.fs.isWindows) {
+  });
+
+  Future<CompressionClient> init() async {
+    final packageUri =
+        Uri.parse('package:media_asset_optimizer/media_asset_optimizer.dart');
+    final resolvedUri = await Isolate.resolvePackageUri(packageUri);
+    if (resolvedUri == null) {
+      // this shouldn't happen
+      throw UnexpectedFileException(
+          message: 'Could not resolve package path for media_asset_optimizer');
+    }
+    final resolvedPath = p.dirname(resolvedUri.path);
+    final nativeLibsPath = p.join(resolvedPath, '..', 'native_libs');
+
+    if (fs.isWindows) {
       mft = MfTranscoder(
-          dllPath: p.join(
-              this.fs.projectRoot, 'native_libs/windows/mf_transcoder.dll'));
-    } else if (this.fs.isMacOS) {
+          dllPath: p.join(nativeLibsPath, 'windows/mf_transcoder.dll'));
+    } else if (fs.isMacOS) {
       avt = AvTranscoder(
-          dllPath: p.join(
-              this.fs.projectRoot, 'native_libs/macOS/av_transcoder.dylib'));
-    } else if (this.fs.isLinux) {
+          dllPath: p.join(nativeLibsPath, 'macOS/av_transcoder.dylib'));
+    } else if (fs.isLinux) {
       fft = FfmpegTranscoder(ffmpegPath: ffmpegPath);
     } else {
       throw UnsupportedPlatformException(null);
     }
+    return this;
   }
 
-  late final FileSystemClient fs;
+  final FileSystemClient fs;
 
   /// File quality from 1 (smallest file) to 100 (best quality).
   ///

@@ -96,9 +96,9 @@ void main() {
       verifyNever(() => defaultFs.writeAsBytes(any(), any()));
     });
 
-    test('correct transcoder is used for Windows and Linux', () {
+    test('correct transcoder is used for Windows and Linux', () async {
       when(() => defaultFs.isWindows).thenReturn(true);
-      final winClient = CompressionClient(fs: defaultFs);
+      final winClient = await CompressionClient(fs: defaultFs).init();
 
       expect(winClient.mft, isNotNull);
       expect(winClient.avt, isNull);
@@ -106,7 +106,7 @@ void main() {
 
       when(() => defaultFs.isMacOS).thenReturn(true);
       when(() => defaultFs.isWindows).thenReturn(false);
-      final macClient = CompressionClient(fs: defaultFs);
+      final macClient = await CompressionClient(fs: defaultFs).init();
 
       expect(macClient.mft, isNull);
       expect(macClient.avt, isNotNull);
@@ -125,10 +125,11 @@ void main() {
           quality: 49)).called(1);
     });
 
-    test('fft uses the ffmpegPath if passed', () {
+    test('fft uses the ffmpegPath if passed', () async {
       // don't use getClient() here
       final client =
-          CompressionClient(fs: defaultFs, ffmpegPath: '/usr/bin/ffmpeg');
+          await CompressionClient(fs: defaultFs, ffmpegPath: '/usr/bin/ffmpeg')
+              .init();
       client.compressVideoOrAudio('assets/logo.png');
 
       expect(client.fft, isNotNull);

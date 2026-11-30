@@ -103,11 +103,12 @@ class App {
           compressor: AssetCompressor(
             allAssets: allAssets,
             fs: fs,
-            client: CompressionClient(
+            client: await CompressionClient(
+              fs: fs,
               quality: cli.quality,
               outputPath: cli.outputPath,
               ffmpegPath: cli.ffmpegPath,
-            ),
+            ).init(),
             console: console,
           ),
           printer: AnalysisPrinter(fs: fs, console: console));
