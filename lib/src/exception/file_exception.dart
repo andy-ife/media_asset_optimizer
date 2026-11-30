@@ -10,7 +10,7 @@ sealed class FileException implements Exception {
 }
 
 class UnexpectedFileException extends FileException {
-  const UnexpectedFileException({required String message});
+  const UnexpectedFileException({super.message});
 
   @override
   String toString() => message ?? super.toString();
