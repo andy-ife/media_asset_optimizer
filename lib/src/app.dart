@@ -11,19 +11,6 @@ import 'package:media_asset_optimizer/src/io/console.dart';
 import 'package:path/path.dart' as p;
 import 'package:collection/collection.dart';
 
-const test_asset_reference2 = 'test_pic2.jpg';
-const test_asset_reference3 = 'test_vid1.mp4';
-const test_asset_reference4 = 'test_aud1.mp3';
-const test_asset_reference5 = 'test_vid3.mkv';
-const test_asset_ref6 = 'test_aud2.mp3';
-const test_asset_ref7 = 'test_pic1.bmp';
-const test_asset_ref8 = 'test_pic3.png';
-const test_asset_ref9 = 'test_pic4.tif';
-const test_asset_ref10 = 'test_pic5.gif';
-const test_asset_ref11 = 'test_pic6.webp';
-const test_asset_ref12 = 'test_pic7.avif';
-const test_asset_ref13 = 'test_vid2.webm';
-
 class App {
   App({FileSystemClient? fs, Console? console, Cli? cli}) {
     this.fs = fs ??
