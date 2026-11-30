@@ -113,7 +113,13 @@ class FfmpegNotFoundException extends TranscoderException {
   const FfmpegNotFoundException(super.osCode);
   @override
   String toString() =>
-      'Ffmpeg not found. Please download ffmpeg and add it to your PATH or specify `ffmpegPath` as an argument\nhttps://ffmpeg.org/download.html';
+      'Ffmpeg not found. Please download ffmpeg and add it to the PATH environment variable or specify `ffmpeg-path` as an argument\nhttps://ffmpeg.org/download.html';
+}
+
+class InvalidFfmpegPathException extends TranscoderException {
+  const InvalidFfmpegPathException(super.osCode);
+  @override
+  String toString() => 'Ffmpeg not found at the specified path';
 }
 
 class FfmpegTranscodingFailedException extends TranscoderException {

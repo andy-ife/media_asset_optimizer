@@ -25,6 +25,7 @@ dependencies:
   image_compression: ^1.0.5
   ffi: ^2.2.0
   interact_cli: ^2.4.0
+  collection: ^1.19.1
 
 dev_dependencies:
   lints: ^6.0.0

@@ -91,5 +91,17 @@ void main() {
       expect(cli.singleFile, 'assets/logo.png');
       expect(cli.outputPath, p.join('out', 'compressed'));
     });
+
+    test('parses the ffmpeg flag', () {
+      const folder = '/usr/bin/';
+      final cli = Cli(console: mockConsole);
+      expect(
+        cli.start(['--all', '--ffmpeg-path', folder]),
+        CliMode.compressAll,
+      );
+      expect(cli.ffmpegPath, p.join('/', 'usr', 'bin'));
+      expect(cli.start(['-a', '-p', folder]), CliMode.compressAll);
+      expect(cli.ffmpegPath, p.join('/', 'usr', 'bin'));
+    });
   });
 }

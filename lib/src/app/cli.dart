@@ -18,7 +18,8 @@ enum CliMode {
 enum CliArgs {
   quality('quality', 'q'),
   singleFile('single-file', 'f'),
-  outputPath('output-path', 'o');
+  outputPath('output-path', 'o'),
+  ffmpegPath('ffmpeg-path', 'p');
 
   const CliArgs(this.name, this.abbr);
 
@@ -41,6 +42,7 @@ class Cli {
   /// Path to a single asset to compress instead of scanning the project.
   String? singleFile;
   String? outputPath;
+  String? ffmpegPath;
 
   CliMode start(List<String> arguments) {
     final parser = ArgParser()
@@ -78,6 +80,11 @@ class Cli {
         CliArgs.outputPath.name,
         abbr: CliArgs.outputPath.abbr,
         valueHelp: 'path/to/output/folder',
+      )
+      ..addOption(
+        CliArgs.ffmpegPath.name,
+        abbr: CliArgs.ffmpegPath.abbr,
+        valueHelp: 'path/to/ffmpeg',
       );
 
     ArgResults argResults;
@@ -114,6 +121,12 @@ class Cli {
     final outputPath = rawOutputPath?.trim();
     if (outputPath != null && outputPath.isNotEmpty) {
       this.outputPath = p.normalize(outputPath);
+    }
+
+    final rawFfmpegPath = argResults[CliArgs.ffmpegPath.name] as String?;
+    final ffmpegPath = rawFfmpegPath?.trim();
+    if (ffmpegPath != null && ffmpegPath.isNotEmpty) {
+      this.ffmpegPath = p.normalize(ffmpegPath);
     }
 
     final rawSingleFile = argResults[CliArgs.singleFile.name] as String?;

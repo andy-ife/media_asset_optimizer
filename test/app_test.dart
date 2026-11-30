@@ -1,6 +1,8 @@
 import 'package:media_asset_optimizer/src/app.dart';
 import 'package:media_asset_optimizer/src/app/asset_usage_scanner.dart';
+import 'package:media_asset_optimizer/src/app/cli.dart';
 import 'package:media_asset_optimizer/src/exception/file_exception.dart';
+import 'package:media_asset_optimizer/src/exception/transcoder_exception.dart';
 import 'package:media_asset_optimizer/src/io/file_system_client.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:test/test.dart';
@@ -21,7 +23,7 @@ void main() {
     when(() => fs.currentDir).thenReturn(projectRoot);
     stubPrintLoading<Set<String>>(console);
 
-    test('rejects a file in place of an output directory', () async {
+    test('throws if output path is a file instead of directory', () async {
       when(() => fs.isDirectory(any())).thenAnswer((_) => false);
       when(() => fs.isFile(any())).thenAnswer((_) => true);
       await App(fs: fs, console: console)
@@ -82,6 +84,49 @@ void main() {
       verify(() => console.printError(
           NotRelativeToProjectRootException('/path/not/contain/project/root')
               .toString())).called(1);
+    });
+
+    test('if ffmpegPath is valid, it is used normally', () async {
+      final fs = MockFileSystemClient();
+      final cli = Cli(console: console);
+      final ffmpegPath = '/usr/bin';
+      when(() => fs.isDirectory(ffmpegPath)).thenAnswer((_) => true);
+      when(() => fs.getFilesRecursivelyRelative(ffmpegPath)).thenAnswer(
+          (_) => {'/usr/bin/ffmpeg', '/usr/bin/ffprobe', '/usr/bin/some_bin'});
+
+      await App(fs: fs, console: console, cli: cli)
+          .start(['-a', '--ffmpeg-path', ffmpegPath]);
+      expect(cli.ffmpegPath, '$ffmpegPath/ffmpeg');
+    });
+    test(
+        'if ffmpegPath is directory, ffmpeg must be found in it or its subdirs',
+        () async {
+      final fs = MockFileSystemClient();
+      final ffmpegPath = '/usr/bin';
+      when(() => fs.isDirectory(ffmpegPath)).thenAnswer((_) => true);
+      when(() => fs.getFilesRecursivelyRelative(ffmpegPath))
+          .thenAnswer((_) => {});
+      await App(
+        fs: fs,
+        console: console,
+      ).start(['-a', '--ffmpeg-path', ffmpegPath]);
+      verify(() =>
+              console.printError(InvalidFfmpegPathException(null).toString()))
+          .called(1);
+    });
+
+    test('if ffmpegPath is a file, it must be a valid ffmpeg binary', () async {
+      final fs = MockFileSystemClient();
+      final ffmpegPath = '/usr/bin/wrong_bin';
+      when(() => fs.isDirectory(ffmpegPath)).thenAnswer((_) => false);
+      when(() => fs.isFile(ffmpegPath)).thenAnswer((_) => true);
+      await App(
+        fs: fs,
+        console: console,
+      ).start(['-a', '--ffmpeg-path', ffmpegPath]);
+      verify(() =>
+              console.printError(InvalidFfmpegPathException(null).toString()))
+          .called(1);
     });
   });
 }

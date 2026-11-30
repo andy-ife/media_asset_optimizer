@@ -2,12 +2,14 @@ import 'package:media_asset_optimizer/src/app/analysis_printer.dart';
 import 'package:media_asset_optimizer/src/app/asset_compressor.dart';
 import 'package:media_asset_optimizer/src/app/asset_usage_scanner.dart';
 import 'package:media_asset_optimizer/src/exception/file_exception.dart';
+import 'package:media_asset_optimizer/src/exception/transcoder_exception.dart';
 import 'package:media_asset_optimizer/src/io/compression_client.dart';
 import 'package:media_asset_optimizer/src/runner.dart';
 import 'package:media_asset_optimizer/src/io/file_system_client.dart';
 import 'package:media_asset_optimizer/src/app/cli.dart';
 import 'package:media_asset_optimizer/src/io/console.dart';
 import 'package:path/path.dart' as p;
+import 'package:collection/collection.dart';
 
 const test_asset_reference2 = 'test_pic2.jpg';
 const test_asset_reference3 = 'test_vid1.mp4';
@@ -23,16 +25,18 @@ const test_asset_ref12 = 'test_pic7.avif';
 const test_asset_ref13 = 'test_vid2.webm';
 
 class App {
-  App({FileSystemClient? fs, Console? console}) {
+  App({FileSystemClient? fs, Console? console, Cli? cli}) {
     this.fs = fs ??
         FileSystemClient(
           ignoredDirs: ['test', 'build'],
         );
     this.console = console ?? Console();
+    this.cli = cli ?? Cli(console: console);
   }
 
   late final FileSystemClient fs;
   late final Console console;
+  late final Cli cli;
 
   Future<void> start(List<String> args) async {
     fs.cleanupOnAppExit(onExit: () {
@@ -47,7 +51,6 @@ class App {
 
       final scanner = AssetUsageScanner(fs: fs, console: console);
 
-      final cli = Cli(console: console);
       final cliMode = cli.start(args);
 
       if (cliMode == CliMode.none) {
@@ -74,6 +77,25 @@ class App {
         }
       }
 
+      String? ffmpegPath = cli.ffmpegPath;
+      if (ffmpegPath != null && fs.isLinux) {
+        String? ffmpeg;
+        if (fs.isDirectory(ffmpegPath)) {
+          final files = fs.getFilesRecursivelyRelative(ffmpegPath);
+          ffmpeg = files.firstWhereOrNull(
+            (e) => p.basename(e) == 'ffmpeg',
+          );
+        } else if (fs.isFile(ffmpegPath) &&
+            p.basename(ffmpegPath) == 'ffmpeg') {
+          ffmpeg = ffmpegPath;
+        }
+
+        if (ffmpeg == null) {
+          throw InvalidFfmpegPathException(null);
+        }
+        cli.ffmpegPath = ffmpeg;
+      }
+
       final Set<String> allAssets;
       if (cliMode == CliMode.compressFile) {
         // A single file does not need the whole project scanned.
@@ -97,6 +119,7 @@ class App {
             client: CompressionClient(
               quality: cli.quality,
               outputPath: cli.outputPath,
+              ffmpegPath: cli.ffmpegPath,
             ),
             console: console,
           ),

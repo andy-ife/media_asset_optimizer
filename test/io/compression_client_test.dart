@@ -1,7 +1,5 @@
 import 'dart:io';
 import 'dart:typed_data';
-
-import 'package:media_asset_optimizer/src/io/bindings/ffmpeg_transcoder.dart';
 import 'package:media_asset_optimizer/src/io/compression_client.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:path/path.dart' as p;
@@ -11,7 +9,7 @@ import '../mocks/mock_io.dart';
 
 void main() {
   group('CompressionClient', () {
-    late MockFileSystemClient fs;
+    late MockFileSystemClient defaultFs;
     late MockFfmpegTranscoder transcoder;
     late Uint8List imageBytes;
     late String smallerFile;
@@ -22,7 +20,7 @@ void main() {
     });
 
     setUp(() {
-      fs = MockFileSystemClient();
+      defaultFs = MockFileSystemClient();
       transcoder = MockFfmpegTranscoder();
       transcodedTo.clear();
       smallerFile = '';
@@ -31,13 +29,13 @@ void main() {
         'example/web/icons/Icon-192.png',
       )).readAsBytesSync();
 
-      when(() => fs.readAsBytes(any())).thenReturn(imageBytes);
-      when(() => fs.lengthSync(any())).thenAnswer((invocation) {
+      when(() => defaultFs.readAsBytes(any())).thenReturn(imageBytes);
+      when(() => defaultFs.lengthSync(any())).thenAnswer((invocation) {
         final path = invocation.positionalArguments.first as String;
         return path == smallerFile ? 40 : 100;
       });
       when(() => transcoder.transcode(
-            fs: fs,
+            fs: defaultFs,
             inputPath: any(named: 'inputPath'),
             outputPath: any(named: 'outputPath'),
             quality: any(named: 'quality'),
@@ -47,13 +45,17 @@ void main() {
       });
     });
 
-    CompressionClient getClient(
-        {String? outputPath, MockFileSystemClient? curFs, int? quality}) {
+    CompressionClient getClient({
+      String? outputPath,
+      MockFileSystemClient? fs,
+      int? quality,
+      String? ffmpegPath,
+    }) {
       final client = CompressionClient(
-        fs: curFs ?? fs,
-        outputPath: outputPath,
-        quality: quality,
-      );
+          fs: fs ?? defaultFs,
+          outputPath: outputPath,
+          quality: quality,
+          ffmpegPath: ffmpegPath);
       client.fft = transcoder;
       return client;
     }
@@ -61,15 +63,14 @@ void main() {
     test('overwrites the original image when no output path is set', () {
       getClient().compressImage('assets/logo.png');
 
-      verify(() =>
-              fs.writeAsBytes('assets/logo.png', any(that: isA<Uint8List>())))
-          .called(1);
+      verify(() => defaultFs.writeAsBytes(
+          'assets/logo.png', any(that: isA<Uint8List>()))).called(1);
     });
 
     test('saves compressed image into output path', () {
       getClient(outputPath: 'out/compressed').compressImage('assets/logo.png');
 
-      verify(() => fs.writeAsBytes(
+      verify(() => defaultFs.writeAsBytes(
           'out/compressed/logo.png', any(that: isA<Uint8List>()))).called(1);
     });
 
@@ -83,8 +84,8 @@ void main() {
 
       expect(saved, 60);
       expect(transcodedTo, [target]);
-      verifyNever(() => fs.writeAsBytes('videos/intro.mp4', any()));
-      verifyNever(() => fs.deleteSync(any()));
+      verifyNever(() => defaultFs.writeAsBytes('videos/intro.mp4', any()));
+      verifyNever(() => defaultFs.deleteSync(any()));
     });
 
     test('leaves the original alone when transcoding saves no space', () {
@@ -92,20 +93,20 @@ void main() {
           .compressVideoOrAudio('videos/intro.mp4');
 
       expect(saved, 0);
-      verifyNever(() => fs.writeAsBytes(any(), any()));
+      verifyNever(() => defaultFs.writeAsBytes(any(), any()));
     });
 
     test('correct transcoder is used for Windows and Linux', () {
-      when(() => fs.isWindows).thenReturn(true);
-      final winClient = CompressionClient(fs: fs);
+      when(() => defaultFs.isWindows).thenReturn(true);
+      final winClient = CompressionClient(fs: defaultFs);
 
       expect(winClient.mft, isNotNull);
       expect(winClient.avt, isNull);
       expect(winClient.fft, isNull);
 
-      when(() => fs.isMacOS).thenReturn(true);
-      when(() => fs.isWindows).thenReturn(false);
-      final macClient = CompressionClient(fs: fs);
+      when(() => defaultFs.isMacOS).thenReturn(true);
+      when(() => defaultFs.isWindows).thenReturn(false);
+      final macClient = CompressionClient(fs: defaultFs);
 
       expect(macClient.mft, isNull);
       expect(macClient.avt, isNotNull);
@@ -113,17 +114,26 @@ void main() {
     });
 
     test('transcodes video/audio with the correct quality', () {
-      final client = getClient(curFs: fs, quality: 49);
+      final client = getClient(fs: defaultFs, quality: 49);
       client.compressVideoOrAudio('assets/logo.png');
 
       expect(client.fft, isNotNull);
       verify(() => client.fft!.transcode(
-          fs: fs,
+          fs: defaultFs,
           inputPath: 'assets/logo.png',
-          outputPath: '${fs.projectRoot}/.dart_tool/.temp/logo.png',
+          outputPath: '${defaultFs.projectRoot}/.dart_tool/.temp/logo.png',
           quality: 49)).called(1);
+    });
+
+    test('fft uses the ffmpegPath if passed', () {
+      // don't use getClient() here
+      final client =
+          CompressionClient(fs: defaultFs, ffmpegPath: '/usr/bin/ffmpeg');
+      client.compressVideoOrAudio('assets/logo.png');
+
+      expect(client.fft, isNotNull);
+      expect(client.fft!.ffmpegPath, '/usr/bin/ffmpeg');
+      verify(() => defaultFs.runProcess('/usr/bin/ffmpeg', any())).called(1);
     });
   });
 }
-
-class MockFfmpegTranscoder extends Mock implements FfmpegTranscoder {}

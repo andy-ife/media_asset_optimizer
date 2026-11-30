@@ -5,7 +5,8 @@ class FfmpegTranscoder {
   /// Uses pre-installed ffmpeg binary on the user's system
   ///
   /// If ffmpeg is missing, transcoding fails
-  const FfmpegTranscoder({String? ffmpegPath});
+  const FfmpegTranscoder({this.ffmpegPath});
+  final String? ffmpegPath;
 
   /// Write the output to a temp file.
   /// Do not pass the same path as inputPath and outputPath
@@ -24,7 +25,7 @@ class FfmpegTranscoder {
         (21 + (85 - normalizedQuality) * (30 / 84)).round().clamp(0, 51);
     final audioBitrate = (normalizedQuality * 1.5).round().clamp(32, 320);
 
-    final command = 'ffmpeg';
+    final command = ffmpegPath ?? 'ffmpeg';
     final args = [
       '-y',
       '-i',

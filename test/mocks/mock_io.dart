@@ -1,5 +1,6 @@
 import 'dart:typed_data';
 
+import 'package:media_asset_optimizer/src/io/bindings/ffmpeg_transcoder.dart';
 import 'package:media_asset_optimizer/src/io/compression_client.dart';
 import 'package:media_asset_optimizer/src/io/console.dart';
 import 'package:media_asset_optimizer/src/io/file_system_client.dart';
@@ -26,6 +27,8 @@ class MockConsole extends Mock implements Console {
   }
 }
 
+class MockFfmpegTranscoder extends Mock implements FfmpegTranscoder {}
+
 void _registerDefaultFsStubs(MockFileSystemClient fs) {
   registerFallbackValue(Uint8List(0));
   when(() => fs.isWindows).thenReturn(false);
@@ -47,6 +50,7 @@ void _registerDefaultFsStubs(MockFileSystemClient fs) {
   when(() => fs.cleanupOnAppExit(onExit: any(named: 'onExit')))
       .thenAnswer((_) {});
   when(() => fs.createDir(any())).thenAnswer((_) {});
+  when(() => fs.runProcess(any(), any())).thenAnswer((_) => FsProcessResult(0));
 }
 
 void _registerDefaultCompressionClientStubs(MockCompressionClient client) {

@@ -9,7 +9,12 @@ import 'package:path/path.dart' as p;
 import 'package:image_compression/image_compression.dart';
 
 class CompressionClient {
-  CompressionClient({FileSystemClient? fs, this.quality, this.outputPath}) {
+  CompressionClient({
+    FileSystemClient? fs,
+    this.quality,
+    this.outputPath,
+    this.ffmpegPath,
+  }) {
     this.fs = fs ?? FileSystemClient();
     if (this.fs.isWindows) {
       mft = MfTranscoder(
@@ -20,7 +25,7 @@ class CompressionClient {
           dllPath: p.join(
               this.fs.projectRoot, 'native_libs/macOS/av_transcoder.dylib'));
     } else if (this.fs.isLinux) {
-      fft = FfmpegTranscoder();
+      fft = FfmpegTranscoder(ffmpegPath: ffmpegPath);
     } else {
       throw UnsupportedPlatformException(null);
     }
@@ -33,6 +38,7 @@ class CompressionClient {
   /// Each media type keeps its own default when this is null.
   final int? quality;
   final String? outputPath;
+  final String? ffmpegPath;
 
   AvTranscoder? avt;
   MfTranscoder? mft;

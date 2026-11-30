@@ -7,7 +7,7 @@
 5. ~~Display results by Root assets, Android, iOS, macOS, Windows, and Linux sections~~
 6. ~~Add getters to assetCleaner and assetCompressor. These are what assetAnalyzer, assetDoctor and others should use to access the cleaner's/compressor's properties~~
 7. ~~Add error handling to app.dart~~
-8. Add support for passing projectRoot and ignoredDirs in app.dart arguments
+8. ~~Add support for passing projectRoot and ignoredDirs in app.dart arguments~~
 9. ~~Improve organisation/location of some files/deps~~
 10. ~~Consider Move the complex work from app.dart to file_utils~~
 11. ~~Add analysis cli mode~~
@@ -47,3 +47,6 @@
 39. Test svgs
 40. Clean up App().start(). It is doing too much setup work
 41. Improve test structure. It's highly disorganized
+42. Add all commonly used mobile app asset formats. Some common ones are missing
+43. Fix webm transcoding for ffmpeg
+44. Fix mp3 transcoding for macOS
