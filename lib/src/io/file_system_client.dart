@@ -151,7 +151,7 @@ class FileSystemClient {
         }
       }
     } catch (e) {
-      throw GeneralFileException(message: e.toString());
+      throw UnexpectedFileException(message: e.toString());
     }
     return files;
   }

@@ -9,8 +9,8 @@ sealed class FileException implements Exception {
       'A file error has occured. Please ensure all input paths are valid or try increasing the quality';
 }
 
-class GeneralFileException extends FileException {
-  const GeneralFileException({required String message});
+class UnexpectedFileException extends FileException {
+  const UnexpectedFileException({required String message});
 
   @override
   String toString() => message ?? super.toString();

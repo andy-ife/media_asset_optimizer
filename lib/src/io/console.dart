@@ -157,7 +157,7 @@ class Console {
       ).interact();
     } catch (e) {
       resetConsole();
-      throw GeneralFileException(message: e.toString());
+      throw UnexpectedFileException(message: e.toString());
     }
   }
 
@@ -193,7 +193,7 @@ class Console {
       ).interact();
     } catch (e) {
       resetConsole();
-      throw GeneralFileException(message: e.toString());
+      throw UnexpectedFileException(message: e.toString());
     }
   }
 

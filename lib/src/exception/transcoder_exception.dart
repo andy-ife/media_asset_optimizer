@@ -152,7 +152,7 @@ class IsADirectoryException extends TranscoderException {
 TranscoderException getTranscoderException(
     dynamic code, int? osCode, FileSystemClient fs) {
   if (code is Exception) {
-    throw GeneralFileException(message: code.toString());
+    throw UnexpectedFileException(message: code.toString());
   } else if (code is int) {
     if (fs.isWindows) {
       late final TranscoderException error;
