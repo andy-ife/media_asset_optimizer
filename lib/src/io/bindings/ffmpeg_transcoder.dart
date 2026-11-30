@@ -39,7 +39,7 @@ class FfmpegTranscoder {
       '-c:a',
       'libmp3lame',
       '-ar',
-      '22050',
+      '44100',
       '-sample_fmt',
       's16p',
       '-b:a',

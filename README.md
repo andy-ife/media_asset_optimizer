@@ -1,5 +1,71 @@
-### Media Asset Optimizer
+# Media Asset Optimizer
 
 Reduce your app size
 
-Clean up unused assets and compress the ones you use. Handles images, audio, video, json, fonts, xml, yaml, text and frag files.
+A simple package that goes through every asset in the assets folders and optimizes them using common compression techniques. Handles images, video, and audio files.
+
+# Features
+
+- Compresses images, video, and audio in one pass
+- Compress all assets, choose what to skip, or preview savings with a dry run
+- Tune quality (`--quality`) or optimize just one file (`--single-file`)
+- Optional output folder keeps your originals untouched
+- No extra setup on Windows/macOS; Linux uses your installed ffmpeg
+
+# How it works
+Files are retrieved from the assets folder, android res, and iOS assets folders. Video files are reencoded into H.264 + MP3 or AV1 + Opus. For audio files, bitrate, sample rate, and bit depth are reduced (Defaults: 128kbps, 44kHz, 16-bit) and they are reencoded into MP3. This is usually enough to reduce the size of most media files while maintaining quality. Note that you can override these defaults via the `--quality` flag.
+
+# Requirements
+
+## Development platform
+
+### Windows, macOS
+If you are developing on Windows or macOS, the package uses the in-built multimedia processing libraries [MediaFoundation](https://learn.microsoft.com/en-us/windows/win32/medfound/microsoft-media-foundation-sdk) and [AVFoundation](https://developer.apple.com/av-foundation/) respectively, so no setup is needed. Just add the package and run.
+
+### Linux
+On Linux, since there are so many distros and configurations, an in-built library may not always be available. Therefore, the package relies on a user-installed [ffmpeg](https://ffmpeg.org) binary. You can download it [here](https://ffmpeg.org/download.html) and add it to the PATH environment variable, or pass `--ffmpeg-path` as a CLI arg.
+
+# Usage
+
+Add the package as a dev dependency:
+
+```yaml
+dev_dependencies:
+  media_asset_optimizer: ^1.0.0
+```
+
+Then run it from your project root:
+
+```sh
+dart run media_asset_optimizer
+```
+
+When run without a flag, an interactive CLI is shown. Alternatively, you can run it with flags:
+
+```sh
+dart run media_asset_optimizer --all      # compress every media asset
+dart run media_asset_optimizer --select   # choose which assets to skip. Compress others
+dart run media_asset_optimizer --dry-run  # shows which files will be affected
+```
+
+Some useful extras:
+
+```sh
+dart run media_asset_optimizer -a -q 80                          # quality: 1 = smallest, 100 = best
+dart run media_asset_optimizer -f assets/audio/alarm.mp3         # compress one file
+dart run media_asset_optimizer -a -o build/optimized             # save to a folder inside your project
+dart run media_asset_optimizer -a -p /usr/bin/ffmpeg             # Linux: point to ffmpeg if it isn't on PATH
+```
+
+Run `dart run media_asset_optimizer --help` for the full list of flags.
+
+<b>Note:</b> Ensure that you use a backup/version control system so that the changes can be reversed if needed. Alternatively, you can pass an `--output-path` where the outputs will be stored, and prevent overwriting the originals.
+
+# Motivation
+Android performs limited image optimization during a release build, but audio and video files are untouched. iOS does not perform optimization on any kind of media during App Store builds. It's easy to lose track of asset size as a project grows, but you can usually gain some good savings by simply compressing them.
+
+Recently, I was able to cut down the size of one of my apps by 18% by manually compressing audio files (used for alarm ringtones). This led me build this package to automate the process for my own needs as well as others'. This package could easily be a Python script, but I thought it would be cool to make a small Dart package. Hopefully it helps a fellow developer!
+
+# Contributing
+Contributions are welcome. Please see [CONTRIBUTING.md](./CONTRIBUTING.md) if you would like to contribute to the project.
+

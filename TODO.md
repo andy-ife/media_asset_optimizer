@@ -48,5 +48,8 @@
 40. Clean up App().start(). It is doing too much setup work
 41. Improve test structure. It's highly disorganized
 42. Add all commonly used mobile app asset formats. Some common ones are missing
-43. Fix webm transcoding for ffmpeg
-44. Fix mp3 transcoding for macOS
+43. Add support for and/or Fix these file formats for ALL transcoders:
+ - image: png, jpeg, webp, gif, svg
+ - video: webm, mov
+ - audio: aac, wav, ogg, mp3
+45. When run in -a mode, show the default values for quality, output path (something like 'WARNING: This will overwrite these files'), and ffmpeg (if Linux)
