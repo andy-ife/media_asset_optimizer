@@ -1,0 +1,1 @@
+cp -t ./assets ~/FlutterProjects/asset_doctor_test/*
