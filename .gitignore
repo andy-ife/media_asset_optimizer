@@ -10,7 +10,12 @@ pubspec.lock
 .fvm/
 
 # C++, Obj-C builds
-build/
+native_libs/macOS/build/
+native_libs/windows/build/
+
+# Third-party source/build artifacts
+native_libs/shared/third_party/src/
+native_libs/shared/third_party/install/
 
 # VS code settings
 .vscode/

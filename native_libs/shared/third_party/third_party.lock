@@ -1,0 +1,4 @@
+libvpx v1.16.0
+  source: https://github.com/webmproject/libvpx/archive/refs/tags/v1.16.0.tar.gz
+  sha256: 1233be48c1a2d24abb7b3c2f868830e0b2fe84eaf92c73e54112b2f81c72283a
+  notes: built via ./configure for arm64-darwin20-gcc and x86_64-darwin20-gcc, lipo -> universal/libvpx.a
