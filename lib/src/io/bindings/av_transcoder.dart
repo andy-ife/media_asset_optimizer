@@ -30,13 +30,31 @@ class AvTranscoder {
       {required String inputPath,
       required String outputPath,
       int quality = 85}) {
+    return _run('av_transcode_to_h264_mp3', inputPath, outputPath, quality);
+  }
+
+  /// Write the output to a temp file.
+  /// Do not pass the same path as inputPath and outputPath.
+  ({int status, int hresult}) transcodeAudio(
+      {required String inputPath,
+      required String outputPath,
+      int quality = 85}) {
+    return _run('av_transcode_audio', inputPath, outputPath, quality);
+  }
+
+  ({int status, int hresult}) _run(
+    String symbol,
+    String inputPath,
+    String outputPath,
+    int quality,
+  ) {
     assert(inputPath != outputPath,
         'Do not pass the same path as inputPath and outputPath');
 
     final lib =
         DynamicLibrary.open(dllPath ?? 'native_libs/macOS/av_transcoder.dylib');
-    final transcoder = lib.lookupFunction<AvTranscoderNative, AvTranscoderDart>(
-        'av_transcode_to_h264_mp3');
+    final transcoder =
+        lib.lookupFunction<AvTranscoderNative, AvTranscoderDart>(symbol);
 
     final inputPtr = inputPath.toNativeUtf8();
     final outputPtr = outputPath.toNativeUtf8();

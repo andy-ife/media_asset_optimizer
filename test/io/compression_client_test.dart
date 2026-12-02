@@ -143,6 +143,73 @@ void main() {
       verifyNever(() => defaultFs.writeAsBytes('videos/intro.webm', any()));
     });
 
+    test('uses the Ogg media core for .ogg files', () {
+      final mct = MockMediaCoreTranscoder();
+      when(() => mct.transcodeOgg(
+            inputPath: any(named: 'inputPath'),
+            outputPath: any(named: 'outputPath'),
+            quality: any(named: 'quality'),
+          )).thenAnswer((invocation) {
+        transcodedTo.add(invocation.namedArguments[#outputPath] as String);
+        return (status: 0, hresult: 0);
+      });
+
+      final outputDir = p.join('out', 'compressed');
+      final target = p.join(outputDir, 'track.ogg');
+      smallerFile = target;
+
+      final client = getClient(outputPath: outputDir)..mct = mct;
+      final saved = client.compressVideoOrAudio('audio/track.ogg');
+
+      expect(saved, 60);
+      expect(transcodedTo, [target]);
+      verify(() => mct.transcodeOgg(
+            inputPath: 'audio/track.ogg',
+            outputPath: target,
+            quality: 85,
+          )).called(1);
+      verifyNever(() => mct.transcode(
+            inputPath: any(named: 'inputPath'),
+            outputPath: any(named: 'outputPath'),
+            quality: any(named: 'quality'),
+          ));
+    });
+
+    test('uses the macOS audio transcoder for MP3, AAC and WAV', () {
+      when(() => defaultFs.isMacOS).thenReturn(true);
+      when(() => defaultFs.isLinux).thenReturn(false);
+
+      final avt = MockAvTranscoder();
+      when(() => avt.transcodeAudio(
+            inputPath: any(named: 'inputPath'),
+            outputPath: any(named: 'outputPath'),
+            quality: any(named: 'quality'),
+          )).thenAnswer((_) => (status: 0, hresult: 0));
+
+      final outputDir = p.join('out', 'compressed');
+      final client = getClient(outputPath: outputDir)..avt = avt;
+
+      for (final name in ['track.mp3', 'track.aac', 'track.wav']) {
+        final target = p.join(outputDir, name);
+        smallerFile = target;
+
+        final saved = client.compressVideoOrAudio('audio/$name');
+
+        expect(saved, 60);
+        verify(() => avt.transcodeAudio(
+              inputPath: 'audio/$name',
+              outputPath: target,
+              quality: 85,
+            )).called(1);
+      }
+
+      verifyNever(() => avt.transcode(
+            inputPath: any(named: 'inputPath'),
+            outputPath: any(named: 'outputPath'),
+            quality: any(named: 'quality'),
+          ));
+    });
+
     test('transcodes video/audio with the correct quality', () {
       final client = getClient(fs: defaultFs, quality: 49);
       client.compressVideoOrAudio('assets/logo.png');

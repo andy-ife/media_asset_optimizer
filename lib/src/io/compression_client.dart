@@ -44,9 +44,9 @@ class CompressionClient {
           dllPath: p.join(nativeLibsPath, 'windows', 'media_core.dll'));
     } else if (fs.isMacOS) {
       avt = AvTranscoder(
-          dllPath: p.join(nativeLibsPath, 'macos', 'av_transcoder.dylib'));
+          dllPath: p.join(nativeLibsPath, 'macOS', 'av_transcoder.dylib'));
       mct = MediaCoreTranscoder(
-          dllPath: p.join(nativeLibsPath, 'macos', 'media_core.dylib'));
+          dllPath: p.join(nativeLibsPath, 'macOS', 'media_core.dylib'));
     } else if (fs.isLinux) {
       fft = FfmpegTranscoder(ffmpegPath: ffmpegPath);
     } else {
@@ -56,11 +56,7 @@ class CompressionClient {
   }
 
   final FileSystemClient fs;
-
-  /// File quality from 1 (smallest file) to 100 (best quality).
-  ///
-  /// Each media type keeps its own default when this is null.
-  final int? quality;
+  final int? quality; // 1(worst but low size) - 100(best but large size)
   final String? outputPath;
   final String? ffmpegPath;
 
@@ -69,9 +65,9 @@ class CompressionClient {
   MediaCoreTranscoder? mct;
   FfmpegTranscoder? fft;
 
-  int get _imageQuality => (quality ?? 50).clamp(1, 100).toInt();
+  int get _imageQuality => (quality ?? 70).clamp(1, 100).toInt();
 
-  int get _videoQuality => (quality ?? 85).clamp(1, 100).toInt();
+  int get _videoQuality => (quality ?? 70).clamp(1, 100).toInt();
 
   double compressImage(String path) {
     final input = ImageFile(filePath: path, rawBytes: fs.readAsBytes(path));
@@ -101,35 +97,52 @@ class CompressionClient {
       if (!fs.fileExists(tempPath)) fs.createFile(tempPath);
       final inputLength = fs.lengthSync(path);
 
-      final useMediaCore =
-          p.extension(path).toLowerCase() == '.webm' && mct != null;
+      final extension = p.extension(path).toLowerCase();
+      final useWebmCore = extension == '.webm' && mct != null;
+      final useOggCore = extension == '.ogg' && mct != null;
+      final useMediaCore = useWebmCore || useOggCore;
+      final useMacAudio = fs.isMacOS &&
+          avt != null &&
+          (extension == '.mp3' || extension == '.aac' || extension == '.wav');
 
-      final ({int status, int hresult}) result = useMediaCore
+      final ({int status, int hresult}) result = useWebmCore
           ? mct!.transcode(
               inputPath: path,
               outputPath: tempPath,
               quality: _videoQuality,
             )
-          : fs.isWindows
-              ? mft!.transcode(
+          : useOggCore
+              ? mct!.transcodeOgg(
                   inputPath: path,
                   outputPath: tempPath,
                   quality: _videoQuality,
                 )
-              : fs.isMacOS
-                  ? avt!.transcode(
+              : useMacAudio
+                  ? avt!.transcodeAudio(
                       inputPath: path,
                       outputPath: tempPath,
                       quality: _videoQuality,
                     )
-                  : fs.isLinux
-                      ? fft!.transcode(
-                          fs: fs,
+                  : fs.isWindows
+                      ? mft!.transcode(
                           inputPath: path,
                           outputPath: tempPath,
                           quality: _videoQuality,
                         )
-                      : throw UnsupportedPlatformException(null);
+                      : fs.isMacOS
+                          ? avt!.transcode(
+                              inputPath: path,
+                              outputPath: tempPath,
+                              quality: _videoQuality,
+                            )
+                          : fs.isLinux
+                              ? fft!.transcode(
+                                  fs: fs,
+                                  inputPath: path,
+                                  outputPath: tempPath,
+                                  quality: _videoQuality,
+                                )
+                              : throw UnsupportedPlatformException(null);
 
       if (result.status != 0) {
         throw useMediaCore

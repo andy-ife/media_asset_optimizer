@@ -4,7 +4,10 @@
 #include <mkvmuxer/mkvwriter.h>
 #include <mkvparser/mkvparser.h>
 #include <mkvparser/mkvreader.h>
+#include <ogg/ogg.h>
 #include <opus/opus.h>
+#include <vorbis/vorbisenc.h>
+#include <vorbis/vorbisfile.h>
 #include <vpx/vp8cx.h>
 #include <vpx/vp8dx.h>
 #include <vpx/vpx_decoder.h>
@@ -1031,7 +1034,399 @@ namespace
     return MEDIA_CORE_OK;
   }
 
+  // ---------------------------------------------------------------------------
+  // Ogg Vorbis
+  // ---------------------------------------------------------------------------
+
+  constexpr int kOggReadFrames = 4096;
+
+  size_t OggReadCallback(void *ptr, size_t size, size_t count,
+                         void *datasource)
+  {
+    return fread(ptr, size, count, static_cast<FILE *>(datasource));
+  }
+
+  int OggSeekCallback(void *datasource, ogg_int64_t offset, int whence)
+  {
+#ifdef _WIN32
+    return _fseeki64(static_cast<FILE *>(datasource), offset, whence);
+#else
+    return fseeko(static_cast<FILE *>(datasource),
+                  static_cast<off_t>(offset), whence);
+#endif
+  }
+
+  int OggCloseCallback(void *datasource)
+  {
+    return fclose(static_cast<FILE *>(datasource));
+  }
+
+  long OggTellCallback(void *datasource)
+  {
+#ifdef _WIN32
+    return static_cast<long>(_ftelli64(static_cast<FILE *>(datasource)));
+#else
+    return static_cast<long>(ftello(static_cast<FILE *>(datasource)));
+#endif
+  }
+
+  struct OggVorbisContext
+  {
+    OggVorbis_File file{};
+    bool fileOpen = false;
+    vorbis_info info{};
+    bool infoInit = false;
+    vorbis_comment comment{};
+    bool commentInit = false;
+    vorbis_dsp_state dsp{};
+    bool dspInit = false;
+    vorbis_block block{};
+    bool blockInit = false;
+    ogg_stream_state stream{};
+    bool streamInit = false;
+
+    ~OggVorbisContext()
+    {
+      if (streamInit)
+      {
+        ogg_stream_clear(&stream);
+      }
+      if (blockInit)
+      {
+        vorbis_block_clear(&block);
+      }
+      if (dspInit)
+      {
+        vorbis_dsp_clear(&dsp);
+      }
+      if (commentInit)
+      {
+        vorbis_comment_clear(&comment);
+      }
+      if (infoInit)
+      {
+        vorbis_info_clear(&info);
+      }
+      if (fileOpen)
+      {
+        ov_clear(&file);
+      }
+    }
+  };
+
+  int32_t WriteOggPage(FILE *output, ogg_page &page)
+  {
+    if (page.header_len > 0 &&
+        fwrite(page.header, 1, static_cast<size_t>(page.header_len), output) !=
+            static_cast<size_t>(page.header_len))
+    {
+      return -1;
+    }
+    if (page.body_len > 0 &&
+        fwrite(page.body, 1, static_cast<size_t>(page.body_len), output) !=
+            static_cast<size_t>(page.body_len))
+    {
+      return -1;
+    }
+    return 0;
+  }
+
+  int32_t DrainOggEncoder(OggVorbisContext &context, FILE *output,
+                          int32_t *detail)
+  {
+    ogg_packet packet;
+    ogg_page page;
+    for (;;)
+    {
+      const int blockResult =
+          vorbis_analysis_blockout(&context.dsp, &context.block);
+      if (blockResult < 0)
+      {
+        return Fail(detail, MEDIA_CORE_ERR_AUDIO, blockResult);
+      }
+      if (blockResult == 0)
+      {
+        break;
+      }
+      if (vorbis_analysis(&context.block, nullptr) != 0 ||
+          vorbis_bitrate_addblock(&context.block) != 0)
+      {
+        return Fail(detail, MEDIA_CORE_ERR_AUDIO, 0);
+      }
+
+      for (;;)
+      {
+        const int packetResult =
+            vorbis_bitrate_flushpacket(&context.dsp, &packet);
+        if (packetResult < 0)
+        {
+          return Fail(detail, MEDIA_CORE_ERR_AUDIO, packetResult);
+        }
+        if (packetResult == 0)
+        {
+          break;
+        }
+        if (ogg_stream_packetin(&context.stream, &packet) != 0)
+        {
+          return Fail(detail, MEDIA_CORE_ERR_MUXER, 0);
+        }
+        while (ogg_stream_pageout(&context.stream, &page))
+        {
+          if (WriteOggPage(output, page) != 0)
+          {
+            return Fail(detail, MEDIA_CORE_ERR_IO, errno);
+          }
+        }
+      }
+    }
+    return MEDIA_CORE_OK;
+  }
+
+  int32_t RunOgg(const char *inputPath, const char *outputPath,
+                 uint32_t quality, int32_t *detail)
+  {
+    if (detail)
+    {
+      *detail = 0;
+    }
+
+    if (LowercaseExtension(outputPath) != "ogg")
+    {
+      return Fail(detail, MEDIA_CORE_ERR_UNSUPPORTED_CONTAINER, 0);
+    }
+
+    FILE *inputFile = OpenUtf8(inputPath, "rb");
+    if (!inputFile)
+    {
+      return Fail(detail, MEDIA_CORE_ERR_IO, errno);
+    }
+
+    OggVorbisContext context;
+    ov_callbacks callbacks{};
+    callbacks.read_func = OggReadCallback;
+    callbacks.seek_func = OggSeekCallback;
+    callbacks.close_func = OggCloseCallback;
+    callbacks.tell_func = OggTellCallback;
+
+    const int openResult =
+        ov_open_callbacks(inputFile, &context.file, nullptr, 0, callbacks);
+    if (openResult != 0)
+    {
+      fclose(inputFile);
+      return Fail(detail, MEDIA_CORE_ERR_DEMUX, openResult);
+    }
+    context.fileOpen = true;
+
+    vorbis_info *sourceInfo = ov_info(&context.file, -1);
+    if (!sourceInfo || sourceInfo->channels <= 0 || sourceInfo->rate <= 0)
+    {
+      return Fail(detail, MEDIA_CORE_ERR_DEMUX, 0);
+    }
+    if (sourceInfo->channels > 2)
+    {
+      return Fail(detail, MEDIA_CORE_ERR_UNSUPPORTED_CODEC, 0);
+    }
+
+    const int channels = sourceInfo->channels;
+    const long sampleRate = sourceInfo->rate;
+
+    vorbis_info_init(&context.info);
+    context.infoInit = true;
+    const float encoderQuality =
+        static_cast<float>(std::clamp(quality, 1u, 100u) / 100.0);
+    if (vorbis_encode_init_vbr(&context.info, channels, sampleRate,
+                               encoderQuality) != 0)
+    {
+      return Fail(detail, MEDIA_CORE_ERR_AUDIO, 0);
+    }
+
+    vorbis_comment_init(&context.comment);
+    context.commentInit = true;
+    vorbis_comment_add_tag(&context.comment, const_cast<char *>("ENCODER"),
+                           const_cast<char *>("media_asset_optimizer"));
+
+    if (vorbis_analysis_init(&context.dsp, &context.info) != 0)
+    {
+      return Fail(detail, MEDIA_CORE_ERR_AUDIO, 0);
+    }
+    context.dspInit = true;
+    if (vorbis_block_init(&context.dsp, &context.block) != 0)
+    {
+      return Fail(detail, MEDIA_CORE_ERR_AUDIO, 0);
+    }
+    context.blockInit = true;
+
+    if (ogg_stream_init(&context.stream, 0x4d414f53) != 0)
+    {
+      return Fail(detail, MEDIA_CORE_ERR_MUXER, 0);
+    }
+    context.streamInit = true;
+
+    struct OutputRemovalGuard
+    {
+      const char *path;
+      bool keep = false;
+      ~OutputRemovalGuard()
+      {
+        if (!keep && path)
+        {
+          RemoveUtf8(path);
+        }
+      }
+    } removalGuard{outputPath};
+
+    FILE *outputFile = OpenUtf8(outputPath, "wb");
+    if (!outputFile)
+    {
+      return Fail(detail, MEDIA_CORE_ERR_IO, errno);
+    }
+    std::unique_ptr<FILE, int (*)(FILE *)> outputGuard(outputFile, &fclose);
+
+    ogg_packet header;
+    ogg_packet headerComment;
+    ogg_packet headerCode;
+    if (vorbis_analysis_headerout(&context.dsp, &context.comment, &header,
+                                  &headerComment, &headerCode) != 0)
+    {
+      return Fail(detail, MEDIA_CORE_ERR_AUDIO, 0);
+    }
+
+    for (ogg_packet *packet : {&header, &headerComment, &headerCode})
+    {
+      if (ogg_stream_packetin(&context.stream, packet) != 0)
+      {
+        return Fail(detail, MEDIA_CORE_ERR_MUXER, 0);
+      }
+    }
+
+    ogg_page page;
+    while (ogg_stream_flush(&context.stream, &page))
+    {
+      if (WriteOggPage(outputFile, page) != 0)
+      {
+        return Fail(detail, MEDIA_CORE_ERR_IO, errno);
+      }
+    }
+
+    std::vector<int16_t> pcm(
+        static_cast<size_t>(kOggReadFrames) * static_cast<size_t>(channels));
+    int bitstream = 0;
+
+    for (;;)
+    {
+      const long bytes = ov_read(
+          &context.file, reinterpret_cast<char *>(pcm.data()),
+          static_cast<int>(pcm.size() * sizeof(int16_t)), 0, 2, 1,
+          &bitstream);
+      if (bytes == OV_HOLE)
+      {
+        continue;
+      }
+      if (bytes < 0)
+      {
+        return Fail(detail, MEDIA_CORE_ERR_AUDIO,
+                    static_cast<int32_t>(bytes));
+      }
+      if (bytes == 0)
+      {
+        break;
+      }
+
+      const int frames = static_cast<int>(
+          bytes / static_cast<long>(sizeof(int16_t) * channels));
+      if (frames <= 0)
+      {
+        continue;
+      }
+
+      float **analysis = vorbis_analysis_buffer(&context.dsp, frames);
+      if (!analysis)
+      {
+        return Fail(detail, MEDIA_CORE_ERR_AUDIO, 0);
+      }
+      for (int frame = 0; frame < frames; ++frame)
+      {
+        for (int channel = 0; channel < channels; ++channel)
+        {
+          const size_t index =
+              static_cast<size_t>(frame) * static_cast<size_t>(channels) +
+              static_cast<size_t>(channel);
+          analysis[channel][frame] =
+              static_cast<float>(pcm[index]) / 32768.0f;
+        }
+      }
+      if (vorbis_analysis_wrote(&context.dsp, frames) != 0)
+      {
+        return Fail(detail, MEDIA_CORE_ERR_AUDIO, 0);
+      }
+
+      const int32_t drainStatus =
+          DrainOggEncoder(context, outputFile, detail);
+      if (drainStatus != MEDIA_CORE_OK)
+      {
+        return drainStatus;
+      }
+    }
+
+    if (vorbis_analysis_wrote(&context.dsp, 0) != 0)
+    {
+      return Fail(detail, MEDIA_CORE_ERR_AUDIO, 0);
+    }
+    const int32_t drainStatus = DrainOggEncoder(context, outputFile, detail);
+    if (drainStatus != MEDIA_CORE_OK)
+    {
+      return drainStatus;
+    }
+
+    while (ogg_stream_flush(&context.stream, &page))
+    {
+      if (WriteOggPage(outputFile, page) != 0)
+      {
+        return Fail(detail, MEDIA_CORE_ERR_IO, errno);
+      }
+    }
+
+    if (fflush(outputFile) != 0)
+    {
+      return Fail(detail, MEDIA_CORE_ERR_IO, errno);
+    }
+
+    removalGuard.keep = true;
+    return MEDIA_CORE_OK;
+  }
+
 } // namespace
+
+extern "C" int32_t media_core_transcode_ogg(
+    const char *input_path_utf8,
+    const char *output_path_utf8,
+    uint32_t quality,
+    int32_t *out_code)
+{
+  if (out_code)
+  {
+    *out_code = 0;
+  }
+  if (!input_path_utf8 || !output_path_utf8)
+  {
+    return Fail(out_code, MEDIA_CORE_ERR_INVALID_ARG, 0);
+  }
+
+  if (quality == 0)
+  {
+    quality = 85;
+  }
+  if (quality > 100)
+  {
+    quality = 100;
+  }
+  if (quality < 1)
+  {
+    quality = 1;
+  }
+
+  return RunOgg(input_path_utf8, output_path_utf8, quality, out_code);
+}
 
 extern "C" int32_t media_core_transcode_webm(
     const char *input_path_utf8,

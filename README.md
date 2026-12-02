@@ -10,10 +10,11 @@ A simple package that goes through every asset in your project's assets folders 
 - Compress all assets, choose what to skip, or preview savings with a dry run
 - Tune quality (`--quality`) or optimize just one file (`--single-file`)
 - Optional output folder keeps your originals untouched
+- Keeps each audio file in its original container
 - No extra setup on Windows/macOS; Linux uses your installed ffmpeg
 
 # How it works
-Files are retrieved from the assets folder, android res, and iOS assets folders. Video files are reencoded into H.264 + MP3 or AV1 + Opus. Audio files are reencoded into MP3 and their bitrate, sample rate, and bit depth are reduced (Defaults: 128kbps, 44kHz, 16-bit). This is usually enough to reduce the size of most media files substantially while maintaining quality. Note that you can override these defaults via the `--quality` flag.
+Files are retrieved from the assets folder, android res, and iOS assets folders. Video files are reencoded into H.264 + MP3 or VP9 + Opus. Audio files keep their original container: macOS supports `.mp3`, `.aac`, `.wav`, and `.ogg`, while Windows supports `.ogg` (Media Foundation continues to handle `.mp3` and `.m4a`). Bitrate, sample rate, and bit depth are reduced where the format allows (defaults: 128kbps, 44kHz, 16-bit). This is usually enough to reduce the size of most media files substantially while maintaining quality. Note that you can override these defaults via the `--quality` flag.
 
 # Requirements
 

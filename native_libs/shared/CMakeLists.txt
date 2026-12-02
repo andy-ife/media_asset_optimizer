@@ -28,6 +28,19 @@ endif()
 set(MEDIA_CORE_INCLUDE_DIR "${MEDIA_CORE_THIRD_PARTY_PREFIX}/include")
 set(MEDIA_CORE_LIB_DIR "${MEDIA_CORE_THIRD_PARTY_PREFIX}/lib")
 
+# Resolve a static library from a list of possible platform-specific names.
+function(media_core_find_lib out_var)
+  foreach(candidate IN LISTS ARGN)
+    if(EXISTS "${MEDIA_CORE_LIB_DIR}/${candidate}")
+      set(${out_var} "${MEDIA_CORE_LIB_DIR}/${candidate}" PARENT_SCOPE)
+      return()
+    endif()
+  endforeach()
+  message(FATAL_ERROR
+          "Missing third-party library in ${MEDIA_CORE_LIB_DIR} "
+          "(tried: ${ARGN})")
+endfunction()
+
 if(APPLE)
   if(NOT CMAKE_OSX_ARCHITECTURES)
     set(CMAKE_OSX_ARCHITECTURES "arm64;x86_64" CACHE STRING
@@ -41,6 +54,10 @@ if(APPLE)
   set(MEDIA_CORE_VPX_LIB "${MEDIA_CORE_LIB_DIR}/libvpx.a")
   set(MEDIA_CORE_WEBM_LIB "${MEDIA_CORE_LIB_DIR}/libwebm.a")
   set(MEDIA_CORE_OPUS_LIB "${MEDIA_CORE_LIB_DIR}/libopus.a")
+  set(MEDIA_CORE_OGG_LIB "${MEDIA_CORE_LIB_DIR}/libogg.a")
+  set(MEDIA_CORE_VORBIS_LIB "${MEDIA_CORE_LIB_DIR}/libvorbis.a")
+  set(MEDIA_CORE_VORBISENC_LIB "${MEDIA_CORE_LIB_DIR}/libvorbisenc.a")
+  set(MEDIA_CORE_VORBISFILE_LIB "${MEDIA_CORE_LIB_DIR}/libvorbisfile.a")
 elseif(WIN32)
   if(EXISTS "${MEDIA_CORE_LIB_DIR}/vpxmd.lib")
     set(MEDIA_CORE_VPX_LIB "${MEDIA_CORE_LIB_DIR}/vpxmd.lib")
@@ -70,14 +87,23 @@ elseif(WIN32)
     message(FATAL_ERROR "libopus static library not found in ${MEDIA_CORE_LIB_DIR}")
   endif()
 
-  # All three static libs must agree on the MSVC runtime.
+  media_core_find_lib(MEDIA_CORE_OGG_LIB ogg.lib libogg.a)
+  media_core_find_lib(MEDIA_CORE_VORBIS_LIB vorbis.lib libvorbis.a)
+  media_core_find_lib(MEDIA_CORE_VORBISENC_LIB vorbisenc.lib libvorbisenc.a)
+  media_core_find_lib(MEDIA_CORE_VORBISFILE_LIB vorbisfile.lib libvorbisfile.a)
+
+  # All static libs must agree on the MSVC runtime.
   set(CMAKE_MSVC_RUNTIME_LIBRARY "${MEDIA_CORE_MSVC_RUNTIME}")
 endif()
 
 foreach(required
         "${MEDIA_CORE_VPX_LIB}"
         "${MEDIA_CORE_WEBM_LIB}"
-        "${MEDIA_CORE_OPUS_LIB}")
+        "${MEDIA_CORE_OPUS_LIB}"
+        "${MEDIA_CORE_OGG_LIB}"
+        "${MEDIA_CORE_VORBIS_LIB}"
+        "${MEDIA_CORE_VORBISENC_LIB}"
+        "${MEDIA_CORE_VORBISFILE_LIB}")
   if(NOT EXISTS "${required}")
     message(FATAL_ERROR "Missing third-party static library: ${required}")
   endif()
@@ -94,6 +120,14 @@ endif()
 if(NOT EXISTS "${MEDIA_CORE_INCLUDE_DIR}/opus/opus.h")
   message(FATAL_ERROR
           "libopus headers not found under ${MEDIA_CORE_INCLUDE_DIR}/opus")
+endif()
+if(NOT EXISTS "${MEDIA_CORE_INCLUDE_DIR}/ogg/ogg.h")
+  message(FATAL_ERROR
+          "libogg headers not found under ${MEDIA_CORE_INCLUDE_DIR}/ogg")
+endif()
+if(NOT EXISTS "${MEDIA_CORE_INCLUDE_DIR}/vorbis/vorbisfile.h")
+  message(FATAL_ERROR
+          "libvorbis headers not found under ${MEDIA_CORE_INCLUDE_DIR}/vorbis")
 endif()
 
 add_library(media_core SHARED
@@ -118,6 +152,10 @@ target_link_libraries(media_core PRIVATE
   ${MEDIA_CORE_VPX_LIB}
   ${MEDIA_CORE_WEBM_LIB}
   ${MEDIA_CORE_OPUS_LIB}
+  ${MEDIA_CORE_VORBISFILE_LIB}
+  ${MEDIA_CORE_VORBISENC_LIB}
+  ${MEDIA_CORE_VORBIS_LIB}
+  ${MEDIA_CORE_OGG_LIB}
 )
 
 set_target_properties(media_core PROPERTIES

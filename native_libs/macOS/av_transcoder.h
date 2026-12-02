@@ -25,12 +25,16 @@ extern "C"
     AV_TRANSCODER_ERR_STREAM_SETUP = 6,
     AV_TRANSCODER_ERR_PIPELINE = 7,
     AV_TRANSCODER_ERR_UNSUPPORTED_AUDIO_ONLY = 8,
-    AV_TRANSCODER_ERR_UNSUPPORTED_CONTAINER = 9
+    AV_TRANSCODER_ERR_UNSUPPORTED_CONTAINER = 9,
+    AV_TRANSCODER_ERR_UNSUPPORTED_AUDIO_FORMAT = 10,
+    AV_TRANSCODER_ERR_AUDIO_DECODE = 11,
+    AV_TRANSCODER_ERR_AUDIO_ENCODE = 12,
+    AV_TRANSCODER_ERR_AUDIO_IO = 13
   } AvTranscodeStatus;
 
   /**
    * Transcodes a video file on macOS to H.264 video with AAC audio.
-   * Standalone audio files are not supported because AVFoundation has no MP3 encoder.
+   * Standalone audio is handled by av_transcode_audio instead.
    * Supported output extensions are .mp4, .m4v and .mov.
    *
    * @param input_path_utf8   Null-terminated UTF-8 path to the input media file.
@@ -40,6 +44,30 @@ extern "C"
    * @return                  AV_TRANSCODER_OK (0) on success, non-zero otherwise.
    */
   AV_TRANSCODER_API int32_t av_transcode_to_h264_mp3(
+      const char *input_path_utf8,
+      const char *output_path_utf8,
+      uint32_t quality,
+      int32_t *out_os_status);
+
+  /**
+   * Re-encodes a standalone audio file on macOS, keeping the input container.
+   *
+   * Supported output extensions:
+   *   - .mp3  LAME (MPEG-1 Layer III)
+   *   - .aac  AudioToolbox (raw ADTS AAC)
+   *   - .wav  AudioToolbox (16-bit PCM)
+   *
+   * Ogg Vorbis is handled by the shared media core instead. Input decoding is
+   * done with ExtAudioFile, so MP3, AAC/ADTS, M4A and WAV inputs are accepted.
+   * Sample rate and channel count are preserved (1-2 channels).
+   *
+   * @param input_path_utf8   Null-terminated UTF-8 path to the input audio file.
+   * @param output_path_utf8  Null-terminated UTF-8 path for the output audio file.
+   * @param quality           Quality level in [1..100] (defaults to 85 if 0).
+   * @param out_os_status     Optional pointer to receive an OSStatus / error code.
+   * @return                  AV_TRANSCODER_OK (0) on success, non-zero otherwise.
+   */
+  AV_TRANSCODER_API int32_t av_transcode_audio(
       const char *input_path_utf8,
       const char *output_path_utf8,
       uint32_t quality,

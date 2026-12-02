@@ -4,12 +4,15 @@
 #import <Foundation/Foundation.h>
 
 #include "av_transcoder.h"
+#include "lame.h"
 #include <dispatch/dispatch.h>
 #include <algorithm>
 #include <cmath>
 #include <cstdio>
 #include <cstring>
+#include <memory>
 #include <string>
+#include <vector>
 
 namespace {
 
@@ -344,6 +347,347 @@ int32_t RunTranscode(NSString* inputPath,
   return AV_TRANSCODER_OK;
 }
 
+// ---------------------------------------------------------------------------
+// Standalone audio (MP3 via LAME, AAC/WAV via AudioToolbox)
+// ---------------------------------------------------------------------------
+
+const UInt32 kAudioChunkFrames = 4096;
+
+class ExtAudioFileGuard {
+ public:
+  explicit ExtAudioFileGuard(ExtAudioFileRef ref) : ref_(ref) {}
+  ~ExtAudioFileGuard() {
+    if (ref_) {
+      ExtAudioFileDispose(ref_);
+    }
+  }
+
+  ExtAudioFileRef get() const { return ref_; }
+
+  OSStatus Close() {
+    if (!ref_) {
+      return noErr;
+    }
+    OSStatus status = ExtAudioFileDispose(ref_);
+    ref_ = nullptr;
+    return status;
+  }
+
+ private:
+  ExtAudioFileRef ref_;
+};
+
+struct LameDeleter {
+  void operator()(lame_global_flags* flags) const {
+    if (flags) {
+      lame_close(flags);
+    }
+  }
+};
+
+using LamePtr = std::unique_ptr<lame_global_flags, LameDeleter>;
+
+BOOL IsSupportedAudioOutput(NSString* outputPath) {
+  NSString* ext = LowercaseExtension(outputPath);
+  return [ext isEqualToString:@"mp3"] || [ext isEqualToString:@"aac"] ||
+         [ext isEqualToString:@"wav"];
+}
+
+AudioStreamBasicDescription MakePcmFormat(double sampleRate, UInt32 channels) {
+  AudioStreamBasicDescription format = {};
+  format.mSampleRate = sampleRate;
+  format.mFormatID = kAudioFormatLinearPCM;
+  format.mFormatFlags = kAudioFormatFlagIsSignedInteger | kAudioFormatFlagIsPacked;
+  format.mBytesPerPacket = channels * sizeof(int16_t);
+  format.mFramesPerPacket = 1;
+  format.mBytesPerFrame = channels * sizeof(int16_t);
+  format.mChannelsPerFrame = channels;
+  format.mBitsPerChannel = 16;
+  return format;
+}
+
+OSStatus ReadPcm(ExtAudioFileRef input, UInt32 channels,
+                 std::vector<int16_t>& pcm, UInt32& frames) {
+  AudioBufferList bufferList = {};
+  bufferList.mNumberBuffers = 1;
+  bufferList.mBuffers[0].mNumberChannels = channels;
+  bufferList.mBuffers[0].mDataByteSize =
+      static_cast<UInt32>(pcm.size() * sizeof(int16_t));
+  bufferList.mBuffers[0].mData = pcm.data();
+  frames = kAudioChunkFrames;
+  return ExtAudioFileRead(input, &frames, &bufferList);
+}
+
+int MapLameVbrQuality(uint32_t quality) {
+  // LAME's VBR quality runs from 0 (best) to 9 (smallest).
+  const int mapped = 9 - static_cast<int>(
+                             std::lround(static_cast<double>(quality) * 9.0 /
+                                         100.0));
+  return std::clamp(mapped, 0, 9);
+}
+
+UInt32 AudioBitrateBps(uint32_t quality) {
+  const int kbps = std::clamp(
+      static_cast<int>(std::lround(static_cast<double>(quality) * 1.5)), 32,
+      256);
+  return static_cast<UInt32>(kbps * 1000);
+}
+
+int32_t RunAudioTranscode(NSString* inputPath, NSString* outputPath,
+                          uint32_t quality, int32_t& outCode) {
+  outCode = noErr;
+  if (quality == 0) {
+    quality = 85;
+  }
+  quality = std::clamp<uint32_t>(quality, 1, 100);
+
+  if (!IsSupportedAudioOutput(outputPath)) {
+    outCode = kParamErr;
+    return AV_TRANSCODER_ERR_UNSUPPORTED_CONTAINER;
+  }
+
+  NSString* ext = LowercaseExtension(outputPath);
+  const BOOL isMp3 = [ext isEqualToString:@"mp3"];
+  const BOOL isAac = [ext isEqualToString:@"aac"];
+
+  NSURL* inputUrl = [NSURL fileURLWithPath:inputPath];
+  ExtAudioFileRef rawInput = nullptr;
+  OSStatus status =
+      ExtAudioFileOpenURL((__bridge CFURLRef)inputUrl, &rawInput);
+  if (status != noErr || !rawInput) {
+    outCode = status;
+    return AV_TRANSCODER_ERR_ASSET_LOAD;
+  }
+  ExtAudioFileGuard input(rawInput);
+
+  AudioStreamBasicDescription fileFormat = {};
+  UInt32 formatSize = sizeof(fileFormat);
+  status = ExtAudioFileGetProperty(input.get(),
+                                   kExtAudioFileProperty_FileDataFormat,
+                                   &formatSize, &fileFormat);
+  if (status != noErr) {
+    outCode = status;
+    return AV_TRANSCODER_ERR_READER_INIT;
+  }
+  if (!(fileFormat.mSampleRate > 0)) {
+    outCode = kParamErr;
+    return AV_TRANSCODER_ERR_UNSUPPORTED_AUDIO_FORMAT;
+  }
+
+  UInt32 channels = fileFormat.mChannelsPerFrame;
+  if (channels == 0) {
+    channels = 2;
+  }
+  if (channels > 2) {
+    outCode = kParamErr;
+    return AV_TRANSCODER_ERR_UNSUPPORTED_AUDIO_FORMAT;
+  }
+
+  double sampleRate = fileFormat.mSampleRate;
+  if (sampleRate < 8000.0 || sampleRate > 48000.0) {
+    sampleRate = 44100.0;
+  }
+
+  const AudioStreamBasicDescription pcmFormat =
+      MakePcmFormat(sampleRate, channels);
+  status = ExtAudioFileSetProperty(input.get(),
+                                   kExtAudioFileProperty_ClientDataFormat,
+                                   sizeof(pcmFormat), &pcmFormat);
+  if (status != noErr) {
+    outCode = status;
+    return AV_TRANSCODER_ERR_STREAM_SETUP;
+  }
+
+  const char* outputPathUtf8 = [outputPath UTF8String];
+  OutputFileGuard outputGuard(outputPathUtf8 ? outputPathUtf8 : "");
+
+  std::vector<int16_t> pcm(static_cast<size_t>(kAudioChunkFrames) * channels);
+
+  if (isMp3) {
+    FILE* file = fopen(outputPath.fileSystemRepresentation, "wb");
+    if (!file) {
+      outCode = errno;
+      return AV_TRANSCODER_ERR_AUDIO_IO;
+    }
+    std::unique_ptr<FILE, int (*)(FILE*)> fileGuard(file, &fclose);
+
+    LamePtr lame(lame_init());
+    if (!lame) {
+      outCode = -1;
+      return AV_TRANSCODER_ERR_AUDIO_ENCODE;
+    }
+
+    const int rate = static_cast<int>(std::llround(sampleRate));
+    lame_set_in_samplerate(lame.get(), rate);
+    lame_set_out_samplerate(lame.get(), rate);
+    lame_set_num_channels(lame.get(), static_cast<int>(channels));
+    lame_set_VBR(lame.get(), vbr_default);
+    lame_set_VBR_q(lame.get(), MapLameVbrQuality(quality));
+    lame_set_quality(lame.get(), 2);
+    lame_set_write_id3tag_automatic(lame.get(), 0);
+    if (lame_init_params(lame.get()) < 0) {
+      outCode = -2;
+      return AV_TRANSCODER_ERR_AUDIO_ENCODE;
+    }
+
+    std::vector<unsigned char> encoded(
+        static_cast<size_t>(kAudioChunkFrames) * channels * 2 + 7200);
+    for (;;) {
+      UInt32 frames = 0;
+      status = ReadPcm(input.get(), channels, pcm, frames);
+      if (status != noErr) {
+        outCode = status;
+        return AV_TRANSCODER_ERR_AUDIO_DECODE;
+      }
+      if (frames == 0) {
+        break;
+      }
+
+      const int written = channels == 1
+                              ? lame_encode_buffer(
+                                    lame.get(), pcm.data(), pcm.data(),
+                                    static_cast<int>(frames), encoded.data(),
+                                    static_cast<int>(encoded.size()))
+                              : lame_encode_buffer_interleaved(
+                                    lame.get(), pcm.data(),
+                                    static_cast<int>(frames), encoded.data(),
+                                    static_cast<int>(encoded.size()));
+      if (written < 0) {
+        outCode = written;
+        return AV_TRANSCODER_ERR_AUDIO_ENCODE;
+      }
+      if (written > 0 &&
+          fwrite(encoded.data(), 1, static_cast<size_t>(written), file) !=
+              static_cast<size_t>(written)) {
+        outCode = errno;
+        return AV_TRANSCODER_ERR_AUDIO_IO;
+      }
+    }
+
+    const int flushed = lame_encode_flush(
+        lame.get(), encoded.data(), static_cast<int>(encoded.size()));
+    if (flushed < 0) {
+      outCode = flushed;
+      return AV_TRANSCODER_ERR_AUDIO_ENCODE;
+    }
+    if (flushed > 0 &&
+        fwrite(encoded.data(), 1, static_cast<size_t>(flushed), file) !=
+            static_cast<size_t>(flushed)) {
+      outCode = errno;
+      return AV_TRANSCODER_ERR_AUDIO_IO;
+    }
+
+    // Replace the empty leading frame with the final Xing/Info tag so MP3
+    // players can report the correct VBR duration and seek accurately.
+    const size_t tagSize =
+        lame_get_lametag_frame(lame.get(), encoded.data(), encoded.size());
+    if (tagSize > encoded.size()) {
+      outCode = -3;
+      return AV_TRANSCODER_ERR_AUDIO_ENCODE;
+    }
+    if (tagSize > 0) {
+      if (fseek(file, 0, SEEK_SET) != 0) {
+        outCode = errno;
+        return AV_TRANSCODER_ERR_AUDIO_IO;
+      }
+      if (fwrite(encoded.data(), 1, tagSize, file) != tagSize) {
+        outCode = errno;
+        return AV_TRANSCODER_ERR_AUDIO_IO;
+      }
+    }
+
+    if (fflush(file) != 0) {
+      outCode = errno;
+      return AV_TRANSCODER_ERR_AUDIO_IO;
+    }
+
+    outputGuard.Complete();
+    return AV_TRANSCODER_OK;
+  }
+
+  AudioStreamBasicDescription outputFormat = {};
+  AudioFileTypeID fileType = kAudioFileWAVEType;
+  if (isAac) {
+    fileType = kAudioFileAAC_ADTSType;
+    outputFormat.mSampleRate = sampleRate;
+    outputFormat.mFormatID = kAudioFormatMPEG4AAC;
+    outputFormat.mChannelsPerFrame = channels;
+    outputFormat.mFramesPerPacket = 1024;
+    outputFormat.mBitsPerChannel = 0;
+    outputFormat.mBytesPerFrame = 0;
+    outputFormat.mBytesPerPacket = 0;
+  } else {
+    fileType = kAudioFileWAVEType;
+    outputFormat = pcmFormat;
+  }
+
+  NSURL* outputUrl = [NSURL fileURLWithPath:outputPath];
+  ExtAudioFileRef rawOutput = nullptr;
+  status = ExtAudioFileCreateWithURL((__bridge CFURLRef)outputUrl, fileType,
+                                     &outputFormat, nullptr,
+                                     kAudioFileFlags_EraseFile, &rawOutput);
+  if (status != noErr || !rawOutput) {
+    outCode = status;
+    return AV_TRANSCODER_ERR_WRITER_INIT;
+  }
+  ExtAudioFileGuard output(rawOutput);
+
+  status = ExtAudioFileSetProperty(output.get(),
+                                   kExtAudioFileProperty_ClientDataFormat,
+                                   sizeof(pcmFormat), &pcmFormat);
+  if (status != noErr) {
+    outCode = status;
+    return AV_TRANSCODER_ERR_STREAM_SETUP;
+  }
+
+  if (isAac) {
+    AudioConverterRef converter = nullptr;
+    UInt32 converterSize = sizeof(converter);
+    status = ExtAudioFileGetProperty(output.get(),
+                                     kExtAudioFileProperty_AudioConverter,
+                                     &converterSize, &converter);
+    if (status == noErr && converter) {
+      UInt32 bitrate = AudioBitrateBps(quality);
+      AudioConverterSetProperty(converter, kAudioConverterEncodeBitRate,
+                                sizeof(bitrate), &bitrate);
+    }
+  }
+
+  for (;;) {
+    UInt32 frames = 0;
+    status = ReadPcm(input.get(), channels, pcm, frames);
+    if (status != noErr) {
+      outCode = status;
+      return AV_TRANSCODER_ERR_AUDIO_DECODE;
+    }
+    if (frames == 0) {
+      break;
+    }
+
+    AudioBufferList bufferList = {};
+    bufferList.mNumberBuffers = 1;
+    bufferList.mBuffers[0].mNumberChannels = channels;
+    bufferList.mBuffers[0].mDataByteSize =
+        frames * channels * sizeof(int16_t);
+    bufferList.mBuffers[0].mData = pcm.data();
+
+    status = ExtAudioFileWrite(output.get(), frames, &bufferList);
+    if (status != noErr) {
+      outCode = status;
+      return AV_TRANSCODER_ERR_AUDIO_ENCODE;
+    }
+  }
+
+  status = output.Close();
+  if (status != noErr) {
+    outCode = status;
+    return AV_TRANSCODER_ERR_AUDIO_ENCODE;
+  }
+
+  outputGuard.Complete();
+  return AV_TRANSCODER_OK;
+}
+
 } // namespace
 
 extern "C" int32_t av_transcode_to_h264_mp3(
@@ -373,6 +717,38 @@ extern "C" int32_t av_transcode_to_h264_mp3(
     }
 
     int32_t status = RunTranscode(inputPath, outputPath, quality, code);
+    setCode(code);
+    return status;
+  }
+}
+
+extern "C" int32_t av_transcode_audio(
+    const char* input_path_utf8,
+    const char* output_path_utf8,
+    uint32_t quality,
+    int32_t* out_os_status) {
+  int32_t code = noErr;
+  auto setCode = [&](int32_t c) {
+    code = c;
+    if (out_os_status) {
+      *out_os_status = c;
+    }
+  };
+
+  if (!input_path_utf8 || !output_path_utf8) {
+    setCode(kParamErr);
+    return AV_TRANSCODER_ERR_INVALID_ARG;
+  }
+
+  @autoreleasepool {
+    NSString* inputPath = [NSString stringWithUTF8String:input_path_utf8];
+    NSString* outputPath = [NSString stringWithUTF8String:output_path_utf8];
+    if (!inputPath || !outputPath) {
+      setCode(kParamErr);
+      return AV_TRANSCODER_ERR_UTF8_CONVERT;
+    }
+
+    int32_t status = RunAudioTranscode(inputPath, outputPath, quality, code);
     setCode(code);
     return status;
   }

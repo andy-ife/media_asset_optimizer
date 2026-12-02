@@ -18,7 +18,7 @@ typedef MediaCoreTranscoderDart = int Function(
 );
 
 class MediaCoreTranscoder {
-  /// Shared WebM core (libvpx + libwebm + libopus).
+  /// Shared media core (libvpx + libwebm + libopus, plus Ogg/Vorbis).
   ///
   /// Loaded on both macOS (`media_core.dylib`) and Windows (`media_core.dll`).
   MediaCoreTranscoder({this.dllPath});
@@ -31,7 +31,24 @@ class MediaCoreTranscoder {
     required String inputPath,
     required String outputPath,
     int quality = 85,
-  }) {
+  }) =>
+      _run('media_core_transcode_webm', inputPath, outputPath, quality);
+
+  /// Write the output to a temp file.
+  /// Do not pass the same path as inputPath and outputPath.
+  ({int status, int hresult}) transcodeOgg({
+    required String inputPath,
+    required String outputPath,
+    int quality = 85,
+  }) =>
+      _run('media_core_transcode_ogg', inputPath, outputPath, quality);
+
+  ({int status, int hresult}) _run(
+    String symbol,
+    String inputPath,
+    String outputPath,
+    int quality,
+  ) {
     assert(inputPath != outputPath,
         'Do not pass the same path as inputPath and outputPath');
 
@@ -42,7 +59,7 @@ class MediaCoreTranscoder {
     final lib = DynamicLibrary.open(path);
     final transcoder =
         lib.lookupFunction<MediaCoreTranscoderNative, MediaCoreTranscoderDart>(
-            'media_core_transcode_webm');
+            symbol);
 
     final inputPtr = inputPath.toNativeUtf8();
     final outputPtr = outputPath.toNativeUtf8();

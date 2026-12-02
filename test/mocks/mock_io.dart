@@ -1,5 +1,6 @@
 import 'dart:typed_data';
 
+import 'package:media_asset_optimizer/src/io/bindings/av_transcoder.dart';
 import 'package:media_asset_optimizer/src/io/bindings/ffmpeg_transcoder.dart';
 import 'package:media_asset_optimizer/src/io/bindings/media_core_transcoder.dart';
 import 'package:media_asset_optimizer/src/io/compression_client.dart';
@@ -27,6 +28,8 @@ class MockConsole extends Mock implements Console {
     _registerDefaultConsoleStubs(this);
   }
 }
+
+class MockAvTranscoder extends Mock implements AvTranscoder {}
 
 class MockFfmpegTranscoder extends Mock implements FfmpegTranscoder {}
 

@@ -60,6 +60,26 @@ extern "C"
       uint32_t quality,
       int32_t *out_code);
 
+  /**
+   * Re-encodes an Ogg Vorbis file, keeping the Ogg container.
+   *
+   * The input is decoded with libvorbisfile and re-encoded as Vorbis with
+   * libvorbisenc. Sample rate and channel count are preserved (1-2 channels).
+   * The result is written to `output_path_utf8`, which must end in `.ogg`.
+   *
+   * @param input_path_utf8   Null-terminated UTF-8 path to the input `.ogg`.
+   * @param output_path_utf8  Null-terminated UTF-8 path for the output `.ogg`.
+   * @param quality           Quality level in [1..100] (defaults to 85 if 0).
+   * @param out_code          Optional pointer to receive a detail code (the
+   *                          failing library error, or 0 on success).
+   * @return                  MEDIA_CORE_OK (0) on success, non-zero otherwise.
+   */
+  MEDIA_CORE_API int32_t media_core_transcode_ogg(
+      const char *input_path_utf8,
+      const char *output_path_utf8,
+      uint32_t quality,
+      int32_t *out_code);
+
 #ifdef __cplusplus
 }
 #endif
