@@ -102,6 +102,7 @@ void main() {
 
       expect(winClient.mft, isNotNull);
       expect(winClient.avt, isNull);
+      expect(winClient.mct, isNotNull);
       expect(winClient.fft, isNull);
 
       when(() => defaultFs.isMacOS).thenReturn(true);
@@ -110,7 +111,36 @@ void main() {
 
       expect(macClient.mft, isNull);
       expect(macClient.avt, isNotNull);
+      expect(macClient.mct, isNotNull);
       expect(macClient.fft, isNull);
+    });
+
+    test('uses the WebM media core for .webm files', () {
+      final mct = MockMediaCoreTranscoder();
+      when(() => mct.transcode(
+            inputPath: any(named: 'inputPath'),
+            outputPath: any(named: 'outputPath'),
+            quality: any(named: 'quality'),
+          )).thenAnswer((invocation) {
+        transcodedTo.add(invocation.namedArguments[#outputPath] as String);
+        return (status: 0, hresult: 0);
+      });
+
+      final outputDir = p.join('out', 'compressed');
+      final target = p.join(outputDir, 'intro.webm');
+      smallerFile = target;
+
+      final client = getClient(outputPath: outputDir)..mct = mct;
+      final saved = client.compressVideoOrAudio('videos/intro.webm');
+
+      expect(saved, 60);
+      expect(transcodedTo, [target]);
+      verify(() => mct.transcode(
+            inputPath: 'videos/intro.webm',
+            outputPath: target,
+            quality: 85,
+          )).called(1);
+      verifyNever(() => defaultFs.writeAsBytes('videos/intro.webm', any()));
     });
 
     test('transcodes video/audio with the correct quality', () {

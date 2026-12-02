@@ -149,6 +149,105 @@ class IsADirectoryException extends TranscoderException {
       'Sorry. We tried reading/writing from a directory instead of a file. Please ensure all file paths are valid';
 }
 
+class MediaCoreInvalidArgumentException extends TranscoderException {
+  const MediaCoreInvalidArgumentException(super.osCode);
+  @override
+  String toString() =>
+      'Invalid arguments passed to the WebM transcoder: $osCode';
+}
+
+class MediaCoreUtf8ConversionException extends TranscoderException {
+  const MediaCoreUtf8ConversionException(super.osCode);
+  @override
+  String toString() =>
+      'UTF-8 path conversion failed in the WebM transcoder: $osCode';
+}
+
+class MediaCoreUnsupportedContainerException extends TranscoderException {
+  const MediaCoreUnsupportedContainerException(super.osCode);
+  @override
+  String toString() => 'Unsupported WebM container: $osCode';
+}
+
+class MediaCoreUnsupportedCodecException extends TranscoderException {
+  const MediaCoreUnsupportedCodecException(super.osCode);
+  @override
+  String toString() =>
+      'Unsupported WebM codec. Only VP9 video and Opus audio are supported: $osCode';
+}
+
+class MediaCoreDemuxException extends TranscoderException {
+  const MediaCoreDemuxException(super.osCode);
+  @override
+  String toString() => 'Could not read the WebM input file: $osCode';
+}
+
+class MediaCoreVideoException extends TranscoderException {
+  const MediaCoreVideoException(super.osCode);
+  @override
+  String toString() => 'VP9 video transcoding failed: $osCode';
+}
+
+class MediaCoreAudioException extends TranscoderException {
+  const MediaCoreAudioException(super.osCode);
+  @override
+  String toString() => 'Opus audio transcoding failed: $osCode';
+}
+
+class MediaCoreMuxerException extends TranscoderException {
+  const MediaCoreMuxerException(super.osCode);
+  @override
+  String toString() => 'Could not write the WebM output file: $osCode';
+}
+
+class MediaCorePipelineException extends TranscoderException {
+  const MediaCorePipelineException(super.osCode);
+  @override
+  String toString() => 'WebM transcoding pipeline failed: $osCode';
+}
+
+class MediaCoreOutOfMemoryException extends TranscoderException {
+  const MediaCoreOutOfMemoryException(super.osCode);
+  @override
+  String toString() => 'Out of memory while transcoding WebM: $osCode';
+}
+
+class MediaCoreIoException extends TranscoderException {
+  const MediaCoreIoException(super.osCode);
+  @override
+  String toString() => 'WebM file I/O failed: $osCode';
+}
+
+/// Maps the `MediaCoreStatus` codes from `media_core.h`.
+TranscoderException getMediaCoreTranscoderException(int code, int? osCode) {
+  switch (code) {
+    case 1:
+      return MediaCoreInvalidArgumentException(osCode);
+    case 2:
+      return MediaCoreUtf8ConversionException(osCode);
+    case 3:
+      return MediaCoreUnsupportedContainerException(osCode);
+    case 4:
+      return MediaCoreUnsupportedCodecException(osCode);
+    case 5:
+      return MediaCoreDemuxException(osCode);
+    case 6:
+      return MediaCoreVideoException(osCode);
+    case 7:
+      return MediaCoreAudioException(osCode);
+    case 8:
+      return MediaCoreMuxerException(osCode);
+    case 9:
+      return MediaCorePipelineException(osCode);
+    case 10:
+      return MediaCoreOutOfMemoryException(osCode);
+    case 11:
+      return MediaCoreIoException(osCode);
+    default:
+      return UnexpectedException(osCode);
+  }
+}
+
 TranscoderException getTranscoderException(
     dynamic code, int? osCode, FileSystemClient fs) {
   if (code is Exception) {

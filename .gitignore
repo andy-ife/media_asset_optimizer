@@ -17,6 +17,7 @@ native_libs/windows/build/
 native_libs/shared/third_party/src/
 native_libs/shared/third_party/install/
 native_libs/shared/third_party/build/
+native_libs/shared/build/
 
 # VS code settings
 .vscode/

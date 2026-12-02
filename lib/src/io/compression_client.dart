@@ -4,6 +4,7 @@ import 'package:media_asset_optimizer/src/exception/file_exception.dart';
 import 'package:media_asset_optimizer/src/io/bindings/av_transcoder.dart';
 import 'package:media_asset_optimizer/src/io/bindings/ffmpeg_transcoder.dart';
 import 'package:media_asset_optimizer/src/io/bindings/mf_transcoder.dart';
+import 'package:media_asset_optimizer/src/io/bindings/media_core_transcoder.dart';
 import 'package:media_asset_optimizer/src/io/file_system_client.dart';
 import 'package:media_asset_optimizer/src/exception/transcoder_exception.dart';
 import 'package:media_asset_optimizer/src/utils/asset_utils.dart';
@@ -34,9 +35,13 @@ class CompressionClient {
     if (fs.isWindows) {
       mft = MfTranscoder(
           dllPath: p.join(nativeLibsPath, 'windows/mf_transcoder.dll'));
+      mct = MediaCoreTranscoder(
+          dllPath: p.join(nativeLibsPath, 'windows/media_core.dll'));
     } else if (fs.isMacOS) {
       avt = AvTranscoder(
           dllPath: p.join(nativeLibsPath, 'macOS/av_transcoder.dylib'));
+      mct = MediaCoreTranscoder(
+          dllPath: p.join(nativeLibsPath, 'macOS/media_core.dylib'));
     } else if (fs.isLinux) {
       fft = FfmpegTranscoder(ffmpegPath: ffmpegPath);
     } else {
@@ -56,6 +61,7 @@ class CompressionClient {
 
   AvTranscoder? avt;
   MfTranscoder? mft;
+  MediaCoreTranscoder? mct;
   FfmpegTranscoder? fft;
 
   int get _imageQuality => (quality ?? 50).clamp(1, 100).toInt();
@@ -90,29 +96,40 @@ class CompressionClient {
       if (!fs.fileExists(tempPath)) fs.createFile(tempPath);
       final inputLength = fs.lengthSync(path);
 
-      final result = fs.isWindows
-          ? mft!.transcode(
+      final useMediaCore =
+          p.extension(path).toLowerCase() == '.webm' && mct != null;
+
+      final ({int status, int hresult}) result = useMediaCore
+          ? mct!.transcode(
               inputPath: path,
               outputPath: tempPath,
               quality: _videoQuality,
             )
-          : fs.isMacOS
-              ? avt!.transcode(
+          : fs.isWindows
+              ? mft!.transcode(
                   inputPath: path,
                   outputPath: tempPath,
                   quality: _videoQuality,
                 )
-              : fs.isLinux
-                  ? fft!.transcode(
-                      fs: fs,
+              : fs.isMacOS
+                  ? avt!.transcode(
                       inputPath: path,
                       outputPath: tempPath,
                       quality: _videoQuality,
                     )
-                  : throw UnsupportedPlatformException(null);
+                  : fs.isLinux
+                      ? fft!.transcode(
+                          fs: fs,
+                          inputPath: path,
+                          outputPath: tempPath,
+                          quality: _videoQuality,
+                        )
+                      : throw UnsupportedPlatformException(null);
 
       if (result.status != 0) {
-        throw getTranscoderException(result.status, result.hresult, fs);
+        throw useMediaCore
+            ? getMediaCoreTranscoderException(result.status, result.hresult)
+            : getTranscoderException(result.status, result.hresult, fs);
       }
       if (!fs.fileExists(tempPath) || fs.lengthSync(tempPath) == 0) {
         throw UnexpectedException(result.hresult);
@@ -130,6 +147,8 @@ class CompressionClient {
         // untouched
         return 0;
       }
+    } on TranscoderException {
+      rethrow;
     } on Exception catch (e) {
       throw getTranscoderException(e, null, fs);
     } finally {
