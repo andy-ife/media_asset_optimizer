@@ -29,19 +29,24 @@ class CompressionClient {
       throw UnexpectedFileException(
           message: 'Could not resolve package path for media_asset_optimizer');
     }
-    final resolvedPath = p.dirname(resolvedUri.path);
-    final nativeLibsPath = p.join(resolvedPath, '..', 'native_libs');
+    String resolvedPath = p.normalize(p.dirname(p.dirname(resolvedUri.path)));
+
+    if (fs.isWindows && resolvedPath.startsWith('\\')) {
+      resolvedPath = resolvedPath.replaceFirst('\\', '');
+    }
+
+    final nativeLibsPath = p.join(resolvedPath, 'native_libs');
 
     if (fs.isWindows) {
       mft = MfTranscoder(
-          dllPath: p.join(nativeLibsPath, 'windows/mf_transcoder.dll'));
+          dllPath: p.join(nativeLibsPath, 'windows', 'mf_transcoder.dll'));
       mct = MediaCoreTranscoder(
-          dllPath: p.join(nativeLibsPath, 'windows/media_core.dll'));
+          dllPath: p.join(nativeLibsPath, 'windows', 'media_core.dll'));
     } else if (fs.isMacOS) {
       avt = AvTranscoder(
-          dllPath: p.join(nativeLibsPath, 'macOS/av_transcoder.dylib'));
+          dllPath: p.join(nativeLibsPath, 'macos', 'av_transcoder.dylib'));
       mct = MediaCoreTranscoder(
-          dllPath: p.join(nativeLibsPath, 'macOS/media_core.dylib'));
+          dllPath: p.join(nativeLibsPath, 'macos', 'media_core.dylib'));
     } else if (fs.isLinux) {
       fft = FfmpegTranscoder(ffmpegPath: ffmpegPath);
     } else {
