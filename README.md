@@ -71,5 +71,5 @@ Recently, I was able to cut down the size of one of my apps by 18% by manually c
 Contributions are welcome. Please see [CONTRIBUTING.md](./CONTRIBUTING.md) if you would like to contribute to the project.
 
 # Acknowledgement
-Some parts of the TUI code are deeply inspired by [interact_cli](https://github.com/payam-zahedi/interact). Many thanks to the maintainers of this awesome project for their hard work.
+Some parts of the TUI code are deeply inspired by [interact_cli](https://github.com/payam-zahedi/interact). Many thanks to the maintainers of this awesome project.
 
