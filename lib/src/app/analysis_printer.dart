@@ -54,6 +54,14 @@ class AnalysisPrinter {
       );
     }
 
+    console.printInfo('\n• File Quality: ${result.quality}');
+    if (result.outputPath == null) {
+      console.printWarning(
+          'The operation will overwrite original files. Ensure you are using version control like Git, or specify an output path to prevent overwrites');
+    } else {
+      console.printInfo('• Output path: ${result.outputPath}');
+    }
+
     console.printSuccess(
         '\n• Potential space to be saved: ${result.potentiallySavedSpace.toStorageString()}');
   }

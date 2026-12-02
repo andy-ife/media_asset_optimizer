@@ -52,7 +52,7 @@
  ~~- image: png, jpeg, webp, gif, svg~~
  ~~- video: webm, mov~~
  ~~- audio: aac, wav, ogg, mp3~~
-45. When run in -a mode, show the default values for quality, output path (something like 'WARNING: This will overwrite these files'), and ffmpeg (if Linux)
+45. ~~When run in -a mode, show the default values for quality, output path (something like 'WARNING: This will overwrite these files'), and ffmpeg (if Linux)~~
 46. Handle LGPL obligations for LAME
 47. Remove .fvmrc
 48. Test dependency compatibility with different projects

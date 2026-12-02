@@ -13,6 +13,8 @@ class CompressResult {
       required this.spaceOfMediaAssetsBeforeCompress,
       required this.potentiallySavedSpace,
       required this.spaceOfMediaAssetsAfterCompress,
+      required this.quality,
+      required this.outputPath,
       required this.hasAnalyzed,
       required this.hasCompressed});
 
@@ -22,6 +24,8 @@ class CompressResult {
   double spaceOfMediaAssetsBeforeCompress;
   double potentiallySavedSpace;
   double? spaceOfMediaAssetsAfterCompress;
+  int quality;
+  String? outputPath;
   bool hasAnalyzed;
   bool hasCompressed;
 }
@@ -76,6 +80,8 @@ class AssetCompressor {
         assetsForCompressionTree: compressTree,
         spaceOfMediaAssetsBeforeCompress: spaceofMediaAssetsBeforeCompress,
         spaceOfMediaAssetsAfterCompress: null,
+        quality: client.quality ?? DEFAULT_QUALITY,
+        outputPath: client.outputPath,
         potentiallySavedSpace:
             (spaceofMediaAssetsBeforeCompress * (1 - quality / 100)) / 2,
         hasAnalyzed: true,
@@ -115,6 +121,8 @@ class AssetCompressor {
       spaceOfMediaAssetsBeforeCompress: size.toDouble(),
       potentiallySavedSpace: (size.toDouble() * (1 - quality / 100)) / 2,
       spaceOfMediaAssetsAfterCompress: null,
+      quality: client.quality ?? DEFAULT_QUALITY,
+      outputPath: client.outputPath,
       hasAnalyzed: true,
       hasCompressed: false,
     );
