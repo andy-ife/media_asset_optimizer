@@ -12,17 +12,17 @@ import 'package:path/path.dart' as p;
 import 'package:collection/collection.dart';
 
 class App {
-  App({FileSystemClient? fs, Console? console, Cli? cli}) {
+  App({FileSystemClient? fs, ConsoleUi? console, Cli? cli}) {
     this.fs = fs ??
         FileSystemClient(
           ignoredDirs: ['test', 'build'],
         );
-    this.console = console ?? Console();
+    this.console = console ?? ConsoleUi();
     this.cli = cli ?? Cli(console: console);
   }
 
   late final FileSystemClient fs;
-  late final Console console;
+  late final ConsoleUi console;
   late final Cli cli;
 
   Future<void> start(List<String> args) async {

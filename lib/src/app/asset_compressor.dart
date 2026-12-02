@@ -31,13 +31,13 @@ class AssetCompressor {
     required this.allAssets,
     required this.fs,
     required this.client,
-    Console? console,
-  }) : console = console ?? Console();
+    ConsoleUi? console,
+  }) : console = console ?? ConsoleUi();
 
   final Set<String> allAssets;
   final FileSystemClient fs;
   final CompressionClient client;
-  final Console console;
+  final ConsoleUi console;
 
   CompressResult? _result;
   CompressResult? get result => _result;

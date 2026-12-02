@@ -23,7 +23,7 @@ class MockCompressionClient extends Mock implements CompressionClient {
   }
 }
 
-class MockConsole extends Mock implements Console {
+class MockConsole extends Mock implements ConsoleUi {
   MockConsole() {
     _registerDefaultConsoleStubs(this);
   }

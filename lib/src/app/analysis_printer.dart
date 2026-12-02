@@ -6,11 +6,11 @@ import 'package:media_asset_optimizer/src/utils/extension.dart';
 class AnalysisPrinter {
   AnalysisPrinter({
     required this.fs,
-    Console? console,
-  }) : console = console ?? Console();
+    ConsoleUi? console,
+  }) : console = console ?? ConsoleUi();
 
   final FileSystemClient fs;
-  final Console console;
+  final ConsoleUi console;
 
   void printCompressAnalysis(CompressResult result) {
     final isAll =

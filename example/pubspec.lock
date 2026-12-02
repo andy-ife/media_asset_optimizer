@@ -69,10 +69,10 @@ packages:
     dependency: transitive
     description:
       name: dart_console
-      sha256: bf62b8016530fef83557c1f01867c281d0937dceb84204128819e6e925ddf73f
+      sha256: "3500aeeedff5e9c6324d991e65e0f5c478421855d8f841c03db83ce246ab7995"
       url: "https://pub.dev"
     source: hosted
-    version: "4.1.4"
+    version: "5.1.2"
   fake_async:
     dependency: transitive
     description:
@@ -89,6 +89,14 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "2.2.0"
+  ffi_leak_tracker:
+    dependency: transitive
+    description:
+      name: ffi_leak_tracker
+      sha256: "4093d4ef9ca06ffe2786e73bfb25e22aa92112b9bb4ec941f11e3e6b61489a97"
+      url: "https://pub.dev"
+    source: hosted
+    version: "0.1.2"
   flutter:
     dependency: "direct main"
     description: flutter
@@ -123,14 +131,6 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "1.0.6"
-  interact_cli:
-    dependency: transitive
-    description:
-      name: interact_cli
-      sha256: "936422743e3538ab8dc110795ecd686f1f252295679e85c3146cfa8b6c9ee98a"
-      url: "https://pub.dev"
-    source: hosted
-    version: "2.4.0"
   intl:
     dependency: transitive
     description:
@@ -287,14 +287,6 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "0.7.14"
-  tint:
-    dependency: transitive
-    description:
-      name: tint
-      sha256: "9652d9a589f4536d5e392cf790263d120474f15da3cf1bee7f1fdb31b4de5f46"
-      url: "https://pub.dev"
-    source: hosted
-    version: "2.0.1"
   vector_math:
     dependency: transitive
     description:
@@ -315,10 +307,10 @@ packages:
     dependency: transitive
     description:
       name: win32
-      sha256: d7cb55e04cd34096cd3a79b3330245f54cb96a370a1c27adb3c84b917de8b08e
+      sha256: a0b93865d5644f11cf6a8c3f6db909f1ec168958b5805f6cc684adea957cd63d
       url: "https://pub.dev"
     source: hosted
-    version: "5.15.0"
+    version: "6.4.0"
 sdks:
   dart: ">=3.13.5 <4.0.0"
   flutter: ">=3.18.0-18.0.pre.54"

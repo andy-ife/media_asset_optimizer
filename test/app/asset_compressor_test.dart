@@ -31,7 +31,7 @@ void main() {
 
       final console = MockConsole();
       when(() => console.buildTree(assets.toList()))
-          .thenAnswer((_) => Console().buildTree(assets.toList()));
+          .thenAnswer((_) => ConsoleUi().buildTree(assets.toList()));
 
       final compressor = AssetCompressor(
         allAssets: assets,

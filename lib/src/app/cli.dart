@@ -30,9 +30,9 @@ enum CliArgs {
 const PADDING = 32;
 
 class Cli {
-  Cli({Console? console}) : console = console ?? Console();
+  Cli({ConsoleUi? console}) : console = console ?? ConsoleUi();
 
-  final Console console;
+  final ConsoleUi console;
 
   /// File quality from 1 (smallest file) to 100 (best quality).
   ///
