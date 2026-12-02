@@ -27,6 +27,9 @@
 #ifndef WIN32_LEAN_AND_MEAN
 #define WIN32_LEAN_AND_MEAN
 #endif
+#ifndef NOMINMAX
+#define NOMINMAX
+#endif
 #include <windows.h>
 #endif
 
@@ -40,8 +43,8 @@ namespace
   using mkvparser::Track;
 
   constexpr int kOpusSampleRate = 48000;
-  constexpr int kOpusFrameSamples = 960;           // 20 ms
-  constexpr int kOpusMaxPacketSamples = 5760;      // 120 ms
+  constexpr int kOpusFrameSamples = 960;      // 20 ms
+  constexpr int kOpusMaxPacketSamples = 5760; // 120 ms
   constexpr int kOpusMaxFrameBytes = 8192;
   constexpr uint64_t kOpusSeekPreRollNs = 80000000; // 80 ms
 
