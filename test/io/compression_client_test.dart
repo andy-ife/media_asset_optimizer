@@ -68,10 +68,12 @@ void main() {
     });
 
     test('saves compressed image into output path', () {
-      getClient(outputPath: 'out/compressed').compressImage('assets/logo.png');
+      getClient(outputPath: p.normalize('out/compressed'))
+          .compressImage('assets/logo.png');
 
       verify(() => defaultFs.writeAsBytes(
-          'out/compressed/logo.png', any(that: isA<Uint8List>()))).called(1);
+          p.normalize('out/compressed/logo.png'),
+          any(that: isA<Uint8List>()))).called(1);
     });
 
     test('transcodes into the output folder without touching the original', () {

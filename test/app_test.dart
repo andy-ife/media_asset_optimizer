@@ -5,6 +5,7 @@ import 'package:media_asset_optimizer/src/exception/file_exception.dart';
 import 'package:media_asset_optimizer/src/exception/transcoder_exception.dart';
 import 'package:media_asset_optimizer/src/io/file_system_client.dart';
 import 'package:mocktail/mocktail.dart';
+import 'package:path/path.dart' as p;
 import 'package:test/test.dart';
 
 import 'mocks/mock_io.dart';
@@ -56,7 +57,9 @@ void main() {
       final fs = MockFileSystemClient();
       when(() => fs.isDirectory(any())).thenAnswer((_) => true);
       await App(fs: fs, console: console).start(['-o', singleFile]);
-      verify(() => fs.createDir('$SAMPLE_PROJECT_ROOT/$singleFile')).called(1);
+      verify(() =>
+              fs.createDir(p.normalize('$SAMPLE_PROJECT_ROOT/$singleFile')))
+          .called(1);
     });
 
     test(
@@ -69,8 +72,8 @@ void main() {
         fs: fs,
         console: console,
       ).start(['-a']);
-      verify(() => fs.directoryExists('$SAMPLE_PROJECT_ROOT/$ASSETS_DIR'))
-          .called(1);
+      verify(() => fs.directoryExists(
+          p.normalize('$SAMPLE_PROJECT_ROOT/$ASSETS_DIR'))).called(1);
       verify(() =>
           console.printInfo('\nNo assets found in the project. Exiting.'));
       verify(() => fs.exitApp(any())).called(greaterThanOrEqualTo(1));
@@ -81,28 +84,28 @@ void main() {
       when(() => fs.isDirectory(any())).thenAnswer((_) => true);
       await App(fs: fs, console: console)
           .start(['-o', '/path/not/contain/project/root', '-a']);
-      verify(() => console.printError(
-          NotRelativeToProjectRootException('/path/not/contain/project/root')
-              .toString())).called(1);
+      verify(() => console.printError(NotRelativeToProjectRootException(
+              p.normalize('/path/not/contain/project/root'))
+          .toString())).called(1);
     });
 
     test('if ffmpegPath is valid, it is used normally', () async {
       final fs = MockFileSystemClient();
       final cli = Cli(console: console);
-      final ffmpegPath = '/usr/bin';
+      final ffmpegPath = p.normalize('/usr/bin');
       when(() => fs.isDirectory(ffmpegPath)).thenAnswer((_) => true);
       when(() => fs.getFilesRecursivelyRelative(ffmpegPath)).thenAnswer(
           (_) => {'/usr/bin/ffmpeg', '/usr/bin/ffprobe', '/usr/bin/some_bin'});
 
       await App(fs: fs, console: console, cli: cli)
           .start(['-a', '--ffmpeg-path', ffmpegPath]);
-      expect(cli.ffmpegPath, '$ffmpegPath/ffmpeg');
+      expect(p.normalize(cli.ffmpegPath!), p.normalize('$ffmpegPath/ffmpeg'));
     });
     test(
         'if ffmpegPath is directory, ffmpeg must be found in it or its subdirs',
         () async {
       final fs = MockFileSystemClient();
-      final ffmpegPath = '/usr/bin';
+      final ffmpegPath = p.normalize('/usr/bin');
       when(() => fs.isDirectory(ffmpegPath)).thenAnswer((_) => true);
       when(() => fs.getFilesRecursivelyRelative(ffmpegPath))
           .thenAnswer((_) => {});

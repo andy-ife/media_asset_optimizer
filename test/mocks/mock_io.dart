@@ -46,6 +46,8 @@ void _registerDefaultFsStubs(MockFileSystemClient fs) {
   when(() => fs.fileExists(any())).thenAnswer((_) => true);
   when(() => fs.lengthSync(any())).thenAnswer((_) => 20);
   when(() => fs.writeAsBytes(any(), any())).thenAnswer((_) {});
+  when(() => fs.readAsBytes(any()))
+      .thenAnswer((_) => Uint8List.fromList([0, 0, 0]));
   when(() => fs.createFile(any())).thenAnswer((_) {});
   when(() => fs.deleteSync(any())).thenAnswer((_) {});
   when(() => fs.directoryExists(any())).thenAnswer((_) => true);

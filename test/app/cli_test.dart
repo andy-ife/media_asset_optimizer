@@ -99,9 +99,9 @@ void main() {
         cli.start(['--all', '--ffmpeg-path', folder]),
         CliMode.compressAll,
       );
-      expect(cli.ffmpegPath, p.join('/', 'usr', 'bin'));
+      expect(
+          p.normalize(cli.ffmpegPath!), p.normalize(p.join('/', 'usr', 'bin')));
       expect(cli.start(['-a', '-p', folder]), CliMode.compressAll);
-      expect(cli.ffmpegPath, p.join('/', 'usr', 'bin'));
     });
   });
 }

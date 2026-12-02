@@ -20,7 +20,7 @@ void main() {
       final assets = scanner.getPubspecAssets();
 
       expect(
-          assets,
+          assets.map((e) => p.normalize(e)).toSet(),
           samplePubspecAssets
               .map((e) => p.relative(e, from: fs.projectRoot))
               .toSet());
@@ -66,7 +66,7 @@ void main() {
       final allAssets = await scanner.getAllAssets();
 
       expect(
-          allAssets,
+          allAssets.map((e) => p.normalize(e)).toSet(),
           <String>{
             ...flutterAssets,
             ...androidAssets,

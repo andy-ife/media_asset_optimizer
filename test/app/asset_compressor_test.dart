@@ -71,7 +71,7 @@ void main() {
     });
 
     group('compressFile', () {
-      const assetPath = 'assets/logo.png';
+      final assetPath = p.join('assets', 'logo.png');
 
       test('compresses a media file and reports the freed space', () async {
         final fs = MockFileSystemClient();
