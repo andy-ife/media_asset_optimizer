@@ -59,7 +59,7 @@ lipo -create \
 install_name_tool -id "@loader_path/libmp3lame.dylib" libmp3lame.dylib
 ```
 
-LAME is LGPL-2.1. See `third_party/lame/COPYING` and
+LAME is LGPL-2.0. See `third_party/lame/COPYING` and
 `third_party/lame/LICENSE`. Keep it as a separate dynamic library; do not
 statically link it into `av_transcoder.dylib`.
 
