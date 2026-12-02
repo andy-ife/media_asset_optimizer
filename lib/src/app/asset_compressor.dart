@@ -68,6 +68,7 @@ class AssetCompressor {
     }
 
     final compressTree = console.buildTree(assetsForCompression.toList());
+    final quality = client.quality ?? DEFAULT_QUALITY;
 
     _result = CompressResult(
         allMediaAssets: allMediaAssets.toSet(),
@@ -75,7 +76,8 @@ class AssetCompressor {
         assetsForCompressionTree: compressTree,
         spaceOfMediaAssetsBeforeCompress: spaceofMediaAssetsBeforeCompress,
         spaceOfMediaAssetsAfterCompress: null,
-        potentiallySavedSpace: spaceofMediaAssetsBeforeCompress * 0.6,
+        potentiallySavedSpace:
+            (spaceofMediaAssetsBeforeCompress * (1 - quality / 100)) / 2,
         hasAnalyzed: true,
         hasCompressed: false);
     return _result!;
@@ -104,12 +106,14 @@ class AssetCompressor {
       return null;
     }
 
+    final quality = client.quality ?? DEFAULT_QUALITY;
+
     final result = CompressResult(
       allMediaAssets: {relativePath},
       assetsForCompression: [relativePath],
       assetsForCompressionTree: console.buildTree([relativePath]),
       spaceOfMediaAssetsBeforeCompress: size.toDouble(),
-      potentiallySavedSpace: size * 0.6,
+      potentiallySavedSpace: (size.toDouble() * (1 - quality / 100)) / 2,
       spaceOfMediaAssetsAfterCompress: null,
       hasAnalyzed: true,
       hasCompressed: false,

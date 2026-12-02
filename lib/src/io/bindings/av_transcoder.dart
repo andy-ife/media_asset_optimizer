@@ -29,7 +29,7 @@ class AvTranscoder {
   ({int status, int hresult}) transcode(
       {required String inputPath,
       required String outputPath,
-      int quality = 85}) {
+      int quality = 80}) {
     return _run('av_transcode_to_h264_mp3', inputPath, outputPath, quality);
   }
 

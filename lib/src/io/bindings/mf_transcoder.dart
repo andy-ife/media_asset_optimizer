@@ -29,7 +29,7 @@ class MfTranscoder {
   ({int status, int hresult}) transcode({
     required String inputPath,
     required String outputPath,
-    int quality = 85,
+    int quality = 80,
   }) {
     assert(inputPath != outputPath,
         'Do not pass the same path as inputPath and outputPath');

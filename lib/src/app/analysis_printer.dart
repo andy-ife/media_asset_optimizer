@@ -55,7 +55,7 @@ class AnalysisPrinter {
     }
 
     console.printSuccess(
-        '\n• Estimated space to be saved: ${result.potentiallySavedSpace.toStorageString()}');
+        '\n• Potential space to be saved: ${result.potentiallySavedSpace.toStorageString()}');
   }
 
   /// Summarize what cleaning and compression would free up without
@@ -83,14 +83,14 @@ class AnalysisPrinter {
         '• Total media assets size: ${compressResult.spaceOfMediaAssetsBeforeCompress.toStorageString()}',
       );
       console.printInfo(
-        '• Estimated savings: ${compressResult.potentiallySavedSpace.toStorageString()}',
+        '• Potential savings: ${compressResult.potentiallySavedSpace.toStorageString()}',
       );
     }
 
     final totalPotentialSavings = compressResult.potentiallySavedSpace;
     console.printSubHeader('Total Potential Savings:');
     console.printSuccess(
-        '• Estimated total savings: ${totalPotentialSavings.toStorageString()}');
+        '• Potential total savings: ${totalPotentialSavings.toStorageString()}');
     console.printInfo(
         '\nRun again without --dry-run to view detailed file trees and apply these changes.');
   }

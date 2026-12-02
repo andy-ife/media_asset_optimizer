@@ -38,7 +38,7 @@ void main() {
         '-preset',
         'slow',
         '-crf',
-        '21',
+        '23',
         '-c:a',
         'libmp3lame',
         '-ar',
@@ -46,7 +46,7 @@ void main() {
         '-sample_fmt',
         's16p',
         '-b:a',
-        '128k',
+        '120k',
         'videos/clip.mp4',
       ]);
     });
@@ -61,7 +61,7 @@ void main() {
         '-cpu-used',
         '2',
         '-crf',
-        '21',
+        '23',
         '-c:a',
         'libopus',
         '-ar',
@@ -69,7 +69,7 @@ void main() {
         '-sample_fmt',
         's16',
         '-b:a',
-        '128k',
+        '120k',
         'videos/clip.webm',
       ]);
     });
@@ -84,7 +84,7 @@ void main() {
         '-preset',
         'slow',
         '-crf',
-        '21',
+        '23',
         '-c:a',
         'aac',
         '-ar',
@@ -92,7 +92,7 @@ void main() {
         '-sample_fmt',
         'fltp',
         '-b:a',
-        '128k',
+        '120k',
         'audio/clip.aac',
       ]);
     });
@@ -107,7 +107,7 @@ void main() {
         '-preset',
         'slow',
         '-crf',
-        '21',
+        '23',
         '-c:a',
         'libvorbis',
         '-ar',
@@ -115,7 +115,7 @@ void main() {
         '-sample_fmt',
         'fltp',
         '-b:a',
-        '128k',
+        '120k',
         'audio/clip.ogg',
       ]);
     });

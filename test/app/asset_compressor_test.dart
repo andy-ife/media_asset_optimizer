@@ -95,7 +95,7 @@ void main() {
         expect(result.allMediaAssets, {assetPath});
         expect(result.assetsForCompression, [assetPath]);
         expect(result.spaceOfMediaAssetsBeforeCompress, 100);
-        expect(result.potentiallySavedSpace, 60);
+        expect(result.potentiallySavedSpace.ceil(), 10);
         expect(result.spaceOfMediaAssetsAfterCompress, 70);
         expect(compressor.result, same(result));
         verify(() => client.compressMedia(p.join('rootProj', assetPath)))

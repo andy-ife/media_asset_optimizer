@@ -30,7 +30,7 @@ class MediaCoreTranscoder {
   ({int status, int hresult}) transcode({
     required String inputPath,
     required String outputPath,
-    int quality = 85,
+    int quality = 80,
   }) =>
       _run('media_core_transcode_webm', inputPath, outputPath, quality);
 

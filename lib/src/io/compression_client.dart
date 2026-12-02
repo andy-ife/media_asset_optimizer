@@ -12,6 +12,8 @@ import 'package:path/path.dart' as p;
 
 import 'package:image_compression_ce/image_compression_ce.dart';
 
+const DEFAULT_QUALITY = 80;
+
 class CompressionClient {
   CompressionClient({
     required this.fs,
@@ -69,16 +71,19 @@ class CompressionClient {
   MediaCoreTranscoder? mct;
   FfmpegTranscoder? fft;
 
-  int get _imageQuality => (quality ?? 70).clamp(1, 100).toInt();
+  int get _imageQuality => (quality ?? DEFAULT_QUALITY).clamp(1, 100).toInt();
 
-  int get _videoQuality => (quality ?? 85).clamp(1, 100).toInt();
+  int get _videoQuality => (quality ?? DEFAULT_QUALITY).clamp(1, 100).toInt();
 
   double compressImage(String path) {
     final input = ImageFile(filePath: path, rawBytes: fs.readAsBytes(path));
 
     // consider creating an ImageTranscoder so this can be mocked
     final output = compress(ImageFileConfiguration(
-        input: input, config: Configuration(jpgQuality: _imageQuality)));
+        input: input,
+        config: Configuration(
+          jpgQuality: _imageQuality,
+        )));
 
     if (output.sizeInBytes < input.sizeInBytes) {
       if (outputPath == null) {

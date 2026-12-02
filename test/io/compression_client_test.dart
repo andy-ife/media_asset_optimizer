@@ -140,7 +140,7 @@ void main() {
       verify(() => mct.transcode(
             inputPath: 'videos/intro.webm',
             outputPath: target,
-            quality: 85,
+            quality: 80,
           )).called(1);
       verifyNever(() => defaultFs.writeAsBytes('videos/intro.webm', any()));
     });
@@ -168,7 +168,7 @@ void main() {
       verify(() => mct.transcodeOgg(
             inputPath: 'audio/track.ogg',
             outputPath: target,
-            quality: 85,
+            quality: 80,
           )).called(1);
       verifyNever(() => mct.transcode(
             inputPath: any(named: 'inputPath'),
@@ -201,7 +201,7 @@ void main() {
         verify(() => avt.transcodeAudio(
               inputPath: 'audio/$name',
               outputPath: target,
-              quality: 85,
+              quality: 80,
             )).called(1);
       }
 
