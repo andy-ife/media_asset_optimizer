@@ -31,7 +31,7 @@
 28. Remove test assets
 29. Create example app
 30. ~~Add file exceptions~~
-31. Test and add/remove more file extensions
+31. ~~Test and add/remove more file extensions~~
 32. Harden program:
  - What if the required inputs are missing, null, or in an invalid format?
  - What if the optional inputs are actually absent?
@@ -44,12 +44,13 @@
 36. Fix inaccurate pre-compression estimate
 37. ~~Remove dart:io import from app.dart~~
 38. ~~Add topics, homepage, repository, issue_tracker to pubspec.yaml~~
-39. Test svgs
+39. ~~Test svgs~~
 40. Clean up App().start(). It is doing too much setup work
 41. Improve test structure. It's highly disorganized
-42. Add all commonly used mobile app asset formats. Some common ones are missing
-43. Add support for and/or Fix these file formats for ALL transcoders:
- - image: png, jpeg, webp, gif, svg
- - video: webm, mov
- - audio: aac, wav, ogg, mp3
+42. ~~Add all commonly used mobile app asset formats. Some common ones are missing~~
+43. ~~Add support for and/or Fix these file formats for ALL transcoders:~~
+ ~~- image: png, jpeg, webp, gif, svg~~
+ ~~- video: webm, mov~~
+ ~~- audio: aac, wav, ogg, mp3~~
 45. When run in -a mode, show the default values for quality, output path (something like 'WARNING: This will overwrite these files'), and ffmpeg (if Linux)
+46. Handle LGPL obligations for LAME
