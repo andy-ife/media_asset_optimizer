@@ -56,7 +56,11 @@ class CompressionClient {
   }
 
   final FileSystemClient fs;
-  final int? quality; // 1(worst but low size) - 100(best but large size)
+
+  /// File quality from 1 (smallest file) to 100 (best quality).
+  ///
+  /// Each media type keeps its own default when this is null.
+  final int? quality;
   final String? outputPath;
   final String? ffmpegPath;
 
@@ -67,7 +71,7 @@ class CompressionClient {
 
   int get _imageQuality => (quality ?? 70).clamp(1, 100).toInt();
 
-  int get _videoQuality => (quality ?? 70).clamp(1, 100).toInt();
+  int get _videoQuality => (quality ?? 85).clamp(1, 100).toInt();
 
   double compressImage(String path) {
     final input = ImageFile(filePath: path, rawBytes: fs.readAsBytes(path));
