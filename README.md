@@ -1,6 +1,6 @@
 # Media Asset Optimizer
 
-Reduce your app size
+Reduce your Dart/Flutter app size
 
 A simple package that goes through every asset in your project's assets folders and optimizes them using common compression techniques. Handles images, video, and audio files.
 
