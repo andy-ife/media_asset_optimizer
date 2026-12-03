@@ -21,9 +21,9 @@ class MediaCoreTranscoder {
   /// Shared media core (libvpx + libwebm + libopus, plus Ogg/Vorbis).
   ///
   /// Loaded on both macOS (`media_core.dylib`) and Windows (`media_core.dll`).
-  MediaCoreTranscoder({this.dllPath});
+  MediaCoreTranscoder({this.libPath});
 
-  final String? dllPath;
+  final String? libPath;
 
   /// Write the output to a temp file.
   /// Do not pass the same path as inputPath and outputPath.
@@ -52,7 +52,7 @@ class MediaCoreTranscoder {
     assert(inputPath != outputPath,
         'Do not pass the same path as inputPath and outputPath');
 
-    final path = dllPath ??
+    final path = libPath ??
         (Platform.isWindows
             ? 'native_libs/windows/media_core.dll'
             : 'native_libs/macOS/media_core.dylib');

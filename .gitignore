@@ -25,3 +25,6 @@ native_libs/shared/build/
 
 # Dart doc
 doc/api/
+
+# Remove this when example app is finished
+example/

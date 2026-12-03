@@ -1,7 +1,7 @@
 import 'dart:collection';
 
 import 'package:media_asset_optimizer/src/app/asset_compressor.dart';
-import 'package:media_asset_optimizer/src/io/console.dart';
+import 'package:media_asset_optimizer/src/ui/console.dart';
 import 'package:path/path.dart' as p;
 import 'package:mocktail/mocktail.dart';
 import 'package:test/test.dart';

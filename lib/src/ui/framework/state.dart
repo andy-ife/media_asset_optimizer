@@ -38,8 +38,6 @@ abstract class State<T extends Component> {
 
   /// Runs the [fn] function, erases all lines from the previous
   /// render, and increases the render count after rendering a new state.
-  @protected
-  @mustCallSuper
   void setState(void Function() fn) {
     fn();
     context.wipe();
@@ -48,13 +46,11 @@ abstract class State<T extends Component> {
   }
 
   /// Initializes the context if it's `null`.
-  @mustCallSuper
   void init() {
     _context ??= Context();
   }
 
   /// Sets the context to `null`.
-  @mustCallSuper
   void dispose() {
     _context = null;
   }

@@ -11,7 +11,7 @@ class Context {
   /// Resets the Console.
   static void reset() {
     _defaultConsole.showCursor();
-    _defaultConsole.resetColorAttributes();
+    _defaultConsole.resetConsole();
   }
 
   final _console = _defaultConsole;
@@ -45,7 +45,7 @@ class Context {
   }
 
   /// Returns terminal width in terms of characters.
-  int get windowWidth => _console.windowWidth;
+  int get windowWidth => _console.terminalColumns;
 
   /// Shows the cursor.
   void showCursor() => _console.showCursor();
@@ -60,7 +60,7 @@ class Context {
   /// and writes a line to the the console.
   void writeln([String? text]) {
     increaseLinesCount();
-    _console.writeLine(text);
+    _console.printInfo(text ?? '');
   }
 
   /// Erase one line above the current cursor by default.
@@ -91,9 +91,9 @@ class Context {
     var buffer = initialText;
     var index = buffer.length;
 
-    final screenRow = _console.cursorPosition?.row ?? 0;
-    final screenColOffset = _console.cursorPosition?.col ?? 0;
-    final bufferMaxLength = _console.windowWidth - screenColOffset - 3;
+    final screenRow = _console.cursorPosition?.y ?? 0;
+    final screenColOffset = _console.cursorPosition?.x ?? 0;
+    final bufferMaxLength = _console.terminalColumns - screenColOffset - 3;
 
     if (buffer.isNotEmpty && !noRender) {
       write(buffer);
@@ -160,11 +160,10 @@ class Context {
 
       if (!noRender) {
         _console.hideCursor(); // Prevents the cursor jumping being seen
-        _console.cursorPosition = Coordinate(screenRow, screenColOffset);
+        _console.cursorPosition = Point(screenRow, screenColOffset);
         _console.eraseCursorToEnd();
         write(buffer);
-        _console.cursorPosition =
-            Coordinate(screenRow, screenColOffset + index);
+        _console.cursorPosition = Point(screenRow, screenColOffset + index);
         _console.showCursor();
       }
     }

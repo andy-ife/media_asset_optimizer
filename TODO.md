@@ -11,7 +11,7 @@
 9. ~~Improve organisation/location of some files/deps~~
 10. ~~Consider Move the complex work from app.dart to file_utils~~
 11. ~~Add analysis cli mode~~
-12. Upgrade image_compression dep. It depends on mime 1.0.0 which is causing issues in some projects
+12. ~~Upgrade image_compression dep. It depends on mime 1.0.0 which is causing issues in some projects~~
 13. ~~Define app Exceptions, throw them appropriately and handle them in the application layer (or maybe app.dart)~~
 14. ~~Work on video and audio compression layer~~
 15. ~~Allow user to choose 'unused' assets to keep (not delete), and 'used' assets to NOT compress~~
@@ -22,7 +22,7 @@
 20. ~~Add interactive picker for user to select files to NOT clean or NOT compress~~
 21. ~~Optimize Android and iOS regex searches. Apply correct regex to correct file types only~~
 22. ~~Don't be too quick to delete files. Consider adding used, unused, and indefinite/unclear states. Lean towards keeping unclear/indefinite files~~
-23. Move away from interact_cli dependency. Implement our own custom list selector
+23. ~~Move away from interact_cli dependency. Implement our own custom list selector~~
 
 24. ~~Add support for Android, iOS asset folders~~
 25. ~~Build the dynamic C libraries for Windows and macOS~~

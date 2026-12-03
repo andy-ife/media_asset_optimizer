@@ -4,7 +4,7 @@
 // it's too much.
 // But I did use expressive names, so it should be good.
 
-import 'package:media_asset_optimizer/src/io/console.dart';
+import 'package:media_asset_optimizer/src/ui/console.dart';
 
 /// [Function] takes a [String] and returns a [String].
 ///
@@ -191,24 +191,24 @@ class Theme {
 
   /// A very colorful theme.
   static final colorfulTheme = Theme(
-    inputPrefix: '$yellow?$reset'.padRight(2),
-    inputSuffix: '$grey›$reset'.padLeft(2),
-    successPrefix: '$green✔$reset'.padRight(2),
-    successSuffix: '$grey·$reset'.padLeft(2),
-    errorPrefix: '$red✘$reset'.padRight(2),
+    inputPrefix: '$ansiYellow?$ansiReset'.padRight(2),
+    inputSuffix: '$ansiGrey›$ansiReset'.padLeft(2),
+    successPrefix: '$ansiGreen✔$ansiReset'.padRight(2),
+    successSuffix: '$ansiGrey·$ansiReset'.padLeft(2),
+    errorPrefix: '$ansiRed✘$ansiReset'.padRight(2),
     hiddenPrefix: '****',
-    messageStyle: (x) => '$bold$x$reset',
-    errorStyle: (x) => '$bold$x$reset',
-    hintStyle: (x) => '$grey($x)$reset',
-    valueStyle: (x) => '$green$x$reset',
-    defaultStyle: (x) => '$cyan$x$reset',
-    activeItemPrefix: '$green❯$reset',
+    messageStyle: (x) => '$ansiBold$x$ansiReset',
+    errorStyle: (x) => '$ansiBold$x$ansiReset',
+    hintStyle: (x) => '$ansiGrey($x)$ansiReset',
+    valueStyle: (x) => '$ansiGreen$x$ansiReset',
+    defaultStyle: (x) => '$ansiCyan$x$ansiReset',
+    activeItemPrefix: '$ansiGreen❯$ansiReset',
     inactiveItemPrefix: ' ',
-    activeItemStyle: (x) => '$cyan$x$reset',
+    activeItemStyle: (x) => '$ansiCyan$x$ansiReset',
     inactiveItemStyle: (x) => x,
-    checkedItemPrefix: '$green✔$reset',
+    checkedItemPrefix: '$ansiGreen✔$ansiReset',
     uncheckedItemPrefix: ' ',
-    pickedItemPrefix: '$green❯$reset',
+    pickedItemPrefix: '$ansiGreen❯$ansiReset',
     unpickedItemPrefix: ' ',
     showActiveCursor: false,
     progressPrefix: '',

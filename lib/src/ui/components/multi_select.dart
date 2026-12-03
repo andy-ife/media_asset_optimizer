@@ -1,5 +1,5 @@
-import 'package:dart_console/dart_console.dart';
 import 'package:media_asset_optimizer/src/ui/framework/framework.dart';
+import 'package:media_asset_optimizer/src/ui/util/key.dart';
 import 'package:media_asset_optimizer/src/ui/util/prompt.dart';
 import 'package:media_asset_optimizer/src/ui/util/theme.dart';
 
@@ -34,7 +34,7 @@ class MultiSelect extends Component<List<int>> {
   final List<bool>? defaults;
 
   @override
-  _MultiSelectState createState() => _MultiSelectState();
+  State createState() => _MultiSelectState();
 }
 
 class _MultiSelectState extends State<MultiSelect> {

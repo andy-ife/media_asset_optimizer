@@ -17,21 +17,23 @@ maintainer: Ifeoluwa Andrew Omole
 email: iomole3@gmail.com
 
 environment:
-  sdk: ^3.0.0
+  sdk: ^3.4.0
 
 executables:
   media_asset_optimizer: media_asset_optimizer
 
 dependencies:
-  args: ^2.7.0
-  path: ^1.9.1
-  image_compression_ce: ^1.0.6
-  ffi: ^2.2.0
-  collection: ^1.19.1
-  dart_console: ^5.1.2
-  meta: ^1.19.0
+  args: ^2.6.0
+  path: ^1.9.0
+  image_compression_ce: ^1.0.5
+  ffi: ^2.1.0
 
 dev_dependencies:
-  lints: ^6.0.0
+  lints: ^5.0.0
   mocktail: ^1.0.5
-  test: ^1.25.6
+  test: ^1.24.0
+
+platforms:
+  linux:
+  macos:
+  windows:

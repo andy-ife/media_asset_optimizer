@@ -7,9 +7,8 @@ import 'package:media_asset_optimizer/src/io/compression_client.dart';
 import 'package:media_asset_optimizer/src/runner.dart';
 import 'package:media_asset_optimizer/src/io/file_system_client.dart';
 import 'package:media_asset_optimizer/src/app/cli.dart';
-import 'package:media_asset_optimizer/src/io/console.dart';
+import 'package:media_asset_optimizer/src/ui/console.dart';
 import 'package:path/path.dart' as p;
-import 'package:collection/collection.dart';
 
 class App {
   App({FileSystemClient? fs, Console? console, Cli? cli}) {
@@ -69,15 +68,14 @@ class App {
         String? ffmpeg;
         if (fs.isDirectory(ffmpegPath)) {
           final files = fs.getFilesRecursivelyRelative(ffmpegPath);
-          ffmpeg = files.firstWhereOrNull(
-            (e) => p.basename(e) == 'ffmpeg',
-          );
+          ffmpeg = files.firstWhere((e) => p.basename(e) == 'ffmpeg',
+              orElse: () => '');
         } else if (fs.isFile(ffmpegPath) &&
             p.basename(ffmpegPath) == 'ffmpeg') {
           ffmpeg = ffmpegPath;
         }
 
-        if (ffmpeg == null) {
+        if (ffmpeg == null || ffmpeg.isEmpty) {
           throw InvalidFfmpegPathException(null);
         }
         cli.ffmpegPath = ffmpeg;

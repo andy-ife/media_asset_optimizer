@@ -1,7 +1,8 @@
 import 'dart:io';
+import 'dart:math';
 
-import 'package:dart_console/dart_console.dart';
-import 'package:meta/meta.dart';
+import 'package:media_asset_optimizer/src/ui/console.dart';
+import 'package:media_asset_optimizer/src/ui/util/key.dart';
 
 part 'component.dart';
 part 'context.dart';

@@ -4,7 +4,7 @@ import 'package:media_asset_optimizer/src/io/bindings/av_transcoder.dart';
 import 'package:media_asset_optimizer/src/io/bindings/ffmpeg_transcoder.dart';
 import 'package:media_asset_optimizer/src/io/bindings/media_core_transcoder.dart';
 import 'package:media_asset_optimizer/src/io/compression_client.dart';
-import 'package:media_asset_optimizer/src/io/console.dart';
+import 'package:media_asset_optimizer/src/ui/console.dart';
 import 'package:media_asset_optimizer/src/io/file_system_client.dart';
 import 'package:mocktail/mocktail.dart';
 

@@ -41,14 +41,22 @@ class CompressionClient {
 
     if (fs.isWindows) {
       mft = MfTranscoder(
-          dllPath: p.join(nativeLibsPath, 'windows', 'mf_transcoder.dll'));
+        dllPath:
+            p.join(nativeLibsPath, 'windows', 'transcode', 'mf_transcoder.dll'),
+      );
       mct = MediaCoreTranscoder(
-          dllPath: p.join(nativeLibsPath, 'windows', 'media_core.dll'));
+        libPath:
+            p.join(nativeLibsPath, 'windows', 'transcode', 'media_core.dll'),
+      );
     } else if (fs.isMacOS) {
       avt = AvTranscoder(
-          dllPath: p.join(nativeLibsPath, 'macOS', 'av_transcoder.dylib'));
+        libraryPath:
+            p.join(nativeLibsPath, 'macOS', 'transcode', 'av_transcoder.dylib'),
+      );
       mct = MediaCoreTranscoder(
-          dllPath: p.join(nativeLibsPath, 'macOS', 'media_core.dylib'));
+        libPath:
+            p.join(nativeLibsPath, 'macOS', 'transcode', 'media_core.dylib'),
+      );
     } else if (fs.isLinux) {
       fft = FfmpegTranscoder(ffmpegPath: ffmpegPath);
     } else {

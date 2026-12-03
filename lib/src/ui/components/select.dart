@@ -1,5 +1,5 @@
-import 'package:dart_console/dart_console.dart';
 import 'package:media_asset_optimizer/src/ui/framework/framework.dart';
+import 'package:media_asset_optimizer/src/ui/util/key.dart';
 import 'package:media_asset_optimizer/src/ui/util/prompt.dart';
 import 'package:media_asset_optimizer/src/ui/util/theme.dart';
 
@@ -36,7 +36,7 @@ class Select extends Component<int> {
   final List<String> options;
 
   @override
-  _SelectState createState() => _SelectState();
+  State createState() => _SelectState();
 }
 
 class _SelectState extends State<Select> {

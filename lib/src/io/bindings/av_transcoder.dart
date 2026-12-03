@@ -20,9 +20,9 @@ class AvTranscoder {
   /// AVFoundation
   ///
   /// Native OS-level transcoding for macOS
-  AvTranscoder({this.dllPath});
+  AvTranscoder({this.libraryPath});
 
-  final String? dllPath;
+  final String? libraryPath;
 
   /// Write the output to a temp file
   /// Do not pass the same path as inputPath and outputPath
@@ -51,8 +51,8 @@ class AvTranscoder {
     assert(inputPath != outputPath,
         'Do not pass the same path as inputPath and outputPath');
 
-    final lib =
-        DynamicLibrary.open(dllPath ?? 'native_libs/macOS/av_transcoder.dylib');
+    final lib = DynamicLibrary.open(
+        libraryPath ?? 'native_libs/macOS/av_transcoder.dylib');
     final transcoder =
         lib.lookupFunction<AvTranscoderNative, AvTranscoderDart>(symbol);
 
