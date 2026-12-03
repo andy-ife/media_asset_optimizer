@@ -36,11 +36,11 @@ abstract class Component<T extends dynamic> {
   /// Handles not only rendering the `interact` function from the [State]
   /// but also the lifecycle methods such as `init` and `dispose`.
   /// Also does the initial rendering.
-  T interact() {
+  T interact(Console console) {
     // Initialize the state
     final state = pipeState(createState());
     state._component = this;
-    state.init();
+    state.init(console);
     _initLinesCount = state.context.linesCount;
     state.context.resetLinesCount();
 

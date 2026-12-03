@@ -37,7 +37,6 @@ String ansiUpdateCursorPosition(int row, int col) => '\x1b[$row;${col}H';
 /// Simple wrapper around [Stdin] and [Stdout]
 class Console {
   /// Simple wrapper around [Stdin] and [Stdout]
-  Console();
 
   /// Use this to initialize the native library
   Future<Console> init() async {
@@ -52,6 +51,7 @@ class Console {
     String resolvedPath = p.normalize(p.dirname(p.dirname(resolvedUri.path)));
 
     final fs = FileSystemClient();
+
     if (fs.isWindows && resolvedPath.startsWith('\\')) {
       resolvedPath = resolvedPath.replaceFirst('\\', '');
     }
@@ -443,7 +443,7 @@ class Console {
             uncheckedItemPrefix: ' ',
             pickedItemPrefix: '$ansiCyan✔$ansiReset',
             unpickedItemPrefix: ' '),
-      ).interact();
+      ).interact(this);
     } catch (e) {
       resetConsole();
       throw UnexpectedFileException(message: e.toString());
@@ -479,7 +479,7 @@ class Console {
             uncheckedItemPrefix: ' ',
             pickedItemPrefix: '$ansiCyan✔$ansiReset',
             unpickedItemPrefix: ' '),
-      ).interact();
+      ).interact(this);
     } catch (e) {
       resetConsole();
       throw UnexpectedFileException(message: e.toString());

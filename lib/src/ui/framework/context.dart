@@ -1,20 +1,21 @@
 part of 'framework.dart';
 
-final _defaultConsole = Console();
-
 /// [Context] is used by [Component] and [State] to actually render
 /// things to the console, and to act as a state store during rendering,
 /// which will store things such as the number or renderings done and the
 /// amount of lines used by a specific render, so that the [State] can
 /// clear old lines and render new stuffs automatically.
+///
+/// Ensure to pass an initialized [Console] to the [Context] constructor
 class Context {
-  /// Resets the Console.
-  static void reset() {
-    _defaultConsole.showCursor();
-    _defaultConsole.resetConsole();
-  }
+  Context({required this.console});
+  final Console console;
 
-  final _console = _defaultConsole;
+  /// Resets the Console.
+  void reset() {
+    console.showCursor();
+    console.resetConsole();
+  }
 
   int _renderCount = 0;
 
@@ -45,22 +46,22 @@ class Context {
   }
 
   /// Returns terminal width in terms of characters.
-  int get windowWidth => _console.terminalColumns;
+  int get windowWidth => console.terminalColumns;
 
   /// Shows the cursor.
-  void showCursor() => _console.showCursor();
+  void showCursor() => console.showCursor();
 
   /// Hide the cursor.
-  void hideCursor() => _console.hideCursor();
+  void hideCursor() => console.hideCursor();
 
   /// Writes a string to the console.
-  void write(String text) => _console.write(text);
+  void write(String text) => console.write(text);
 
   /// Increases the number of lines written for the current render,
   /// and writes a line to the the console.
   void writeln([String? text]) {
     increaseLinesCount();
-    _console.printInfo(text ?? '');
+    console.printInfo(text ?? '');
   }
 
   /// Erase one line above the current cursor by default.
@@ -69,17 +70,17 @@ class Context {
   /// to [n] times.
   void erasePreviousLine([int n = 1]) {
     for (var i = 0; i < n; i++) {
-      _console.cursorUp();
-      _console.eraseLine();
+      console.cursorUp();
+      console.eraseLine();
     }
   }
 
-  /// Reads a key press, same as dart_console library's
+  /// Reads a key press, same as dartconsole library's
   /// `readKey()` function but this function handles the `Ctrl+C` key
   /// press to immediately exit from the process.
-  Key readKey() => _handleKey(_console.readKey());
+  Key readKey() => _handleKey(console.readKey());
 
-  /// Reads a line, same as dart_console library's `readLine()` function,
+  /// Reads a line, same as dartconsole library's `readLine()` function,
   /// and it's partially taken from the source code of it and modified
   /// for custom use cases, such as accepting initial text as an argument,
   /// and allowing to disable rendering the key press, to use in the [Password]
@@ -91,9 +92,9 @@ class Context {
     var buffer = initialText;
     var index = buffer.length;
 
-    final screenRow = _console.cursorPosition?.y ?? 0;
-    final screenColOffset = _console.cursorPosition?.x ?? 0;
-    final bufferMaxLength = _console.terminalColumns - screenColOffset - 3;
+    final screenRow = console.cursorPosition?.y ?? 0;
+    final screenColOffset = console.cursorPosition?.x ?? 0;
+    final bufferMaxLength = console.terminalColumns - screenColOffset - 3;
 
     if (buffer.isNotEmpty && !noRender) {
       write(buffer);
@@ -159,12 +160,12 @@ class Context {
       }
 
       if (!noRender) {
-        _console.hideCursor(); // Prevents the cursor jumping being seen
-        _console.cursorPosition = Point(screenRow, screenColOffset);
-        _console.eraseCursorToEnd();
+        console.hideCursor(); // Prevents the cursor jumping being seen
+        console.cursorPosition = Point(screenRow, screenColOffset);
+        console.eraseCursorToEnd();
         write(buffer);
-        _console.cursorPosition = Point(screenRow, screenColOffset + index);
-        _console.showCursor();
+        console.cursorPosition = Point(screenRow, screenColOffset + index);
+        console.showCursor();
       }
     }
   }
@@ -175,34 +176,5 @@ class Context {
       exit(1);
     }
     return key;
-  }
-}
-
-/// Unlike a normal [Context], [BufferContext] writes lines to a specified
-/// [StringBuffer] and run a reload function on every line written.
-///
-/// Useful when waiting for a rendering context when there is multiple
-/// of them rendering at the same time. [MultipleSpinner] component used it
-/// so when [Spinner]s are being rendered, they get rendered to a [String].
-/// It later used the [setState] function to rendered the whole [String]
-/// containing multiple [BufferContext]s to the console.
-class BufferContext extends Context {
-  /// Constructs a [BufferContext] with given properties.
-  BufferContext({
-    required this.buffer,
-    required this.setState,
-  });
-
-  /// Buffer stores the lines written to the context.
-  final StringBuffer buffer;
-
-  /// Runs everytime something was written to the buffer.
-  final void Function() setState;
-
-  @override
-  void writeln([String? text]) {
-    buffer.clear();
-    buffer.write(text);
-    setState();
   }
 }

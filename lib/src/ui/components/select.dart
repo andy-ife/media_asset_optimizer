@@ -1,3 +1,4 @@
+import 'package:media_asset_optimizer/src/ui/console.dart';
 import 'package:media_asset_optimizer/src/ui/framework/framework.dart';
 import 'package:media_asset_optimizer/src/ui/util/key.dart';
 import 'package:media_asset_optimizer/src/ui/util/prompt.dart';
@@ -43,8 +44,8 @@ class _SelectState extends State<Select> {
   int index = 0;
 
   @override
-  void init() {
-    super.init();
+  void init(Console console) {
+    super.init(console);
 
     if (component.options.isEmpty) {
       throw Exception("Options can't be empty");

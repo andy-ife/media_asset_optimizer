@@ -56,6 +56,7 @@
 46. ~~Handle LGPL obligations for LAME~~
 47. ~~Remove .fvmrc~~
 48. Test dependency compatibility with different projects
+49. Guard against uninitialized Console()
 
 - Fix inaccurate pre-compression estimate
 - Improve test structure. It's highly disorganized

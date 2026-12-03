@@ -46,8 +46,8 @@ abstract class State<T extends Component> {
   }
 
   /// Initializes the context if it's `null`.
-  void init() {
-    _context ??= Context();
+  void init(Console console) {
+    _context ??= Context(console: console);
   }
 
   /// Sets the context to `null`.
