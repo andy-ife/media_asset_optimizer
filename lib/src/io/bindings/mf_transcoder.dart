@@ -34,8 +34,8 @@ class MfTranscoder {
     assert(inputPath != outputPath,
         'Do not pass the same path as inputPath and outputPath');
 
-    final lib =
-        DynamicLibrary.open(dllPath ?? 'native_libs/windows/mf_transcode.dll');
+    final lib = DynamicLibrary.open(
+        dllPath ?? 'native_libs/windows/transcode/mf_transcode.dll');
 
     final transcoder = lib.lookupFunction<MfTranscoderNative, MfTranscoderDart>(
         'mf_transcode_to_h264_mp3');

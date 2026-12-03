@@ -54,8 +54,8 @@ class MediaCoreTranscoder {
 
     final path = libPath ??
         (Platform.isWindows
-            ? 'native_libs/windows/media_core.dll'
-            : 'native_libs/macOS/media_core.dylib');
+            ? 'native_libs/windows/transcode/media_core.dll'
+            : 'native_libs/macOS/transcode/media_core.dylib');
     final lib = DynamicLibrary.open(path);
     final transcoder =
         lib.lookupFunction<MediaCoreTranscoderNative, MediaCoreTranscoderDart>(

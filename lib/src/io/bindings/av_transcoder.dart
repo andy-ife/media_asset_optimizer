@@ -52,7 +52,7 @@ class AvTranscoder {
         'Do not pass the same path as inputPath and outputPath');
 
     final lib = DynamicLibrary.open(
-        libraryPath ?? 'native_libs/macOS/av_transcoder.dylib');
+        libraryPath ?? 'native_libs/macOS/transcode/av_transcoder.dylib');
     final transcoder =
         lib.lookupFunction<AvTranscoderNative, AvTranscoderDart>(symbol);
 
