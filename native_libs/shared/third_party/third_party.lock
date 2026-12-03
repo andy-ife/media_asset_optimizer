@@ -26,4 +26,4 @@ libvorbis v1.3.7
 lame 3.100
   source: https://downloads.sourceforge.net/project/lame/lame/3.100/lame-3.100.tar.gz
   sha256: ddfe36cab873794038ae2c1210557ad34857a4b6bdc515785d1da9e175b1da1e
-  notes: LGPL-2.0; macOS-only dynamic libmp3lame.dylib (arm64+x86_64) built with --enable-shared --disable-static --disable-frontend. Remove lame_init_old from include/libmp3lame.sym before linking.
+  notes: LGPL-2.0-or-later; macOS-only dynamic libmp3lame.dylib (arm64+x86_64) built with --enable-shared --disable-static --disable-frontend. LAME sources are unmodified; linking uses native_libs/macOS/third_party/lame/libmp3lame.sym (upstream export list without the stale lame_init_old entry).

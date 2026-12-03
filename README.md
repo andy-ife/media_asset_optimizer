@@ -70,3 +70,6 @@ Recently, I was able to cut down the size of one of my apps by 18% by manually c
 # Contributing
 Contributions are welcome. Please see [CONTRIBUTING.md](./CONTRIBUTING.md) if you would like to contribute to the project.
 
+# Third-party licenses
+This project uses [lame](https://lame.sourceforge.io), [libvpx](https://www.webmproject.org/code/), [libwebm](https://www.webmproject.org/code/), [libopus](https://opus-codec.org), [libogg](https://xiph.org/ogg/), and [libvorbis](https://xiph.org/vorbis/). The [third-party notice](./THIRD_PARTY_NOTICES.md), [LGPL text](./doc/COPYING), and [written offer for source code](./doc/WRITTEN_OFFER.txt) are included in the project docs.
+

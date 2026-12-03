@@ -19,7 +19,7 @@ always the same as the input:
 
 | Extension | Encoder | Notes |
 | --- | --- | --- |
-| `.mp3` | LAME (`libmp3lame.dylib`) | VBR; quality 85 maps to LAME VBR q1 |
+| `.mp3` | LAME (`libmp3lame.dylib`) | VBR; quality 80 maps to LAME VBR q2 |
 | `.aac` | AudioToolbox | Raw ADTS AAC, 32–256 kbps |
 | `.wav` | AudioToolbox | 16-bit PCM at the input sample rate |
 
@@ -37,19 +37,36 @@ The committed library is a universal (`arm64;x86_64`) build of LAME 3.100:
 - sha256: `ddfe36cab873794038ae2c1210557ad34857a4b6bdc515785d1da9e175b1da1e`
 - headers/license: `third_party/lame/`
 
+The LAME source tree is used **unmodified**. LAME 3.100's
+`include/lame.h` sets `DEPRECATED_OR_OBSOLETE_CODE_REMOVED`, which makes
+`lame_init_old` private, but its `include/libmp3lame.sym` still lists that
+symbol. Instead of editing the source, pass a separate filtered export list
+at link time. A copy is kept at `third_party/lame/libmp3lame.sym`.
+
 Rebuild with:
 
 ```bash
+# Path to the kept export list, outside the LAME source tree.
+export LAME_SYM=/absolute/path/to/native_libs/macOS/third_party/lame/libmp3lame.sym
 ./configure --prefix=/tmp/lame --enable-shared --disable-static \
   --disable-frontend --disable-dependency-tracking
-# LAME 3.100 still lists the removed lame_init_old symbol.
-sed -i '' '/lame_init_old/d' include/libmp3lame.sym
-make -j"$(sysctl -n hw.ncpu)"
+make -j"$(sysctl -n hw.ncpu)" \
+  libmp3lame_la_LDFLAGS="-version-info 0:0 -export-symbols $LAME_SYM -no-undefined"
 make install
 ```
 
+To regenerate the export list from an upstream tarball without touching its
+sources:
+
+```bash
+grep -v '^lame_init_old$' include/libmp3lame.sym > "$LAME_SYM"
+```
+
 Build once per architecture (`CFLAGS="-arch arm64 ..."` and
-`CFLAGS="-arch x86_64 ..."`), then combine:
+`CFLAGS="-arch x86_64 ..."`), using a separate prefix for each
+(`/tmp/lame-arm64`, `/tmp/lame-x86_64`). For x86_64, configure with
+`--host=x86_64-apple-darwin --build=aarch64-apple-darwin` so the SSE vector
+library is enabled. Then combine:
 
 ```bash
 lipo -create \
@@ -59,7 +76,7 @@ lipo -create \
 install_name_tool -id "@loader_path/libmp3lame.dylib" libmp3lame.dylib
 ```
 
-LAME is LGPL-2.0. See `third_party/lame/COPYING` and
+LAME is LGPL-2.0-or-later. See `third_party/lame/COPYING` and
 `third_party/lame/LICENSE`. Keep it as a separate dynamic library; do not
 statically link it into `av_transcoder.dylib`.
 

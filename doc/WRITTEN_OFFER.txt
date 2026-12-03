@@ -1,0 +1,35 @@
+Written Offer for Source Code
+
+This package contains software components licensed under the GNU Lesser
+General Public License (LGPL), version 2.0 or later ("Covered Software"),
+including lame 3.100. The lame source code used for the bundled
+libmp3lame.dylib is unmodified.
+
+In accordance with the terms of the LGPL, I, Ifeoluwa Andrew Omole, hereby
+offer to provide to any third party, upon request, a complete
+machine-readable copy of the corresponding source code for the Covered
+Software used in this package, as well as any associated interface
+definition files and scripts used to control compilation and installation.
+
+Terms of this Offer:
+
+- Validity Period: This offer is valid for three (3) years from the date of
+  the last distribution of this package, or for as long as Ifeoluwa Andrew
+  Omole offers support for this package, whichever is longer.
+- Cost: The source code will be provided free of charge, except for a nominal
+  fee to cover the actual cost of physically performing source distribution
+  (such as media, shipping, and handling), if requested on a physical medium.
+- Delivery Method: You may request the source code electronically (via
+  download link or email) at no cost, or on a physical medium (such as a
+  CD-ROM or USB flash drive) subject to the nominal distribution fee noted
+  above.
+
+How to Request Source Code:
+
+To obtain a copy of the Covered Software source code, please contact me in
+writing or via email with the package name and version.
+
+- Email: iomole3@gmail.com
+
+Please include your return mailing address if you are requesting delivery on
+a physical medium.
