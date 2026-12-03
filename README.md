@@ -1,16 +1,15 @@
-# Media Asset Optimizer
+Reduce your Dart/Flutter app size.
 
-Reduce your Dart/Flutter app size
-
-A simple package that goes through every asset in your project's assets folders and optimizes them using common compression techniques. Handles images, video, and audio files.
+A simple package that goes through every asset in your project's assets folders and optimizes them using common compression techniques. Handles images, video, and audio files in a variety of formats.
 
 # Features
 
-- Compresses images, video, and audio in one pass
+- Compress images, video, and audio in one pass
+- Include Android resources and iOS assets automatically
 - Compress all assets, choose what to skip, or preview savings with a dry run
 - Tune quality (`--quality`) or optimize just one file (`--single-file`)
 - Optional output folder keeps your originals untouched
-- Keeps each audio file in its original container
+- Keeps each file in its original format
 - No extra setup on Windows/macOS; Linux uses your installed ffmpeg
 
 # How it works

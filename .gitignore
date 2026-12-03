@@ -22,3 +22,6 @@ native_libs/shared/build/
 
 # VS code settings
 .vscode/
+
+# Dart doc
+doc/api/

@@ -19,6 +19,9 @@ email: iomole3@gmail.com
 environment:
   sdk: ^3.0.0
 
+executables:
+  media_asset_optimizer: media_asset_optimizer
+
 dependencies:
   args: ^2.7.0
   collection: ^1.19.1
