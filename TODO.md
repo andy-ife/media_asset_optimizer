@@ -57,6 +57,8 @@
 47. ~~Remove .fvmrc~~
 48. Test dependency compatibility with different projects
 49. Guard against uninitialized Console()
+50. Review supported formats on all platforms
+51. Improve outputs while app is running. They are quite long
 
 - Fix inaccurate pre-compression estimate
 - Improve test structure. It's highly disorganized
