@@ -1,11 +1,13 @@
 # Build instructions
 
+Run the following from the native_libs/windows/transcode:
+
 ```
-cmake .
+cmake -S . -B build
 ```
 
 ```
-cmake --build . --config Release
+cmake --build build --config Release
 ```
 
 `mf_transcoder.dll` uses Media Foundation for video and audio. Audio outputs keep

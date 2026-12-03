@@ -70,7 +70,8 @@ namespace
 
     std::wstring extension = path.substr(dot + 1);
     std::transform(extension.begin(), extension.end(), extension.begin(),
-                   [](wchar_t c) { return static_cast<wchar_t>(std::towlower(c)); });
+                   [](wchar_t c)
+                   { return static_cast<wchar_t>(std::towlower(c)); });
     return extension;
   }
 
@@ -230,7 +231,7 @@ namespace
 
     if (!hasVideo && !hasAudio)
     {
-      lastHr = MF_E_TOPO_NO_OUTPUT;
+      lastHr = MF_E_INVALIDMEDIATYPE;
       return MF_TRANSCODE_ERR_STREAM_SETUP;
     }
 
