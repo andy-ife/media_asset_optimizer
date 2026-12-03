@@ -212,6 +212,46 @@ void main() {
           ));
     });
 
+    test('uses the Windows Media Foundation transcoder for MP3, AAC and WAV',
+        () {
+      when(() => defaultFs.isWindows).thenReturn(true);
+      when(() => defaultFs.isMacOS).thenReturn(false);
+      when(() => defaultFs.isLinux).thenReturn(false);
+
+      final mft = MockMfTranscoder();
+      final mct = MockMediaCoreTranscoder();
+      when(() => mft.transcode(
+            inputPath: any(named: 'inputPath'),
+            outputPath: any(named: 'outputPath'),
+            quality: any(named: 'quality'),
+          )).thenAnswer((_) => (status: 0, hresult: 0));
+
+      final outputDir = p.join('out', 'compressed');
+      final client = getClient(outputPath: outputDir)
+        ..mft = mft
+        ..mct = mct;
+
+      for (final name in ['track.mp3', 'track.aac', 'track.wav']) {
+        final target = p.join(outputDir, name);
+        smallerFile = target;
+
+        final saved = client.compressVideoOrAudio('audio/$name');
+
+        expect(saved, 60);
+        verify(() => mft.transcode(
+              inputPath: 'audio/$name',
+              outputPath: target,
+              quality: 80,
+            )).called(1);
+      }
+
+      verifyNever(() => mct.transcodeOgg(
+            inputPath: any(named: 'inputPath'),
+            outputPath: any(named: 'outputPath'),
+            quality: any(named: 'quality'),
+          ));
+    });
+
     test('transcodes video/audio with the correct quality', () {
       final client = getClient(fs: defaultFs, quality: 49);
       client.compressVideoOrAudio('assets/logo.png');

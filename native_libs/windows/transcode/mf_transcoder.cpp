@@ -4,6 +4,7 @@
 #include <mfidl.h>
 #include <mfreadwrite.h>
 #include <codecapi.h>
+#include <mferror.h>
 #include <wrl/client.h>
 
 #include "mf_transcoder.h"
@@ -86,7 +87,25 @@ namespace
     }
 
     const bool audioOnly = hasAudio && !hasVideo;
-    return audioOnly && (extension == L"mp3" || extension == L"m4a");
+    return audioOnly && (extension == L"mp3" || extension == L"m4a" ||
+                         extension == L"aac" || extension == L"wav");
+  }
+
+  UINT32 SelectAacSampleRate(UINT32 sourceRate)
+  {
+    return sourceRate == 48000u ? 48000u : 44100u;
+  }
+
+  UINT32 SelectAacAvgBytesPerSec(UINT32 quality)
+  {
+    // MF AAC encoder supports 96, 128, 160, and 192 kbps.
+    if (quality < 72u)
+      return 12000u;
+    if (quality < 90u)
+      return 16000u;
+    if (quality < 97u)
+      return 20000u;
+    return 24000u;
   }
 
   void FindSourceStreamIndex(IMFSourceReader *reader,
@@ -101,7 +120,6 @@ namespace
 
     for (DWORD i = 0;; ++i)
     {
-      MF_SOURCE_READER_FLAG flags = MF_SOURCE_READER_FLAG_ERROR;
       ComPtr<IMFMediaType> nativeType;
       HRESULT hr = reader->GetNativeMediaType(i, 0, &nativeType);
       if (FAILED(hr) || !nativeType)
@@ -123,7 +141,6 @@ namespace
         outStreamIndex = i;
         return;
       }
-      (void)flags;
     }
   }
 
@@ -135,12 +152,12 @@ namespace
   {
     if (!attrs)
       return;
-    VARIANT v;
-    VariantInit(&v);
+    PROPVARIANT v;
+    PropVariantInit(&v);
     v.vt = VT_UI4;
     v.ulVal = value;
     HRESULT hr = attrs->SetItem(key, v);
-    VariantClear(&v);
+    PropVariantClear(&v);
     if (FAILED(hr))
     {
       lastHr = hr;
@@ -159,12 +176,12 @@ namespace
   {
     if (!attrs)
       return;
-    VARIANT v;
-    VariantInit(&v);
+    PROPVARIANT v;
+    PropVariantInit(&v);
     v.vt = VT_BOOL;
     v.boolVal = value;
     HRESULT hr = attrs->SetItem(key, v);
-    VariantClear(&v);
+    PropVariantClear(&v);
     if (FAILED(hr))
     {
       lastHr = hr;
@@ -217,13 +234,31 @@ namespace
       return MF_TRANSCODE_ERR_STREAM_SETUP;
     }
 
-    if (!IsSupportedSinkContainer(GetLowercaseExtension(outputPath), hasVideo, hasAudio))
+    const std::wstring extension = GetLowercaseExtension(outputPath);
+    if (!IsSupportedSinkContainer(extension, hasVideo, hasAudio))
     {
       lastHr = E_INVALIDARG;
       return MF_TRANSCODE_ERR_UNSUPPORTED_CONTAINER;
     }
 
-    lastHr = MFCreateSinkWriterFromURL(outputPath.c_str(), nullptr, nullptr, &writer);
+    ComPtr<IMFAttributes> sinkAttrs;
+    if (!hasVideo && hasAudio)
+    {
+      if (extension == L"aac" || extension == L"wav")
+      {
+        lastHr = MFCreateAttributes(&sinkAttrs, 1);
+        if (FAILED(lastHr))
+          return MF_TRANSCODE_ERR_SINK_WRITER;
+        lastHr = sinkAttrs->SetGUID(
+            MF_TRANSCODE_CONTAINERTYPE,
+            extension == L"aac" ? MFTranscodeContainerType_ADTS
+                                : MFTranscodeContainerType_WAVE);
+        if (FAILED(lastHr))
+          return MF_TRANSCODE_ERR_SINK_WRITER;
+      }
+    }
+
+    lastHr = MFCreateSinkWriterFromURL(outputPath.c_str(), nullptr, sinkAttrs.Get(), &writer);
     if (FAILED(lastHr))
       return MF_TRANSCODE_ERR_SINK_WRITER;
 
@@ -325,12 +360,31 @@ namespace
         channels = (nativeChannels == 1) ? 1 : 2;
       }
 
-      // Media Foundation's MP3 encoder supports 128 kbps at 44100 Hz.
-      const UINT32 sampleRate = 44100;
+      UINT32 nativeSampleRate = 44100;
+      UINT32 sr = 0;
+      if (SUCCEEDED(nativeAudioType->GetUINT32(MF_MT_AUDIO_SAMPLES_PER_SECOND, &sr)) &&
+          sr > 0)
+      {
+        nativeSampleRate = sr;
+      }
+
+      const bool outputAac = !hasVideo && extension == L"aac";
+      const bool outputWav = !hasVideo && extension == L"wav";
+      const bool outputMp3 = !outputAac && !outputWav;
+
+      UINT32 sampleRate = 44100;
+      if (outputAac)
+      {
+        sampleRate = SelectAacSampleRate(nativeSampleRate);
+      }
+      else if (outputWav)
+      {
+        sampleRate = nativeSampleRate;
+      }
+
       const UINT32 bitsPerSample = 16;
       const UINT32 blockAlign = channels * (bitsPerSample / 8);
       const UINT32 pcmAvgBytesPerSec = sampleRate * blockAlign;
-      const UINT32 mp3AvgBytesPerSec = 128000 / 8; // 128 kbps = 16,000 bytes/sec
 
       ComPtr<IMFMediaType> readerAudioOut;
       lastHr = MFCreateMediaType(&readerAudioOut);
@@ -347,7 +401,8 @@ namespace
 
       lastHr = reader->SetCurrentMediaType(srcAudioStream, nullptr, readerAudioOut.Get());
       if (FAILED(lastHr))
-        return MF_TRANSCODE_ERR_MEDIA_TYPE;
+        return (outputAac || outputWav) ? MF_TRANSCODE_ERR_AUDIO_DECODE
+                                        : MF_TRANSCODE_ERR_MEDIA_TYPE;
 
       ComPtr<IMFMediaType> sinkAudioOut;
       lastHr = MFCreateMediaType(&sinkAudioOut);
@@ -355,14 +410,38 @@ namespace
         return MF_TRANSCODE_ERR_MEDIA_TYPE;
 
       sinkAudioOut->SetGUID(MF_MT_MAJOR_TYPE, MFMediaType_Audio);
-      sinkAudioOut->SetGUID(MF_MT_SUBTYPE, MFAudioFormat_MP3);
       sinkAudioOut->SetUINT32(MF_MT_AUDIO_NUM_CHANNELS, channels);
       sinkAudioOut->SetUINT32(MF_MT_AUDIO_SAMPLES_PER_SECOND, sampleRate);
-      sinkAudioOut->SetUINT32(MF_MT_AUDIO_AVG_BYTES_PER_SECOND, mp3AvgBytesPerSec);
+      if (outputAac)
+      {
+        sinkAudioOut->SetGUID(MF_MT_SUBTYPE, MFAudioFormat_AAC);
+        sinkAudioOut->SetUINT32(MF_MT_AUDIO_BITS_PER_SAMPLE, 16);
+        sinkAudioOut->SetUINT32(MF_MT_AUDIO_AVG_BYTES_PER_SECOND,
+                                SelectAacAvgBytesPerSec(quality));
+        sinkAudioOut->SetUINT32(MF_MT_AUDIO_BLOCK_ALIGNMENT, 1);
+        sinkAudioOut->SetUINT32(MF_MT_FIXED_SIZE_SAMPLES, TRUE);
+        sinkAudioOut->SetUINT32(MF_MT_AAC_AUDIO_PROFILE_LEVEL_INDICATION, 0x29);
+        // Raw AAC; the ADTS media sink adds the ADTS headers.
+        sinkAudioOut->SetUINT32(MF_MT_AAC_PAYLOAD_TYPE, 0);
+      }
+      else if (outputWav)
+      {
+        sinkAudioOut->SetGUID(MF_MT_SUBTYPE, MFAudioFormat_PCM);
+        sinkAudioOut->SetUINT32(MF_MT_AUDIO_BITS_PER_SAMPLE, bitsPerSample);
+        sinkAudioOut->SetUINT32(MF_MT_AUDIO_BLOCK_ALIGNMENT, blockAlign);
+        sinkAudioOut->SetUINT32(MF_MT_AUDIO_AVG_BYTES_PER_SECOND, pcmAvgBytesPerSec);
+      }
+      else
+      {
+        // Media Foundation's MP3 encoder supports 128 kbps at 44100 Hz.
+        const UINT32 mp3AvgBytesPerSec = 128000 / 8;
+        sinkAudioOut->SetGUID(MF_MT_SUBTYPE, MFAudioFormat_MP3);
+        sinkAudioOut->SetUINT32(MF_MT_AUDIO_AVG_BYTES_PER_SECOND, mp3AvgBytesPerSec);
+      }
 
       lastHr = writer->AddStream(sinkAudioOut.Get(), &sinkAudioStream);
       if (FAILED(lastHr))
-        return MF_TRANSCODE_ERR_STREAM_SETUP;
+        return outputMp3 ? MF_TRANSCODE_ERR_STREAM_SETUP : MF_TRANSCODE_ERR_AUDIO_ENCODE;
 
       ComPtr<IMFMediaType> sinkAudioIn;
       lastHr = MFCreateMediaType(&sinkAudioIn);
@@ -379,7 +458,7 @@ namespace
 
       lastHr = writer->SetInputMediaType(sinkAudioStream, sinkAudioIn.Get(), nullptr);
       if (FAILED(lastHr))
-        return MF_TRANSCODE_ERR_STREAM_SETUP;
+        return outputMp3 ? MF_TRANSCODE_ERR_STREAM_SETUP : MF_TRANSCODE_ERR_AUDIO_ENCODE;
     }
 
     lastHr = writer->BeginWriting();
@@ -488,9 +567,9 @@ extern "C" int32_t mf_transcode_to_h264_mp3(
     return MF_TRANSCODE_ERR_UTF8_CONVERT;
   }
 
-  UINT32 quality = (quality == 0) ? 85u : quality;
-  if (quality > 100u)
-    quality = 100u;
+  UINT32 qualityLevel = (quality == 0) ? 85u : quality;
+  if (qualityLevel > 100u)
+    qualityLevel = 100u;
 
   HRESULT hrCo = CoInitializeEx(nullptr, COINIT_MULTITHREADED);
   bool didInitCom = SUCCEEDED(hrCo);
@@ -510,7 +589,7 @@ extern "C" int32_t mf_transcode_to_h264_mp3(
   }
 
   bool outputCreated = false;
-  int32_t status = RunTranscode(wideInput, wideOutput, quality, outputCreated, lastHr);
+  int32_t status = RunTranscode(wideInput, wideOutput, qualityLevel, outputCreated, lastHr);
   setHr(lastHr);
 
   MFShutdown();

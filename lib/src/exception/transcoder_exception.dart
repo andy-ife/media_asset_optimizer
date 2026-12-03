@@ -313,6 +313,18 @@ TranscoderException getTranscoderException(
         case 10:
           error = UnsupportedContainerException(osCode);
           break;
+        case 11:
+          error = UnsupportedAudioFormatException(osCode);
+          break;
+        case 12:
+          error = AudioDecodingException(osCode);
+          break;
+        case 13:
+          error = AudioEncodingException(osCode);
+          break;
+        case 14:
+          error = AudioIoException(osCode);
+          break;
         default:
           error = UnexpectedException(osCode);
           break;

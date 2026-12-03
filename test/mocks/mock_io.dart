@@ -3,6 +3,7 @@ import 'dart:typed_data';
 import 'package:media_asset_optimizer/src/io/bindings/av_transcoder.dart';
 import 'package:media_asset_optimizer/src/io/bindings/ffmpeg_transcoder.dart';
 import 'package:media_asset_optimizer/src/io/bindings/media_core_transcoder.dart';
+import 'package:media_asset_optimizer/src/io/bindings/mf_transcoder.dart';
 import 'package:media_asset_optimizer/src/io/compression_client.dart';
 import 'package:media_asset_optimizer/src/ui/console.dart';
 import 'package:media_asset_optimizer/src/io/file_system_client.dart';
@@ -34,6 +35,8 @@ class MockAvTranscoder extends Mock implements AvTranscoder {}
 class MockFfmpegTranscoder extends Mock implements FfmpegTranscoder {}
 
 class MockMediaCoreTranscoder extends Mock implements MediaCoreTranscoder {}
+
+class MockMfTranscoder extends Mock implements MfTranscoder {}
 
 void _registerDefaultFsStubs(MockFileSystemClient fs) {
   registerFallbackValue(Uint8List(0));

@@ -42,4 +42,37 @@ void main() {
       );
     });
   });
+
+  group('getTranscoderException (Windows audio)', () {
+    late MockFileSystemClient fs;
+
+    setUp(() {
+      fs = MockFileSystemClient();
+      when(() => fs.isWindows).thenReturn(true);
+      when(() => fs.isMacOS).thenReturn(false);
+      when(() => fs.isLinux).thenReturn(false);
+    });
+
+    test('maps the new Windows audio status codes to dedicated exceptions', () {
+      final expected = <int, Matcher>{
+        11: isA<UnsupportedAudioFormatException>(),
+        12: isA<AudioDecodingException>(),
+        13: isA<AudioEncodingException>(),
+        14: isA<AudioIoException>(),
+      };
+
+      expected.forEach((code, matcher) {
+        final exception = getTranscoderException(code, 42, fs);
+        expect(exception, matcher, reason: 'status $code');
+        expect(exception.osCode, 42, reason: 'status $code detail');
+      });
+    });
+
+    test('keeps existing Windows mappings', () {
+      expect(getTranscoderException(5, 1, fs),
+          isA<ReaderInitializationException>());
+      expect(getTranscoderException(10, 1, fs),
+          isA<UnsupportedContainerException>());
+    });
+  });
 }

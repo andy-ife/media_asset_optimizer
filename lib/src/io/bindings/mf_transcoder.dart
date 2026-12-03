@@ -19,7 +19,7 @@ typedef MfTranscoderDart = int Function(
 class MfTranscoder {
   /// MediaFoundation
   ///
-  /// Native OS-level transcoding for Windows
+  /// Native OS-level transcoding for Windows.
   MfTranscoder({this.dllPath});
 
   final String? dllPath;
@@ -35,7 +35,7 @@ class MfTranscoder {
         'Do not pass the same path as inputPath and outputPath');
 
     final lib = DynamicLibrary.open(
-        dllPath ?? 'native_libs/windows/transcode/mf_transcode.dll');
+        dllPath ?? 'native_libs/windows/transcode/mf_transcoder.dll');
 
     final transcoder = lib.lookupFunction<MfTranscoderNative, MfTranscoderDart>(
         'mf_transcode_to_h264_mp3');

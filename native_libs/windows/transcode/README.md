@@ -8,8 +8,12 @@ cmake .
 cmake --build . --config Release
 ```
 
-`mf_transcoder.dll` uses Media Foundation for video and for audio containers it
-supports natively (for example `.mp3` and `.m4a`).
+`mf_transcoder.dll` uses Media Foundation for video and audio. Audio outputs keep
+their input container:
+
+- `.mp3` / `.m4a`: MP3, 128 kbps, 44100 Hz, 16-bit
+- `.aac`: raw ADTS AAC, 44100 or 48000 Hz, 16-bit (96/128/160/192 kbps based on quality)
+- `.wav`: 16-bit PCM WAV at the input sample rate
 
 ## Shared media core (WebM + Ogg)
 
@@ -27,5 +31,5 @@ static libogg and libvorbis libraries in
 exact layout and build commands.
 
 `.ogg` files are routed to `media_core.dll` on Windows. Raw `.aac` and `.wav`
-inputs are not currently routed through Media Foundation or the shared core on
-Windows.
+files are handled by `mf_transcoder.dll`; the shared core is only used for WebM
+and Ogg.

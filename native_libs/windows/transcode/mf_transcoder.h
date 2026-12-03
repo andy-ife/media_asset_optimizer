@@ -30,15 +30,21 @@ extern "C"
     MF_TRANSCODE_ERR_MEDIA_TYPE = 7,
     MF_TRANSCODE_ERR_STREAM_SETUP = 8,
     MF_TRANSCODE_ERR_PIPELINE = 9,
-    MF_TRANSCODE_ERR_UNSUPPORTED_CONTAINER = 10
+    MF_TRANSCODE_ERR_UNSUPPORTED_CONTAINER = 10,
+    MF_TRANSCODE_ERR_UNSUPPORTED_AUDIO_FORMAT = 11,
+    MF_TRANSCODE_ERR_AUDIO_DECODE = 12,
+    MF_TRANSCODE_ERR_AUDIO_ENCODE = 13,
+    MF_TRANSCODE_ERR_AUDIO_IO = 14
   } MfTranscodeStatus;
 
   /**
-   * Transcodes a media file to H.264 video and/or MP3 audio (128 kbps, 44100 Hz, 16-bit)
-   * using Windows Media Foundation quality-biased encoding.
+   * Transcodes a media file using Windows Media Foundation.
    *
-   * The output extension must select a Media Foundation sink container:
-   * .mp4/.m4v/.mov/.3gp/.3g2 for video, or .mp3/.m4a for audio-only.
+   * Video outputs (.mp4/.m4v/.mov/.3gp/.3g2) use H.264 video and MP3 audio.
+   * Audio-only outputs use:
+   *  - .mp3/.m4a: MP3 (128 kbps, 44100 Hz, 16-bit)
+   *  - .aac: raw ADTS AAC (96/128/160/192 kbps, 44100 or 48000 Hz, 16-bit)
+   *  - .wav: 16-bit PCM WAV at the input sample rate
    *
    * @param input_path_utf8   Null-terminated UTF-8 path to the input media file.
    * @param output_path_utf8  Null-terminated UTF-8 path for the output media file.
