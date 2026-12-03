@@ -21,7 +21,7 @@ extension DoubleStorageFormatter on double {
     } else {
       // Formats as an integer string if it's a whole number,
       // otherwise keeps it as a regular double string for the raw bytes.
-      return '${this.toInt()} b';
+      return '${toInt()} b';
     }
   }
 }

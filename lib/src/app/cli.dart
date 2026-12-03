@@ -27,7 +27,7 @@ enum CliArgs {
   final String abbr;
 }
 
-const PADDING = 32;
+const defaultPadding = 32;
 
 class Cli {
   Cli({Console? console}) : console = console ?? Console();
@@ -234,7 +234,7 @@ class Cli {
         '--$name',
       if (valueHelp != null) valueHelp,
     ].join(' ');
-    console.printInfo('${flag.padRight(PADDING)}$description');
+    console.printInfo('${flag.padRight(defaultPadding)}$description');
   }
 
   int showTutorial() {

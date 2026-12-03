@@ -28,31 +28,36 @@
 25. ~~Build the dynamic C libraries for Windows and macOS~~
 26. ~~Write tests and setup CI~~
 27. ~~Add LICENSE~~
-28. Remove test assets
-29. Create example app
+28. Remove test assets and example app
+29. 
 30. ~~Add file exceptions~~
 31. ~~Test and add/remove more file extensions~~
-32. Harden program:
- - What if the required inputs are missing, null, or in an invalid format?
- - What if the optional inputs are actually absent?
- - What happens during asynchronous exceptions?
- - In a sequence of functions where each depends on the last, what happens when a previous one fails?
- - Are all possible return types/outputs handled?
+32. ~~Harden program:~~
+ ~~- What if the required inputs are missing, null, or in an invalid format?~~
+ ~~- What if the optional inputs are actually absent?~~
+ ~~- What happens during asynchronous exceptions?~~
+~~- In a sequence of functions where each depends on the last, what happens when a previous one fails?~~
+ ~~- Are all possible return types/outputs handled?~~
 33. ~~Add lib/src directory~~
 34. ~~Wrap all app operations in app.dart in a try catch~~
 35. ~~Keep the original media if compression fails (i.e new size is not smaller)~~
-36. Fix inaccurate pre-compression estimate
+36. 
 37. ~~Remove dart:io import from app.dart~~
 38. ~~Add topics, homepage, repository, issue_tracker to pubspec.yaml~~
 39. ~~Test svgs~~
-40. Clean up App().start(). It is doing too much setup work
-41. Improve test structure. It's highly disorganized
+40. 
+41. 
 42. ~~Add all commonly used mobile app asset formats. Some common ones are missing~~
 43. ~~Add support for and/or Fix these file formats for ALL transcoders:~~
  ~~- image: png, jpeg, webp, gif, svg~~
  ~~- video: webm, mov~~
  ~~- audio: aac, wav, ogg, mp3~~
 45. ~~When run in -a mode, show the default values for quality, output path (something like 'WARNING: This will overwrite these files'), and ffmpeg (if Linux)~~
-46. Handle LGPL obligations for LAME
+46. ~~Handle LGPL obligations for LAME~~
 47. ~~Remove .fvmrc~~
 48. Test dependency compatibility with different projects
+
+- Fix inaccurate pre-compression estimate
+- Improve test structure. It's highly disorganized
+- Clean up App().start(). It is doing too much setup work
+- Create example app

@@ -57,8 +57,7 @@ void main() {
       final fs = MockFileSystemClient();
       when(() => fs.isDirectory(any())).thenAnswer((_) => true);
       await App(fs: fs, console: console).start(['-o', singleFile]);
-      verify(() =>
-              fs.createDir(p.normalize('$SAMPLE_PROJECT_ROOT/$singleFile')))
+      verify(() => fs.createDir(p.normalize('$sampleProjectRoot/$singleFile')))
           .called(1);
     });
 
@@ -72,8 +71,9 @@ void main() {
         fs: fs,
         console: console,
       ).start(['-a']);
-      verify(() => fs.directoryExists(
-          p.normalize('$SAMPLE_PROJECT_ROOT/$ASSETS_DIR'))).called(1);
+      verify(() =>
+              fs.directoryExists(p.normalize('$sampleProjectRoot/$ASSETS_DIR')))
+          .called(1);
       verify(() =>
           console.printInfo('\nNo assets found in the project. Exiting.'));
       verify(() => fs.exitApp(any())).called(greaterThanOrEqualTo(1));

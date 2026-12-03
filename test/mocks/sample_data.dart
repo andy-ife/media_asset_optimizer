@@ -149,35 +149,35 @@ dev_dependencies:
 ''';
 
 const samplePubspecAssets = {
-  '$SAMPLE_PROJECT_ROOT/assets/awesome_vid.mp4',
-  '$SAMPLE_PROJECT_ROOT/assets/awesome_aud.mp3',
-  '$SAMPLE_PROJECT_ROOT/assets/awesome_pic.jpg',
-  '$SAMPLE_PROJECT_ROOT/android/app/src/main/res/raw/alarm.wav',
-  '$SAMPLE_PROJECT_ROOT/android/app/src/main/res/drawable/background.png',
-  '$SAMPLE_PROJECT_ROOT/ios/Runner/Assets.xcassets/AppIcon.appiconset/AppIcon-20@2x.png',
-  '$SAMPLE_PROJECT_ROOT/ios/Runner/Assets.xcassets/LaunchBackground.imageset/background.png'
+  '$sampleProjectRoot/assets/awesome_vid.mp4',
+  '$sampleProjectRoot/assets/awesome_aud.mp3',
+  '$sampleProjectRoot/assets/awesome_pic.jpg',
+  '$sampleProjectRoot/android/app/src/main/res/raw/alarm.wav',
+  '$sampleProjectRoot/android/app/src/main/res/drawable/background.png',
+  '$sampleProjectRoot/ios/Runner/Assets.xcassets/AppIcon.appiconset/AppIcon-20@2x.png',
+  '$sampleProjectRoot/ios/Runner/Assets.xcassets/LaunchBackground.imageset/background.png'
 };
 
 const sampleFlutterAssets = {
-  '$SAMPLE_PROJECT_ROOT/assets/images/logo.png',
-  '$SAMPLE_PROJECT_ROOT/assets/images/banner.jpg',
-  '$SAMPLE_PROJECT_ROOT/assets/icons/home.svg',
-  '$SAMPLE_PROJECT_ROOT/assets/audio/alert.wav',
-  '$SAMPLE_PROJECT_ROOT/assets/videos/intro.mp4',
+  '$sampleProjectRoot/assets/images/logo.png',
+  '$sampleProjectRoot/assets/images/banner.jpg',
+  '$sampleProjectRoot/assets/icons/home.svg',
+  '$sampleProjectRoot/assets/audio/alert.wav',
+  '$sampleProjectRoot/assets/videos/intro.mp4',
 };
 
 const sampleAndroidAssets = {
-  '$SAMPLE_PROJECT_ROOT/android/app/src/main/res/drawable/background.png',
-  '$SAMPLE_PROJECT_ROOT/android/app/src/main/res/drawable-hdpi/icon.png',
-  '$SAMPLE_PROJECT_ROOT/android/app/src/main/res/raw/alarm.wav',
-  '$SAMPLE_PROJECT_ROOT/android/app/src/main/res/raw/theme.mp3',
+  '$sampleProjectRoot/android/app/src/main/res/drawable/background.png',
+  '$sampleProjectRoot/android/app/src/main/res/drawable-hdpi/icon.png',
+  '$sampleProjectRoot/android/app/src/main/res/raw/alarm.wav',
+  '$sampleProjectRoot/android/app/src/main/res/raw/theme.mp3',
 };
 
 const sampleIosAssets = {
-  '$SAMPLE_PROJECT_ROOT/ios/Runner/Assets/Assets.xcassets/AppIcon.appiconset/AppIcon-20@2x.png',
-  '$SAMPLE_PROJECT_ROOT/ios/Runner/Assets/Assets.xcassets/LaunchBackground.imageset/background.png',
-  '$SAMPLE_PROJECT_ROOT/ios/Runner/Assets/Assets.xcassets/Sounds/alert.wav',
+  '$sampleProjectRoot/ios/Runner/Assets/Assets.xcassets/AppIcon.appiconset/AppIcon-20@2x.png',
+  '$sampleProjectRoot/ios/Runner/Assets/Assets.xcassets/LaunchBackground.imageset/background.png',
+  '$sampleProjectRoot/ios/Runner/Assets/Assets.xcassets/Sounds/alert.wav',
 };
 
-const SAMPLE_PROJECT_ROOT = 'rootProj';
-const SAMPLE_IGNORED_DIRS = ['test', 'build'];
+const sampleProjectRoot = 'rootProj';
+const sampleIgnoredDirs = ['test', 'build'];

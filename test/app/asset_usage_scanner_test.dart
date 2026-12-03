@@ -46,17 +46,17 @@ void main() {
 
       final flutterAssets = sampleFlutterAssets;
       when(() => fs.getFilesRecursivelyRelative(
-              p.join(SAMPLE_PROJECT_ROOT, ASSETS_DIR)))
+              p.join(sampleProjectRoot, ASSETS_DIR)))
           .thenAnswer((_) => flutterAssets);
 
       final androidAssets = sampleAndroidAssets;
       when(() => fs.getFilesRecursivelyRelative(
-              p.join(SAMPLE_PROJECT_ROOT, ANDROID_ASSETS_DIR)))
+              p.join(sampleProjectRoot, ANDROID_ASSETS_DIR)))
           .thenAnswer((_) => androidAssets);
 
       final iosAssets = sampleIosAssets;
       when(() => fs.getFilesRecursivelyRelative(
-              p.join(SAMPLE_PROJECT_ROOT, IOS_ASSETS_DIR)))
+              p.join(sampleProjectRoot, IOS_ASSETS_DIR)))
           .thenAnswer((_) => iosAssets);
 
       when(() => fs.readPubspec()).thenAnswer((_) => validPubspec);
@@ -72,13 +72,13 @@ void main() {
             ...androidAssets,
             ...iosAssets,
             ...samplePubspecAssets
-          }.map((e) => p.relative(e, from: SAMPLE_PROJECT_ROOT)));
+          }.map((e) => p.relative(e, from: sampleProjectRoot)));
     });
 
     test('returns empty set when a common assets dir does not exist', () async {
       final fs = MockFileSystemClient();
       when(() => fs.isDirectory(any())).thenAnswer((_) => false);
-      when(() => fs.directoryExists(p.join(SAMPLE_PROJECT_ROOT, ASSETS_DIR)))
+      when(() => fs.directoryExists(p.join(sampleProjectRoot, ASSETS_DIR)))
           .thenAnswer((_) => false);
 
       final scanner = AssetUsageScanner(fs: fs, console: mockConsole);
@@ -97,19 +97,19 @@ void main() {
       stubPrintLoading<Set<String>>(mockConsole);
 
       // add ignoredDirs to all
-      final flutterAssets = {...sampleFlutterAssets, ...SAMPLE_IGNORED_DIRS};
+      final flutterAssets = {...sampleFlutterAssets, ...sampleIgnoredDirs};
       when(() => fs.getFilesRecursivelyRelative(
-              p.join(SAMPLE_PROJECT_ROOT, ASSETS_DIR)))
+              p.join(sampleProjectRoot, ASSETS_DIR)))
           .thenAnswer((_) => flutterAssets);
 
-      final androidAssets = {...sampleAndroidAssets, ...SAMPLE_IGNORED_DIRS};
+      final androidAssets = {...sampleAndroidAssets, ...sampleIgnoredDirs};
       when(() => fs.getFilesRecursivelyRelative(
-              p.join(SAMPLE_PROJECT_ROOT, ANDROID_ASSETS_DIR)))
+              p.join(sampleProjectRoot, ANDROID_ASSETS_DIR)))
           .thenAnswer((_) => androidAssets);
 
-      final iosAssets = {...sampleIosAssets, ...SAMPLE_IGNORED_DIRS};
+      final iosAssets = {...sampleIosAssets, ...sampleIgnoredDirs};
       when(() => fs.getFilesRecursivelyRelative(
-              p.join(SAMPLE_PROJECT_ROOT, IOS_ASSETS_DIR)))
+              p.join(sampleProjectRoot, IOS_ASSETS_DIR)))
           .thenAnswer((_) => iosAssets);
 
       when(() => fs.readPubspec()).thenAnswer((_) => validPubspec);
@@ -118,7 +118,7 @@ void main() {
 
       final allAssets = await scanner.getAllAssets();
 
-      expect(allAssets, isNot(contains(allOf(SAMPLE_IGNORED_DIRS))));
+      expect(allAssets, isNot(contains(allOf(sampleIgnoredDirs))));
     });
   });
 }

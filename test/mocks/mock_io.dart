@@ -40,9 +40,9 @@ void _registerDefaultFsStubs(MockFileSystemClient fs) {
   when(() => fs.isWindows).thenReturn(false);
   when(() => fs.isMacOS).thenReturn(false);
   when(() => fs.isLinux).thenReturn(true);
-  when(() => fs.projectRoot).thenReturn(SAMPLE_PROJECT_ROOT);
-  when(() => fs.currentDir).thenReturn(SAMPLE_PROJECT_ROOT);
-  when(() => fs.ignoredDirs).thenReturn(SAMPLE_IGNORED_DIRS);
+  when(() => fs.projectRoot).thenReturn(sampleProjectRoot);
+  when(() => fs.currentDir).thenReturn(sampleProjectRoot);
+  when(() => fs.ignoredDirs).thenReturn(sampleIgnoredDirs);
   when(() => fs.fileExists(any())).thenAnswer((_) => true);
   when(() => fs.lengthSync(any())).thenAnswer((_) => 20);
   when(() => fs.writeAsBytes(any(), any())).thenAnswer((_) {});
