@@ -3,9 +3,10 @@ import 'dart:collection';
 import 'dart:io';
 import 'dart:isolate';
 import 'dart:math';
-
-import 'package:interact_cli/interact_cli.dart';
 import 'package:media_asset_optimizer/src/exception/file_exception.dart';
+import 'package:media_asset_optimizer/src/ui/util/theme.dart';
+import 'package:media_asset_optimizer/src/ui/multi_select.dart';
+import 'package:media_asset_optimizer/src/ui/select.dart';
 import 'package:path/path.dart' as p;
 
 const String reset = '\x1B[0m';
@@ -15,11 +16,16 @@ const String green = '\x1B[32m';
 const String yellow = '\x1B[33m';
 const String cyan = '\x1B[96m';
 
-const String light = '\x1B[0;90m';
+const String grey = '\x1B[0;90m';
 const String bold = '\x1B[1;37m';
 
-/// Simple wrapper around [Stdin] & [Stdout]
+/// Simple wrapper around [Stdin] and [Stdout]
+///
+/// Not to be confused with [Console] from `dart_console`
 class Console {
+  /// Simple wrapper around [Stdin] and [Stdout]
+  ///
+  /// Not to be confused with [Console] from `dart_console`
   Console();
 
   int _linesCount = 0;
@@ -148,7 +154,7 @@ class Console {
             hintStyle: (x) => '$cyan$x$reset',
             errorStyle: (x) => '$red$x$reset',
             activeItemStyle: (x) => x,
-            inactiveItemStyle: (x) => '$light$x$reset',
+            inactiveItemStyle: (x) => '$grey$x$reset',
             activeItemPrefix: '$cyan>$reset',
             checkedItemPrefix: '$cyan✔$reset',
             uncheckedItemPrefix: ' ',
@@ -183,8 +189,8 @@ class Console {
             hintStyle: (x) => '$cyan$x$reset',
             errorStyle: (x) => '$red$x$reset',
             activeItemStyle: (x) =>
-                '$bold$x$reset ${getHint(x) == null ? '' : '$light(${getHint(x)})$reset'}',
-            inactiveItemStyle: (x) => '$light$x$reset',
+                '$bold$x$reset ${getHint(x) == null ? '' : '$grey(${getHint(x)})$reset'}',
+            inactiveItemStyle: (x) => '$grey$x$reset',
             activeItemPrefix: '$cyan>$reset',
             checkedItemPrefix: '$cyan✔$reset',
             uncheckedItemPrefix: ' ',

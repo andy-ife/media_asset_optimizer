@@ -72,3 +72,6 @@ Contributions are welcome. Please see [CONTRIBUTING.md](./CONTRIBUTING.md) if yo
 # Third-party licenses
 This project uses [lame](https://lame.sourceforge.io), [libvpx](https://www.webmproject.org/code/), [libwebm](https://www.webmproject.org/code/), [libopus](https://opus-codec.org), [libogg](https://xiph.org/ogg/), and [libvorbis](https://xiph.org/vorbis/). The [third-party notice](./THIRD_PARTY_NOTICES.md), [LGPL text](./doc/COPYING), and [written offer for source code](./doc/WRITTEN_OFFER.txt) are included in the project docs.
 
+# Acknowledgement
+* The interactive list TUI code in `src/ui` is adapted from [interact_cli](https://github.com/payam-zahedi/interact) by [@payam-zahedi](https://github.com/payam-zahedi), licensed under the MIT license. Many thanks to the maintainers of this awesome project.
+

@@ -24,11 +24,12 @@ executables:
 
 dependencies:
   args: ^2.7.0
-  collection: ^1.19.1
-  ffi: ^2.2.0
-  image_compression_ce: ^1.0.6
-  interact_cli: ^2.4.0
   path: ^1.9.1
+  image_compression_ce: ^1.0.6
+  ffi: ^2.2.0
+  collection: ^1.19.1
+  dart_console: ^5.1.2
+  meta: ^1.19.0
 
 dev_dependencies:
   lints: ^6.0.0

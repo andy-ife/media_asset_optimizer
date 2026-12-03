@@ -45,7 +45,7 @@
 37. ~~Remove dart:io import from app.dart~~
 38. ~~Add topics, homepage, repository, issue_tracker to pubspec.yaml~~
 39. ~~Test svgs~~
-40. 
+40. Create dev branch for contributors. Remove old branches
 41. 
 42. ~~Add all commonly used mobile app asset formats. Some common ones are missing~~
 43. ~~Add support for and/or Fix these file formats for ALL transcoders:~~
