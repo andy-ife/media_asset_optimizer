@@ -13,7 +13,7 @@ import 'package:media_asset_optimizer/src/ui/components/multi_select.dart';
 import 'package:media_asset_optimizer/src/ui/components/select.dart';
 import 'package:path/path.dart' as p;
 
-const ansiReset = '\x1B[0m';
+const ansiResetColor = '\x1B[0m';
 const ansiCursorLeft = '\x1b[D';
 const ansiCursorRight = '\x1b[C';
 const ansiCursorUp = '\x1b[A';
@@ -112,13 +112,20 @@ class Console {
 
   bool get hasTerminal => stdout.hasTerminal;
 
-  int get terminalColumns => stdout.terminalColumns;
+  int get terminalWidth => stdout.terminalColumns;
+
+  bool loading = false; // tracks ongoing terminal work
 
   void _print(String value) {
-    return print(value);
+    if (loading) write(ansiEraseLine); // clear the spinner
+    return print('$value${loading && !value.endsWith('\n') ? '\n' : ''}');
   }
 
   void write(String value) {
+    assert(
+      !value.contains('\n'),
+      'write() shouldn\'t print newlines. Use one of the print() methods instead',
+    );
     stdout.write(value);
   }
 
@@ -342,7 +349,7 @@ class Console {
 
   void resetConsole() {
     showCursor();
-    write(ansiReset);
+    write(ansiResetColor);
     final wasRaw = _isRawMode;
     if (wasRaw) rawMode = false;
   }
@@ -363,7 +370,7 @@ class Console {
   }
 
   void printSubHeader(String title, {bool nl = true}) {
-    printInfo('${nl ? '\n' : ''}$ansiBold$title$ansiReset');
+    printInfo('${nl ? '\n' : ''}$ansiBold$title$ansiResetColor');
   }
 
   void printDivider() {
@@ -372,16 +379,16 @@ class Console {
 
   /// Print error. Adds leading and trailing newlines by default
   void printError(String message) {
-    _print('\n$ansiRed$message$ansiReset\n');
+    _print('$ansiRed$message$ansiResetColor');
   }
 
   /// For small phrases/snippets
   void printHint(String message) {
-    _print('$ansiCyan$message$ansiReset');
+    _print('$ansiCyan$message$ansiResetColor');
   }
 
   void printInputPrompt(String message) {
-    write('${'$ansiCyan>$ansiReset'}  $ansiBold$message$ansiReset');
+    write('${'$ansiCyan>$ansiResetColor'}  $ansiBold$message$ansiResetColor');
   }
 
   void printInfo(String message) {
@@ -389,11 +396,11 @@ class Console {
   }
 
   void printWarning(String message) {
-    _print('$ansiYellow$message$ansiReset');
+    _print('$ansiYellow$message$ansiResetColor');
   }
 
   void printSuccess(String message) {
-    _print('$ansiGreen$message$ansiReset');
+    _print('$ansiGreen$message$ansiResetColor');
   }
 
   /// Offloads [work] to a separate Isolate, while printing [message]
@@ -408,7 +415,7 @@ class Console {
     required T Function() work,
   }) async {
     late final T result;
-    bool loading = true;
+    loading = true;
 
     Isolate.run(work)
         .then((data) {
@@ -422,10 +429,11 @@ class Console {
     hideCursor();
     do {
       String dots = '.' * ((i % 3) + 1);
-      write('\r$message${dots.padRight(4)}');
+      write('\r$ansiCyan$message${dots.padRight(4)}$ansiResetColor');
       i++;
       await Future.delayed(const Duration(milliseconds: 500));
     } while (loading);
+    write(ansiEraseLine);
     showCursor();
     return result;
   }
@@ -447,14 +455,14 @@ class Console {
           inputSuffix: '',
           successSuffix: '',
           messageStyle: (x) => x,
-          hintStyle: (x) => '$ansiCyan$x$ansiReset',
-          errorStyle: (x) => '$ansiRed$x$ansiReset',
+          hintStyle: (x) => '$ansiCyan$x$ansiResetColor',
+          errorStyle: (x) => '$ansiRed$x$ansiResetColor',
           activeItemStyle: (x) => x,
-          inactiveItemStyle: (x) => '$ansiGrey$x$ansiReset',
-          activeItemPrefix: '$ansiCyan>$ansiReset',
-          checkedItemPrefix: '$ansiCyan✔$ansiReset',
+          inactiveItemStyle: (x) => '$ansiGrey$x$ansiResetColor',
+          activeItemPrefix: '$ansiCyan>$ansiResetColor',
+          checkedItemPrefix: '$ansiCyan✔$ansiResetColor',
           uncheckedItemPrefix: ' ',
-          pickedItemPrefix: '$ansiCyan✔$ansiReset',
+          pickedItemPrefix: '$ansiCyan✔$ansiResetColor',
           unpickedItemPrefix: ' ',
         ),
       ).interact(this);
@@ -483,15 +491,15 @@ class Console {
           inputSuffix: '',
           successSuffix: '',
           messageStyle: (x) => x,
-          hintStyle: (x) => '$ansiCyan$x$ansiReset',
-          errorStyle: (x) => '$ansiRed$x$ansiReset',
+          hintStyle: (x) => '$ansiCyan$x$ansiResetColor',
+          errorStyle: (x) => '$ansiRed$x$ansiResetColor',
           activeItemStyle: (x) =>
-              '$ansiBold$x$ansiReset ${getHint(x) == null ? '' : '$ansiGrey(${getHint(x)})$ansiReset'}',
-          inactiveItemStyle: (x) => '$ansiGrey$x$ansiReset',
-          activeItemPrefix: '$ansiCyan>$ansiReset',
-          checkedItemPrefix: '$ansiCyan✔$ansiReset',
+              '$ansiBold$x$ansiResetColor ${getHint(x) == null ? '' : '$ansiGrey(${getHint(x)})$ansiResetColor'}',
+          inactiveItemStyle: (x) => '$ansiGrey$x$ansiResetColor',
+          activeItemPrefix: '$ansiCyan>$ansiResetColor',
+          checkedItemPrefix: '$ansiCyan✔$ansiResetColor',
           uncheckedItemPrefix: ' ',
-          pickedItemPrefix: '$ansiCyan✔$ansiReset',
+          pickedItemPrefix: '$ansiCyan✔$ansiResetColor',
           unpickedItemPrefix: ' ',
         ),
       ).interact(this);
@@ -529,7 +537,7 @@ class Console {
     int maxColumns = 6,
     int minSpacing = 8,
   }) {
-    final terminalWidth = hasTerminal ? terminalColumns : 80;
+    final terminalWidth = hasTerminal ? this.terminalWidth : 80;
     var bestMatrix = <List<String>>[];
 
     while (maxColumns > 0) {
