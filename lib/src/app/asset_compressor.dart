@@ -264,7 +264,7 @@ class AssetCompressor {
         } else {
           AssetUtils.isCurrentlyUnsupported(assetRelativePath, fs)
               ? console.printWarning(
-                  '${p.extension(assetRelativePath)} files are currently unsupported. We are working hard to add support for all kinds of media. Expect updates soon!',
+                  '$assetRelativePath: ${p.extension(assetRelativePath)} files are currently unsupported. We are working hard to add support for all kinds of media. Expect updates soon!',
                 )
               : console.printWarning(
                   '\nCould not compress further: $assetRelativePath. Consider lowering the quality setting',

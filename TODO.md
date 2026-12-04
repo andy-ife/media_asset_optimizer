@@ -59,6 +59,8 @@
 49. Guard against uninitialized Console()
 50. Review supported formats on all platforms
 51. Improve outputs while app is running. They are quite long
+52. Can't cancel during compression
+53. Reorganize new UI code
 
 - Fix inaccurate pre-compression estimate
 - Improve test structure. It's highly disorganized
