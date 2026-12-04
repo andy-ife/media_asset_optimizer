@@ -72,6 +72,7 @@ void _registerDefaultCompressionClientStubs(MockCompressionClient client) {
   when(() => client.compressMedia(any())).thenAnswer((_) => 20);
   when(() => client.compressAllMedia(any())).thenAnswer((_) => 20);
   when(() => client.isCurrentlyUnsupported(any())).thenAnswer((_) => false);
+  when(() => client.initialized).thenReturn(true);
 }
 
 void _registerDefaultConsoleStubs(MockConsole console) {

@@ -43,6 +43,10 @@ class AssetCompressor {
        assert(
          console!.initialized,
          'Console() must be initialized asynchronously using Console.init()',
+       ),
+       assert(
+         client.initialized,
+         'CompressionClient() must be initialized asynchronously using CompressionClient.init()',
        );
 
   final Set<String> allAssets;

@@ -81,6 +81,7 @@ class CompressionClient {
     } else {
       throw UnsupportedPlatformException(null);
     }
+    initialized = true;
     return this;
   }
 
@@ -97,6 +98,11 @@ class CompressionClient {
   MfTranscoder? mft;
   MediaCoreTranscoder? mct;
   FfmpegTranscoder? fft;
+
+  /// [CompressionClient]'s should always be created asynchronously via [CompressionClient.init]
+  ///
+  /// This is to ensure that the required native libraries are loaded properly
+  bool initialized = false;
 
   int get _imageQuality => (quality ?? defaultQuality).clamp(1, 100).toInt();
 
