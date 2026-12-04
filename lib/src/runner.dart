@@ -3,11 +3,12 @@ import 'package:media_asset_optimizer/src/app/asset_compressor.dart';
 import 'package:media_asset_optimizer/src/app/cli.dart';
 
 class Runner {
-  const Runner(
-      {required this.cliMode,
-      required this.compressor,
-      required this.printer,
-      this.singleFile});
+  const Runner({
+    required this.cliMode,
+    required this.compressor,
+    required this.printer,
+    this.singleFile,
+  });
 
   final CliMode cliMode;
 
@@ -22,7 +23,8 @@ class Runner {
       case CliMode.compressAll || CliMode.compressSome:
         {
           final result = await compress(
-              selectAssetsToIgnore: cliMode == CliMode.compressSome);
+            selectAssetsToIgnore: cliMode == CliMode.compressSome,
+          );
           if (result == null) return;
 
           if (result.hasCompressed) {
@@ -65,7 +67,8 @@ class Runner {
     printer.printCompressAnalysis(compress0);
 
     final compress1 = await compressor.compressMultiple(
-        selectAssetsToIgnore: selectAssetsToIgnore);
+      selectAssetsToIgnore: selectAssetsToIgnore,
+    );
     return compress1;
   }
 }

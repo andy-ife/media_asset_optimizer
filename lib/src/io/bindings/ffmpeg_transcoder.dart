@@ -11,19 +11,24 @@ class FfmpegTranscoder {
 
   /// Write the output to a temp file.
   /// Do not pass the same path as inputPath and outputPath
-  ({int status, int hresult}) transcode(
-      {required FileSystemClient fs,
-      required String inputPath,
-      required String outputPath,
-      int quality = 80}) {
-    assert(inputPath != outputPath,
-        'Do not pass the same path as inputPath and outputPath');
+  ({int status, int hresult}) transcode({
+    required FileSystemClient fs,
+    required String inputPath,
+    required String outputPath,
+    int quality = 80,
+  }) {
+    assert(
+      inputPath != outputPath,
+      'Do not pass the same path as inputPath and outputPath',
+    );
 
     final normalizedQuality = quality <= 0 ? 85 : quality.clamp(1, 100).toInt();
     // Map quality (higher is better) to H.264 CRF (higher is smaller).
     // Quality 85 keeps the previous default of CRF 21.
-    final crf =
-        (21 + (85 - normalizedQuality) * (30 / 84)).round().clamp(0, 51);
+    final crf = (21 + (85 - normalizedQuality) * (30 / 84)).round().clamp(
+      0,
+      51,
+    );
     final audioBitrate = (normalizedQuality * 1.5).round().clamp(32, 320);
 
     final extension = p.extension(outputPath).toLowerCase();
@@ -34,15 +39,15 @@ class FfmpegTranscoder {
     final audioCodec = isWebm
         ? 'libopus'
         : isAac
-            ? 'aac'
-            : isOgg
-                ? 'libvorbis'
-                : 'libmp3lame';
+        ? 'aac'
+        : isOgg
+        ? 'libvorbis'
+        : 'libmp3lame';
     final sampleFormat = isWebm
         ? 's16'
         : (isAac || isOgg)
-            ? 'fltp'
-            : 's16p';
+        ? 'fltp'
+        : 's16p';
 
     final command = ffmpegPath ?? 'ffmpeg';
     final args = [
@@ -62,7 +67,7 @@ class FfmpegTranscoder {
       sampleFormat,
       '-b:a',
       '${audioBitrate}k',
-      outputPath
+      outputPath,
     ];
 
     late final FsProcessResult result;

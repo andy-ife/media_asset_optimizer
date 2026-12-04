@@ -85,10 +85,7 @@ class Context {
   /// for custom use cases, such as accepting initial text as an argument,
   /// and allowing to disable rendering the key press, to use in the [Password]
   /// component.
-  String readLine({
-    String initialText = '',
-    bool noRender = false,
-  }) {
+  String readLine({String initialText = '', bool noRender = false}) {
     var buffer = initialText;
     var index = buffer.length;
 

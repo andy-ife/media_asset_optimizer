@@ -23,13 +23,15 @@ class CompressionClient {
   });
 
   Future<CompressionClient> init() async {
-    final packageUri =
-        Uri.parse('package:media_asset_optimizer/media_asset_optimizer.dart');
+    final packageUri = Uri.parse(
+      'package:media_asset_optimizer/media_asset_optimizer.dart',
+    );
     final resolvedUri = await Isolate.resolvePackageUri(packageUri);
     if (resolvedUri == null) {
       // this shouldn't happen
       throw UnexpectedFileException(
-          message: 'Could not resolve package path for media_asset_optimizer');
+        message: 'Could not resolve package path for media_asset_optimizer',
+      );
     }
     String resolvedPath = p.normalize(p.dirname(p.dirname(resolvedUri.path)));
 
@@ -41,21 +43,37 @@ class CompressionClient {
 
     if (fs.isWindows) {
       mft = MfTranscoder(
-        dllPath:
-            p.join(nativeLibsPath, 'windows', 'transcode', 'mf_transcoder.dll'),
+        dllPath: p.join(
+          nativeLibsPath,
+          'windows',
+          'transcode',
+          'mf_transcoder.dll',
+        ),
       );
       mct = MediaCoreTranscoder(
-        libPath:
-            p.join(nativeLibsPath, 'windows', 'transcode', 'media_core.dll'),
+        libPath: p.join(
+          nativeLibsPath,
+          'windows',
+          'transcode',
+          'media_core.dll',
+        ),
       );
     } else if (fs.isMacOS) {
       avt = AvTranscoder(
-        libraryPath:
-            p.join(nativeLibsPath, 'macOS', 'transcode', 'av_transcoder.dylib'),
+        libraryPath: p.join(
+          nativeLibsPath,
+          'macOS',
+          'transcode',
+          'av_transcoder.dylib',
+        ),
       );
       mct = MediaCoreTranscoder(
-        libPath:
-            p.join(nativeLibsPath, 'macOS', 'transcode', 'media_core.dylib'),
+        libPath: p.join(
+          nativeLibsPath,
+          'macOS',
+          'transcode',
+          'media_core.dylib',
+        ),
       );
     } else if (fs.isLinux) {
       fft = FfmpegTranscoder(ffmpegPath: ffmpegPath);
@@ -87,11 +105,12 @@ class CompressionClient {
     final input = ImageFile(filePath: path, rawBytes: fs.readAsBytes(path));
 
     // consider creating an ImageTranscoder so this can be mocked
-    final output = compress(ImageFileConfiguration(
+    final output = compress(
+      ImageFileConfiguration(
         input: input,
-        config: Configuration(
-          jpgQuality: _imageQuality,
-        )));
+        config: Configuration(jpgQuality: _imageQuality),
+      ),
+    );
 
     if (output.sizeInBytes < input.sizeInBytes) {
       if (outputPath == null) {
@@ -118,7 +137,8 @@ class CompressionClient {
       final useWebmCore = extension == '.webm' && mct != null;
       final useOggCore = extension == '.ogg' && mct != null;
       final useMediaCore = useWebmCore || useOggCore;
-      final useMacAudio = fs.isMacOS &&
+      final useMacAudio =
+          fs.isMacOS &&
           avt != null &&
           (extension == '.mp3' || extension == '.aac' || extension == '.wav');
 
@@ -129,37 +149,37 @@ class CompressionClient {
               quality: _videoQuality,
             )
           : useOggCore
-              ? mct!.transcodeOgg(
-                  inputPath: path,
-                  outputPath: tempPath,
-                  quality: _videoQuality,
-                )
-              : useMacAudio
-                  ? avt!.transcodeAudio(
-                      inputPath: path,
-                      outputPath: tempPath,
-                      quality: _videoQuality,
-                    )
-                  : fs.isWindows
-                      ? mft!.transcode(
-                          inputPath: path,
-                          outputPath: tempPath,
-                          quality: _videoQuality,
-                        )
-                      : fs.isMacOS
-                          ? avt!.transcode(
-                              inputPath: path,
-                              outputPath: tempPath,
-                              quality: _videoQuality,
-                            )
-                          : fs.isLinux
-                              ? fft!.transcode(
-                                  fs: fs,
-                                  inputPath: path,
-                                  outputPath: tempPath,
-                                  quality: _videoQuality,
-                                )
-                              : throw UnsupportedPlatformException(null);
+          ? mct!.transcodeOgg(
+              inputPath: path,
+              outputPath: tempPath,
+              quality: _videoQuality,
+            )
+          : useMacAudio
+          ? avt!.transcodeAudio(
+              inputPath: path,
+              outputPath: tempPath,
+              quality: _videoQuality,
+            )
+          : fs.isWindows
+          ? mft!.transcode(
+              inputPath: path,
+              outputPath: tempPath,
+              quality: _videoQuality,
+            )
+          : fs.isMacOS
+          ? avt!.transcode(
+              inputPath: path,
+              outputPath: tempPath,
+              quality: _videoQuality,
+            )
+          : fs.isLinux
+          ? fft!.transcode(
+              fs: fs,
+              inputPath: path,
+              outputPath: tempPath,
+              quality: _videoQuality,
+            )
+          : throw UnsupportedPlatformException(null);
 
       if (result.status != 0) {
         throw useMediaCore

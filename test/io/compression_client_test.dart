@@ -24,22 +24,23 @@ void main() {
       transcoder = MockFfmpegTranscoder();
       transcodedTo.clear();
       smallerFile = '';
-      imageBytes = File(p.join(
-        Directory.current.path,
-        'example/web/icons/Icon-192.png',
-      )).readAsBytesSync();
+      imageBytes = File(
+        p.join(Directory.current.path, 'example/web/icons/Icon-192.png'),
+      ).readAsBytesSync();
 
       when(() => defaultFs.readAsBytes(any())).thenReturn(imageBytes);
       when(() => defaultFs.lengthSync(any())).thenAnswer((invocation) {
         final path = invocation.positionalArguments.first as String;
         return path == smallerFile ? 40 : 100;
       });
-      when(() => transcoder.transcode(
-            fs: defaultFs,
-            inputPath: any(named: 'inputPath'),
-            outputPath: any(named: 'outputPath'),
-            quality: any(named: 'quality'),
-          )).thenAnswer((invocation) {
+      when(
+        () => transcoder.transcode(
+          fs: defaultFs,
+          inputPath: any(named: 'inputPath'),
+          outputPath: any(named: 'outputPath'),
+          quality: any(named: 'quality'),
+        ),
+      ).thenAnswer((invocation) {
         transcodedTo.add(invocation.namedArguments[#outputPath] as String);
         return (status: 0, hresult: 0);
       });
@@ -52,10 +53,11 @@ void main() {
       String? ffmpegPath,
     }) {
       final client = CompressionClient(
-          fs: fs ?? defaultFs,
-          outputPath: outputPath,
-          quality: quality,
-          ffmpegPath: ffmpegPath);
+        fs: fs ?? defaultFs,
+        outputPath: outputPath,
+        quality: quality,
+        ffmpegPath: ffmpegPath,
+      );
       client.fft = transcoder;
       return client;
     }
@@ -63,17 +65,25 @@ void main() {
     test('overwrites the original image when no output path is set', () {
       getClient().compressImage('assets/logo.png');
 
-      verify(() => defaultFs.writeAsBytes(
-          'assets/logo.png', any(that: isA<Uint8List>()))).called(1);
+      verify(
+        () => defaultFs.writeAsBytes(
+          'assets/logo.png',
+          any(that: isA<Uint8List>()),
+        ),
+      ).called(1);
     });
 
     test('saves compressed image into output path', () {
-      getClient(outputPath: p.normalize('out/compressed'))
-          .compressImage('assets/logo.png');
+      getClient(
+        outputPath: p.normalize('out/compressed'),
+      ).compressImage('assets/logo.png');
 
-      verify(() => defaultFs.writeAsBytes(
+      verify(
+        () => defaultFs.writeAsBytes(
           p.normalize('out/compressed/logo.png'),
-          any(that: isA<Uint8List>()))).called(1);
+          any(that: isA<Uint8List>()),
+        ),
+      ).called(1);
     });
 
     test('transcodes into the output folder without touching the original', () {
@@ -81,8 +91,9 @@ void main() {
       final target = p.join(outputDir, 'intro.mp4');
       smallerFile = target;
 
-      final saved = getClient(outputPath: outputDir)
-          .compressVideoOrAudio('videos/intro.mp4');
+      final saved = getClient(
+        outputPath: outputDir,
+      ).compressVideoOrAudio('videos/intro.mp4');
 
       expect(saved, 60);
       expect(transcodedTo, [target]);
@@ -91,8 +102,9 @@ void main() {
     });
 
     test('leaves the original alone when transcoding saves no space', () {
-      final saved = getClient(outputPath: p.join('out', 'compressed'))
-          .compressVideoOrAudio('videos/intro.mp4');
+      final saved = getClient(
+        outputPath: p.join('out', 'compressed'),
+      ).compressVideoOrAudio('videos/intro.mp4');
 
       expect(saved, 0);
       verifyNever(() => defaultFs.writeAsBytes(any(), any()));
@@ -119,11 +131,13 @@ void main() {
 
     test('uses the WebM media core for .webm files', () {
       final mct = MockMediaCoreTranscoder();
-      when(() => mct.transcode(
-            inputPath: any(named: 'inputPath'),
-            outputPath: any(named: 'outputPath'),
-            quality: any(named: 'quality'),
-          )).thenAnswer((invocation) {
+      when(
+        () => mct.transcode(
+          inputPath: any(named: 'inputPath'),
+          outputPath: any(named: 'outputPath'),
+          quality: any(named: 'quality'),
+        ),
+      ).thenAnswer((invocation) {
         transcodedTo.add(invocation.namedArguments[#outputPath] as String);
         return (status: 0, hresult: 0);
       });
@@ -137,21 +151,25 @@ void main() {
 
       expect(saved, 60);
       expect(transcodedTo, [target]);
-      verify(() => mct.transcode(
-            inputPath: 'videos/intro.webm',
-            outputPath: target,
-            quality: 80,
-          )).called(1);
+      verify(
+        () => mct.transcode(
+          inputPath: 'videos/intro.webm',
+          outputPath: target,
+          quality: 80,
+        ),
+      ).called(1);
       verifyNever(() => defaultFs.writeAsBytes('videos/intro.webm', any()));
     });
 
     test('uses the Ogg media core for .ogg files', () {
       final mct = MockMediaCoreTranscoder();
-      when(() => mct.transcodeOgg(
-            inputPath: any(named: 'inputPath'),
-            outputPath: any(named: 'outputPath'),
-            quality: any(named: 'quality'),
-          )).thenAnswer((invocation) {
+      when(
+        () => mct.transcodeOgg(
+          inputPath: any(named: 'inputPath'),
+          outputPath: any(named: 'outputPath'),
+          quality: any(named: 'quality'),
+        ),
+      ).thenAnswer((invocation) {
         transcodedTo.add(invocation.namedArguments[#outputPath] as String);
         return (status: 0, hresult: 0);
       });
@@ -165,16 +183,20 @@ void main() {
 
       expect(saved, 60);
       expect(transcodedTo, [target]);
-      verify(() => mct.transcodeOgg(
-            inputPath: 'audio/track.ogg',
-            outputPath: target,
-            quality: 80,
-          )).called(1);
-      verifyNever(() => mct.transcode(
-            inputPath: any(named: 'inputPath'),
-            outputPath: any(named: 'outputPath'),
-            quality: any(named: 'quality'),
-          ));
+      verify(
+        () => mct.transcodeOgg(
+          inputPath: 'audio/track.ogg',
+          outputPath: target,
+          quality: 80,
+        ),
+      ).called(1);
+      verifyNever(
+        () => mct.transcode(
+          inputPath: any(named: 'inputPath'),
+          outputPath: any(named: 'outputPath'),
+          quality: any(named: 'quality'),
+        ),
+      );
     });
 
     test('uses the macOS audio transcoder for MP3, AAC and WAV', () {
@@ -182,11 +204,13 @@ void main() {
       when(() => defaultFs.isLinux).thenReturn(false);
 
       final avt = MockAvTranscoder();
-      when(() => avt.transcodeAudio(
-            inputPath: any(named: 'inputPath'),
-            outputPath: any(named: 'outputPath'),
-            quality: any(named: 'quality'),
-          )).thenAnswer((_) => (status: 0, hresult: 0));
+      when(
+        () => avt.transcodeAudio(
+          inputPath: any(named: 'inputPath'),
+          outputPath: any(named: 'outputPath'),
+          quality: any(named: 'quality'),
+        ),
+      ).thenAnswer((_) => (status: 0, hresult: 0));
 
       final outputDir = p.join('out', 'compressed');
       final client = getClient(outputPath: outputDir)..avt = avt;
@@ -198,77 +222,93 @@ void main() {
         final saved = client.compressVideoOrAudio('audio/$name');
 
         expect(saved, 60);
-        verify(() => avt.transcodeAudio(
+        verify(
+          () => avt.transcodeAudio(
+            inputPath: 'audio/$name',
+            outputPath: target,
+            quality: 80,
+          ),
+        ).called(1);
+      }
+
+      verifyNever(
+        () => avt.transcode(
+          inputPath: any(named: 'inputPath'),
+          outputPath: any(named: 'outputPath'),
+          quality: any(named: 'quality'),
+        ),
+      );
+    });
+
+    test(
+      'uses the Windows Media Foundation transcoder for MP3, AAC and WAV',
+      () {
+        when(() => defaultFs.isWindows).thenReturn(true);
+        when(() => defaultFs.isMacOS).thenReturn(false);
+        when(() => defaultFs.isLinux).thenReturn(false);
+
+        final mft = MockMfTranscoder();
+        final mct = MockMediaCoreTranscoder();
+        when(
+          () => mft.transcode(
+            inputPath: any(named: 'inputPath'),
+            outputPath: any(named: 'outputPath'),
+            quality: any(named: 'quality'),
+          ),
+        ).thenAnswer((_) => (status: 0, hresult: 0));
+
+        final outputDir = p.join('out', 'compressed');
+        final client = getClient(outputPath: outputDir)
+          ..mft = mft
+          ..mct = mct;
+
+        for (final name in ['track.mp3', 'track.aac', 'track.wav']) {
+          final target = p.join(outputDir, name);
+          smallerFile = target;
+
+          final saved = client.compressVideoOrAudio('audio/$name');
+
+          expect(saved, 60);
+          verify(
+            () => mft.transcode(
               inputPath: 'audio/$name',
               outputPath: target,
               quality: 80,
-            )).called(1);
-      }
+            ),
+          ).called(1);
+        }
 
-      verifyNever(() => avt.transcode(
+        verifyNever(
+          () => mct.transcodeOgg(
             inputPath: any(named: 'inputPath'),
             outputPath: any(named: 'outputPath'),
             quality: any(named: 'quality'),
-          ));
-    });
-
-    test('uses the Windows Media Foundation transcoder for MP3, AAC and WAV',
-        () {
-      when(() => defaultFs.isWindows).thenReturn(true);
-      when(() => defaultFs.isMacOS).thenReturn(false);
-      when(() => defaultFs.isLinux).thenReturn(false);
-
-      final mft = MockMfTranscoder();
-      final mct = MockMediaCoreTranscoder();
-      when(() => mft.transcode(
-            inputPath: any(named: 'inputPath'),
-            outputPath: any(named: 'outputPath'),
-            quality: any(named: 'quality'),
-          )).thenAnswer((_) => (status: 0, hresult: 0));
-
-      final outputDir = p.join('out', 'compressed');
-      final client = getClient(outputPath: outputDir)
-        ..mft = mft
-        ..mct = mct;
-
-      for (final name in ['track.mp3', 'track.aac', 'track.wav']) {
-        final target = p.join(outputDir, name);
-        smallerFile = target;
-
-        final saved = client.compressVideoOrAudio('audio/$name');
-
-        expect(saved, 60);
-        verify(() => mft.transcode(
-              inputPath: 'audio/$name',
-              outputPath: target,
-              quality: 80,
-            )).called(1);
-      }
-
-      verifyNever(() => mct.transcodeOgg(
-            inputPath: any(named: 'inputPath'),
-            outputPath: any(named: 'outputPath'),
-            quality: any(named: 'quality'),
-          ));
-    });
+          ),
+        );
+      },
+    );
 
     test('transcodes video/audio with the correct quality', () {
       final client = getClient(fs: defaultFs, quality: 49);
       client.compressVideoOrAudio('assets/logo.png');
 
       expect(client.fft, isNotNull);
-      verify(() => client.fft!.transcode(
+      verify(
+        () => client.fft!.transcode(
           fs: defaultFs,
           inputPath: 'assets/logo.png',
           outputPath: '${defaultFs.projectRoot}/.dart_tool/.temp/logo.png',
-          quality: 49)).called(1);
+          quality: 49,
+        ),
+      ).called(1);
     });
 
     test('fft uses the ffmpegPath if passed', () async {
       // don't use getClient() here
-      final client =
-          await CompressionClient(fs: defaultFs, ffmpegPath: '/usr/bin/ffmpeg')
-              .init();
+      final client = await CompressionClient(
+        fs: defaultFs,
+        ffmpegPath: '/usr/bin/ffmpeg',
+      ).init();
       client.compressVideoOrAudio('assets/logo.png');
 
       expect(client.fft, isNotNull);

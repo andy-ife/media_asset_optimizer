@@ -38,10 +38,7 @@ String promptSuccess({
 }
 
 /// Generates a message to use as an error prompt.
-String promptError({
-  required Theme theme,
-  required String message,
-}) {
+String promptError({required Theme theme, required String message}) {
   final buffer = StringBuffer();
 
   buffer.write(theme.errorPrefix);

@@ -30,8 +30,9 @@ void main() {
       final assets = samplePubspecAssets; // has 3 asset folders under root
 
       final console = MockConsole();
-      when(() => console.buildTree(assets.toList()))
-          .thenAnswer((_) => Console().buildTree(assets.toList()));
+      when(
+        () => console.buildTree(assets.toList()),
+      ).thenAnswer((_) => Console().buildTree(assets.toList()));
 
       final compressor = AssetCompressor(
         allAssets: assets,
@@ -64,10 +65,7 @@ void main() {
 
       final result = compressor.analyze();
 
-      expect(
-        result.spaceOfMediaAssetsBeforeCompress,
-        10 * assets.length,
-      );
+      expect(result.spaceOfMediaAssetsBeforeCompress, 10 * assets.length);
     });
 
     group('compressFile', () {
@@ -98,11 +96,12 @@ void main() {
         expect(result.potentiallySavedSpace.ceil(), 10);
         expect(result.spaceOfMediaAssetsAfterCompress, 70);
         expect(compressor.result, same(result));
-        verify(() => client.compressMedia(p.join('rootProj', assetPath)))
-            .called(1);
-        verify(() => console.printSuccess(
-              any(that: contains('You have freed up')),
-            )).called(1);
+        verify(
+          () => client.compressMedia(p.join('rootProj', assetPath)),
+        ).called(1);
+        verify(
+          () => console.printSuccess(any(that: contains('You have freed up'))),
+        ).called(1);
       });
 
       test('reports failure when compression frees no space', () async {
@@ -123,9 +122,11 @@ void main() {
 
         expect(result!.hasCompressed, isFalse);
         expect(result.spaceOfMediaAssetsAfterCompress, 100);
-        verify(() => console.printError(
-              any(that: contains('Unable to compress this asset')),
-            )).called(1);
+        verify(
+          () => console.printError(
+            any(that: contains('Unable to compress this asset')),
+          ),
+        ).called(1);
       });
     });
 
@@ -156,9 +157,11 @@ void main() {
         expect(result, same(analyzed));
         expect(result!.hasCompressed, isFalse);
         expect(result.assetsForCompression, isEmpty);
-        verify(() => console.printSuccess(
-              any(that: contains('No assets to compress')),
-            )).called(1);
+        verify(
+          () => console.printSuccess(
+            any(that: contains('No assets to compress')),
+          ),
+        ).called(1);
         verifyNever(() => client.compressMedia(any()));
       });
 
@@ -184,13 +187,11 @@ void main() {
         expect(result, same(analyzed));
         expect(analyzed.spaceOfMediaAssetsBeforeCompress, 100 * assets.length);
         expect(analyzed.hasCompressed, isTrue);
-        expect(
-          analyzed.spaceOfMediaAssetsAfterCompress,
-          90 * assets.length,
-        );
+        expect(analyzed.spaceOfMediaAssetsAfterCompress, 90 * assets.length);
         for (final asset in assets) {
-          verify(() => client.compressMedia(p.join('rootProj', asset)))
-              .called(1);
+          verify(
+            () => client.compressMedia(p.join('rootProj', asset)),
+          ).called(1);
         }
       });
 
@@ -212,9 +213,10 @@ void main() {
         expect(result, same(analyzed));
         expect(result!.hasCompressed, isFalse);
         expect(result.spaceOfMediaAssetsAfterCompress, isNull);
-        verify(() => console.printError(
-              any(that: contains('Compression cancelled')),
-            )).called(1);
+        verify(
+          () =>
+              console.printError(any(that: contains('Compression cancelled'))),
+        ).called(1);
         verifyNever(() => client.compressMedia(any()));
       });
 
@@ -222,10 +224,12 @@ void main() {
         final console = MockConsole();
         final client = MockCompressionClient();
         final orderedAssets = assets.toList();
-        when(() => console.printMultiSelect(
-              message: any(named: 'message'),
-              options: any(named: 'options'),
-            )).thenReturn([0, 2]);
+        when(
+          () => console.printMultiSelect(
+            message: any(named: 'message'),
+            options: any(named: 'options'),
+          ),
+        ).thenReturn([0, 2]);
         when(() => console.read()).thenReturn('y');
         stubPrintLoading<double>(console);
 
@@ -243,43 +247,52 @@ void main() {
 
         expect(result!.assetsForCompression, [orderedAssets[1]]);
         expect(result.hasCompressed, isTrue);
-        verify(() => client.compressMedia(p.join('rootProj', orderedAssets[1])))
-            .called(1);
+        verify(
+          () => client.compressMedia(p.join('rootProj', orderedAssets[1])),
+        ).called(1);
         verifyNever(
-            () => client.compressMedia(p.join('rootProj', orderedAssets[0])));
+          () => client.compressMedia(p.join('rootProj', orderedAssets[0])),
+        );
         verifyNever(
-            () => client.compressMedia(p.join('rootProj', orderedAssets[2])));
+          () => client.compressMedia(p.join('rootProj', orderedAssets[2])),
+        );
       });
 
-      test('does not compress when every asset is selected to ignore',
-          () async {
-        final console = MockConsole();
-        final client = MockCompressionClient();
-        when(() => console.printMultiSelect(
+      test(
+        'does not compress when every asset is selected to ignore',
+        () async {
+          final console = MockConsole();
+          final client = MockCompressionClient();
+          when(
+            () => console.printMultiSelect(
               message: any(named: 'message'),
               options: any(named: 'options'),
-            )).thenReturn([0, 1, 2]);
+            ),
+          ).thenReturn([0, 1, 2]);
 
-        final compressor = AssetCompressor(
-          allAssets: assets,
-          fs: MockFileSystemClient(),
-          console: console,
-          client: client,
-        );
-        compressor.analyze();
+          final compressor = AssetCompressor(
+            allAssets: assets,
+            fs: MockFileSystemClient(),
+            console: console,
+            client: client,
+          );
+          compressor.analyze();
 
-        final result = await compressor.compressMultiple(
-          selectAssetsToIgnore: true,
-        );
+          final result = await compressor.compressMultiple(
+            selectAssetsToIgnore: true,
+          );
 
-        expect(result!.assetsForCompression, isEmpty);
-        expect(result.hasCompressed, isFalse);
-        verify(() => console.printSuccess(
+          expect(result!.assetsForCompression, isEmpty);
+          expect(result.hasCompressed, isFalse);
+          verify(
+            () => console.printSuccess(
               any(that: contains('Nothing to compress')),
-            )).called(1);
-        verifyNever(() => console.printInputPrompt(any()));
-        verifyNever(() => client.compressMedia(any()));
-      });
+            ),
+          ).called(1);
+          verifyNever(() => console.printInputPrompt(any()));
+          verifyNever(() => client.compressMedia(any()));
+        },
+      );
 
       test('keeps compressing other assets when one fails', () async {
         final fs = MockFileSystemClient();
@@ -288,9 +301,9 @@ void main() {
         final orderedAssets = assets.toList();
         when(() => fs.lengthSync(any())).thenReturn(100);
         when(() => client.compressMedia(any())).thenReturn(10);
-        when(() => client.compressMedia(
-              any(that: contains('theme.mp3')),
-            )).thenThrow(Exception('transcoder failed'));
+        when(
+          () => client.compressMedia(any(that: contains('theme.mp3'))),
+        ).thenThrow(Exception('transcoder failed'));
         when(() => console.read()).thenReturn('y');
         stubPrintLoading<double>(console);
 
@@ -306,12 +319,13 @@ void main() {
 
         expect(result!.hasCompressed, isTrue);
         expect(result.spaceOfMediaAssetsAfterCompress, 280);
-        verify(() => console.printError(
-              any(that: contains('Error compressing')),
-            )).called(1);
+        verify(
+          () => console.printError(any(that: contains('Error compressing'))),
+        ).called(1);
         for (final asset in orderedAssets) {
-          verify(() => client.compressMedia(p.join('rootProj', asset)))
-              .called(1);
+          verify(
+            () => client.compressMedia(p.join('rootProj', asset)),
+          ).called(1);
         }
       });
     });

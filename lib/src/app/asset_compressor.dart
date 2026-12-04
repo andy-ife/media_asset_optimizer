@@ -6,17 +6,18 @@ import 'package:media_asset_optimizer/src/utils/asset_utils.dart';
 import 'package:path/path.dart' as p;
 
 class CompressResult {
-  CompressResult(
-      {required this.allMediaAssets,
-      required this.assetsForCompression,
-      required this.assetsForCompressionTree,
-      required this.spaceOfMediaAssetsBeforeCompress,
-      required this.potentiallySavedSpace,
-      required this.spaceOfMediaAssetsAfterCompress,
-      required this.quality,
-      required this.outputPath,
-      required this.hasAnalyzed,
-      required this.hasCompressed});
+  CompressResult({
+    required this.allMediaAssets,
+    required this.assetsForCompression,
+    required this.assetsForCompressionTree,
+    required this.spaceOfMediaAssetsBeforeCompress,
+    required this.potentiallySavedSpace,
+    required this.spaceOfMediaAssetsAfterCompress,
+    required this.quality,
+    required this.outputPath,
+    required this.hasAnalyzed,
+    required this.hasCompressed,
+  });
 
   Set<String> allMediaAssets;
   List<String> assetsForCompression; // by default, these are used assets
@@ -75,17 +76,18 @@ class AssetCompressor {
     final quality = client.quality ?? defaultQuality;
 
     _result = CompressResult(
-        allMediaAssets: allMediaAssets.toSet(),
-        assetsForCompression: assetsForCompression,
-        assetsForCompressionTree: compressTree,
-        spaceOfMediaAssetsBeforeCompress: spaceofMediaAssetsBeforeCompress,
-        spaceOfMediaAssetsAfterCompress: null,
-        quality: client.quality ?? defaultQuality,
-        outputPath: client.outputPath,
-        potentiallySavedSpace:
-            (spaceofMediaAssetsBeforeCompress * (1 - quality / 100)) / 2,
-        hasAnalyzed: true,
-        hasCompressed: false);
+      allMediaAssets: allMediaAssets.toSet(),
+      assetsForCompression: assetsForCompression,
+      assetsForCompressionTree: compressTree,
+      spaceOfMediaAssetsBeforeCompress: spaceofMediaAssetsBeforeCompress,
+      spaceOfMediaAssetsAfterCompress: null,
+      quality: client.quality ?? defaultQuality,
+      outputPath: client.outputPath,
+      potentiallySavedSpace:
+          (spaceofMediaAssetsBeforeCompress * (1 - quality / 100)) / 2,
+      hasAnalyzed: true,
+      hasCompressed: false,
+    );
     return _result!;
   }
 
@@ -132,13 +134,15 @@ class AssetCompressor {
     final freedSpace = _compress([relativePath]);
 
     _result = result
-      ..spaceOfMediaAssetsAfterCompress =
-          (size - freedSpace).clamp(0, double.infinity).toDouble()
+      ..spaceOfMediaAssetsAfterCompress = (size - freedSpace)
+          .clamp(0, double.infinity)
+          .toDouble()
       ..hasCompressed = freedSpace > 0;
 
     if (freedSpace > 0) {
       console.printSuccess(
-          '\n✨ You have freed up ${freedSpace.toStorageString()} of space.');
+        '\n✨ You have freed up ${freedSpace.toStorageString()} of space.',
+      );
     } else {
       console.printError('Unable to compress this asset');
     }
@@ -147,13 +151,15 @@ class AssetCompressor {
   }
 
   String _normalizeAssetPath(String assetPath) {
-    final absolutePath =
-        p.isAbsolute(assetPath) ? assetPath : p.join(fs.projectRoot, assetPath);
+    final absolutePath = p.isAbsolute(assetPath)
+        ? assetPath
+        : p.join(fs.projectRoot, assetPath);
     return p.relative(absolutePath, from: fs.projectRoot);
   }
 
-  Future<CompressResult?> compressMultiple(
-      {bool selectAssetsToIgnore = false}) async {
+  Future<CompressResult?> compressMultiple({
+    bool selectAssetsToIgnore = false,
+  }) async {
     if (_result == null || _result?.hasAnalyzed == false) {
       console.printError('Run analysis before compression');
       return null;
@@ -163,21 +169,25 @@ class AssetCompressor {
 
     if (selectAssetsToIgnore) {
       List<String> totalAssets = [];
-      console
-          .printInfo('\nSelect assets to skip (Remove from compression list)');
+      console.printInfo(
+        '\nSelect assets to skip (Remove from compression list)',
+      );
       final indexes = console.printMultiSelect(
-          message: 'space: Select  |  enter: Confirm selection',
-          options: curResult.allMediaAssets.toList());
+        message: 'space: Select  |  enter: Confirm selection',
+        options: curResult.allMediaAssets.toList(),
+      );
       final toRemove = curResult.allMediaAssets.indexed
           .where((e) => indexes.contains(e.$1))
           .map((e) => e.$2);
-      totalAssets =
-          curResult.allMediaAssets.where((e) => !toRemove.contains(e)).toList();
+      totalAssets = curResult.allMediaAssets
+          .where((e) => !toRemove.contains(e))
+          .toList();
       curResult.assetsForCompression = totalAssets;
 
       if (curResult.assetsForCompression.isNotEmpty) {
         console.printWarning(
-            '\nMarking ${curResult.assetsForCompression.length}/${curResult.allMediaAssets.length} assets for compression...');
+          '\nMarking ${curResult.assetsForCompression.length}/${curResult.allMediaAssets.length} assets for compression...',
+        );
       } else {
         console.printSuccess('\n✨ Nothing to compress. Keeping all assets');
         return curResult;
@@ -192,25 +202,29 @@ class AssetCompressor {
     String? finalConfirm;
     double freedSpace = 0;
     console.printInfo(
-        '\nFINAL CONFIRMATION: You are about to compress ${curResult.assetsForCompression.length} asset(s).');
+      '\nFINAL CONFIRMATION: You are about to compress ${curResult.assetsForCompression.length} asset(s).',
+    );
     do {
       console.printInputPrompt(
-          'Proceed with compression? It may take a while (Y/N): ');
+        'Proceed with compression? It may take a while (Y/N): ',
+      );
       finalConfirm = console.read();
       if (finalConfirm.isYes) {
         freedSpace += await console.printLoading<double>(
-            message:
-                'Compressing ${curResult.assetsForCompression.length} asset(s)',
-            work: () {
-              final freed = _compress(curResult.assetsForCompression);
-              if (freed > 0) {
-                console.printSuccess(
-                    '\n✨ You have freed up ${freed.toStorageString()} of space.');
-              } else {
-                console.printError('Unable to compress some assets');
-              }
-              return freed.clamp(0, double.infinity); // no negative nums
-            });
+          message:
+              'Compressing ${curResult.assetsForCompression.length} asset(s)',
+          work: () {
+            final freed = _compress(curResult.assetsForCompression);
+            if (freed > 0) {
+              console.printSuccess(
+                '\n✨ You have freed up ${freed.toStorageString()} of space.',
+              );
+            } else {
+              console.printError('Unable to compress some assets');
+            }
+            return freed.clamp(0, double.infinity); // no negative nums
+          },
+        );
       } else if (finalConfirm.isNo) {
         console.printError('Compression cancelled by user.');
         _result = curResult
@@ -236,7 +250,8 @@ class AssetCompressor {
       final path = p.join(fs.projectRoot, assetRelativePath);
       if (!fs.fileExists(path)) {
         console.printWarning(
-            'File not found, skipping compression: "$assetRelativePath"');
+          'File not found, skipping compression: "$assetRelativePath"',
+        );
         continue;
       }
       try {
@@ -244,13 +259,16 @@ class AssetCompressor {
         if (res != null && res > 0) {
           result += res;
           console.printSuccess(
-              '\nCompressed: $assetRelativePath: -${res.toStorageString()}');
+            '\nCompressed: $assetRelativePath: -${res.toStorageString()}',
+          );
         } else {
           AssetUtils.isCurrentlyUnsupported(assetRelativePath, fs)
               ? console.printWarning(
-                  '${p.extension(assetRelativePath)} files are currently unsupported. We are working hard to add support for all kinds of media. Expect updates soon!')
+                  '${p.extension(assetRelativePath)} files are currently unsupported. We are working hard to add support for all kinds of media. Expect updates soon!',
+                )
               : console.printWarning(
-                  '\nCould not compress further: $assetRelativePath. Consider lowering the quality setting');
+                  '\nCould not compress further: $assetRelativePath. Consider lowering the quality setting',
+                );
         }
       } catch (e) {
         console.printError('Error compressing $path: $e');

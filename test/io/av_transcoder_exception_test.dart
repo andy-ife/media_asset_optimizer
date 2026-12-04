@@ -69,10 +69,14 @@ void main() {
     });
 
     test('keeps existing Windows mappings', () {
-      expect(getTranscoderException(5, 1, fs),
-          isA<ReaderInitializationException>());
-      expect(getTranscoderException(10, 1, fs),
-          isA<UnsupportedContainerException>());
+      expect(
+        getTranscoderException(5, 1, fs),
+        isA<ReaderInitializationException>(),
+      );
+      expect(
+        getTranscoderException(10, 1, fs),
+        isA<UnsupportedContainerException>(),
+      );
     });
   });
 }

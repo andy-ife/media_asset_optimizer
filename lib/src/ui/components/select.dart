@@ -7,11 +7,8 @@ import 'package:media_asset_optimizer/src/ui/util/theme.dart';
 /// A selector component.
 class Select extends Component<int> {
   /// Constructs a [Select] component with the default theme.
-  Select({
-    required this.prompt,
-    required this.options,
-    this.initialIndex = 0,
-  }) : theme = Theme.defaultTheme;
+  Select({required this.prompt, required this.options, this.initialIndex = 0})
+    : theme = Theme.defaultTheme;
 
   /// Constructs a [Select] component with the supplied theme.
   Select.withTheme({
@@ -58,10 +55,7 @@ class _SelectState extends State<Select> {
     }
 
     context.writeln(
-      promptInput(
-        theme: component.theme,
-        message: component.prompt,
-      ),
+      promptInput(theme: component.theme, message: component.prompt),
     );
     context.hideCursor();
   }

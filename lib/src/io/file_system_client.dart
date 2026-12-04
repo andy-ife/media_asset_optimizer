@@ -8,7 +8,7 @@ import 'package:path/path.dart' as p;
 /// Contains information about the current project and directories
 class FileSystemClient {
   FileSystemClient({List<String>? ignoredDirs})
-      : ignoredDirs = ignoredDirs ?? ['test', 'build'] {
+    : ignoredDirs = ignoredDirs ?? ['test', 'build'] {
     _findProjectRoot();
   }
 
@@ -146,8 +146,9 @@ class FileSystemClient {
     try {
       for (var entity in _listFilesSync(dirPath)) {
         if (isFile(entity)) {
-          files
-              .add(p.relative(entity, from: projectRoot).replaceAll('\\', '/'));
+          files.add(
+            p.relative(entity, from: projectRoot).replaceAll('\\', '/'),
+          );
         }
       }
     } catch (e) {

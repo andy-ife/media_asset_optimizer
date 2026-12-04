@@ -46,11 +46,7 @@ class Cli {
 
   CliMode start(List<String> arguments) {
     final parser = ArgParser()
-      ..addFlag(
-        CliMode.none.name,
-        abbr: CliMode.none.abbr,
-        defaultsTo: false,
-      )
+      ..addFlag(CliMode.none.name, abbr: CliMode.none.abbr, defaultsTo: false)
       ..addFlag(
         CliMode.compressAll.name,
         abbr: CliMode.compressAll.abbr,
@@ -111,7 +107,8 @@ class Cli {
       final quality = int.tryParse(rawQuality);
       if (quality == null || quality < 1 || quality > 100) {
         console.printError(
-            'Invalid quality "$rawQuality". Choose a value between 1 and 100.');
+          'Invalid quality "$rawQuality". Choose a value between 1 and 100.',
+        );
         return CliMode.none;
       }
       this.quality = quality;
@@ -223,8 +220,12 @@ class Cli {
     _printHelpEntry(arg.name, arg.abbr, description, valueHelp: valueHelp);
   }
 
-  void _printHelpEntry(String name, String abbr, String description,
-      {String? valueHelp}) {
+  void _printHelpEntry(
+    String name,
+    String abbr,
+    String description, {
+    String? valueHelp,
+  }) {
     final flag = [
       if (abbr.isNotEmpty && name.isNotEmpty)
         '-$abbr, --$name'
@@ -238,12 +239,15 @@ class Cli {
   }
 
   int showTutorial() {
-    return console.printSelect(message: 'Options', optionsAndHints: {
-          '1. Compress all': 'Compress all non-hidden assets in the project',
-          '2. Compress some': 'Select which assets to skip',
-          '3. Dry run': 'Estimate savings without touching anything',
-          '4. Help': 'Help'
-        }) +
+    return console.printSelect(
+          message: 'Options',
+          optionsAndHints: {
+            '1. Compress all': 'Compress all non-hidden assets in the project',
+            '2. Compress some': 'Select which assets to skip',
+            '3. Dry run': 'Estimate savings without touching anything',
+            '4. Help': 'Help',
+          },
+        ) +
         1;
   }
 }

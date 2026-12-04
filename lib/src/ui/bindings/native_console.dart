@@ -11,10 +11,14 @@ typedef NativeConsoleRawModeDart = int Function();
 class NativeConsole {
   NativeConsole({this.libPath}) {
     final library = DynamicLibrary.open(libPath ?? _defaultLibraryPath);
-    _enableRawMode = library.lookupFunction<NativeConsoleRawModeNative,
-        NativeConsoleRawModeDart>('native_console_enable_raw_mode');
-    _disableRawMode = library.lookupFunction<NativeConsoleRawModeNative,
-        NativeConsoleRawModeDart>('native_console_disable_raw_mode');
+    _enableRawMode = library
+        .lookupFunction<NativeConsoleRawModeNative, NativeConsoleRawModeDart>(
+          'native_console_enable_raw_mode',
+        );
+    _disableRawMode = library
+        .lookupFunction<NativeConsoleRawModeNative, NativeConsoleRawModeDart>(
+          'native_console_disable_raw_mode',
+        );
   }
 
   /// Optional override for the native library path.

@@ -40,13 +40,15 @@ class Console {
 
   /// Use this to initialize the native library
   Future<Console> init() async {
-    final packageUri =
-        Uri.parse('package:media_asset_optimizer/media_asset_optimizer.dart');
+    final packageUri = Uri.parse(
+      'package:media_asset_optimizer/media_asset_optimizer.dart',
+    );
     final resolvedUri = await Isolate.resolvePackageUri(packageUri);
     if (resolvedUri == null) {
       // this shouldn't happen
       throw UnexpectedFileException(
-          message: 'Could not resolve package path for media_asset_optimizer');
+        message: 'Could not resolve package path for media_asset_optimizer',
+      );
     }
     String resolvedPath = p.normalize(p.dirname(p.dirname(resolvedUri.path)));
 
@@ -60,18 +62,30 @@ class Console {
 
     if (fs.isWindows) {
       nativeConsole = NativeConsole(
-        libPath:
-            p.join(nativeLibsPath, 'windows', 'console', 'native_console.dll'),
+        libPath: p.join(
+          nativeLibsPath,
+          'windows',
+          'console',
+          'native_console.dll',
+        ),
       );
     } else if (fs.isMacOS) {
       nativeConsole = NativeConsole(
-        libPath:
-            p.join(nativeLibsPath, 'macOS', 'console', 'native_console.dylib'),
+        libPath: p.join(
+          nativeLibsPath,
+          'macOS',
+          'console',
+          'native_console.dylib',
+        ),
       );
     } else if (fs.isLinux) {
       nativeConsole = NativeConsole(
-        libPath:
-            p.join(nativeLibsPath, 'macOS', 'console', 'native_console.so'),
+        libPath: p.join(
+          nativeLibsPath,
+          'macOS',
+          'console',
+          'native_console.so',
+        ),
       );
     } else {
       throw UnsupportedPlatformException(null);
@@ -95,22 +109,15 @@ class Console {
 
   bool get rawMode => _isRawMode;
 
-  int _linesCount = 0;
-
-  /// Shows how many lines are currently being used for rendering
-  int get linesCount => _linesCount;
-
   bool get hasTerminal => stdout.hasTerminal;
 
   int get terminalColumns => stdout.terminalColumns;
 
   void _print(String value) {
-    _linesCount++;
     return print(value);
   }
 
   void write(String value) {
-    if (value.contains('\n')) _linesCount++;
     stdout.write(value);
   }
 
@@ -351,7 +358,7 @@ class Console {
   void printHeader(String title) {
     printHint('\n=============');
     printInfo(title);
-    printHint('=============\n');
+    printHint('\n=============');
   }
 
   void printSubHeader(String title, {bool nl = true}) {
@@ -395,16 +402,20 @@ class Console {
   /// from the main Isolate are copied implicitly to the new Isolate.
   /// Meaning that mutating them in the new Isolate will NOT reflect in the
   /// old Isolate
-  Future<T> printLoading<T>(
-      {required String message, required T Function() work}) async {
+  Future<T> printLoading<T>({
+    required String message,
+    required T Function() work,
+  }) async {
     late final T result;
     bool loading = true;
 
-    Isolate.run(work).then((data) {
-      result = data;
-    }).whenComplete(() {
-      loading = false;
-    });
+    Isolate.run(work)
+        .then((data) {
+          result = data;
+        })
+        .whenComplete(() {
+          loading = false;
+        });
 
     int i = 2;
     hideCursor();
@@ -420,10 +431,11 @@ class Console {
 
   /// Asks the user to select multiple options check by using spacebar to select, and enter to confirm.
   /// Returns a list of selected indexes.
-  List<int> printMultiSelect(
-      {required String message,
-      required List<String> options,
-      List<bool>? defaults}) {
+  List<int> printMultiSelect({
+    required String message,
+    required List<String> options,
+    List<bool>? defaults,
+  }) {
     try {
       print('');
       return MultiSelect.withTheme(
@@ -431,18 +443,19 @@ class Console {
         options: options,
         defaults: defaults,
         theme: Theme.basicTheme.copyWith(
-            inputSuffix: '',
-            successSuffix: '',
-            messageStyle: (x) => x,
-            hintStyle: (x) => '$ansiCyan$x$ansiReset',
-            errorStyle: (x) => '$ansiRed$x$ansiReset',
-            activeItemStyle: (x) => x,
-            inactiveItemStyle: (x) => '$ansiGrey$x$ansiReset',
-            activeItemPrefix: '$ansiCyan>$ansiReset',
-            checkedItemPrefix: '$ansiCyan✔$ansiReset',
-            uncheckedItemPrefix: ' ',
-            pickedItemPrefix: '$ansiCyan✔$ansiReset',
-            unpickedItemPrefix: ' '),
+          inputSuffix: '',
+          successSuffix: '',
+          messageStyle: (x) => x,
+          hintStyle: (x) => '$ansiCyan$x$ansiReset',
+          errorStyle: (x) => '$ansiRed$x$ansiReset',
+          activeItemStyle: (x) => x,
+          inactiveItemStyle: (x) => '$ansiGrey$x$ansiReset',
+          activeItemPrefix: '$ansiCyan>$ansiReset',
+          checkedItemPrefix: '$ansiCyan✔$ansiReset',
+          uncheckedItemPrefix: ' ',
+          pickedItemPrefix: '$ansiCyan✔$ansiReset',
+          unpickedItemPrefix: ' ',
+        ),
       ).interact(this);
     } catch (e) {
       resetConsole();
@@ -466,19 +479,20 @@ class Console {
         prompt: message,
         options: optionsAndHints.keys.toList(),
         theme: Theme.basicTheme.copyWith(
-            inputSuffix: '',
-            successSuffix: '',
-            messageStyle: (x) => x,
-            hintStyle: (x) => '$ansiCyan$x$ansiReset',
-            errorStyle: (x) => '$ansiRed$x$ansiReset',
-            activeItemStyle: (x) =>
-                '$ansiBold$x$ansiReset ${getHint(x) == null ? '' : '$ansiGrey(${getHint(x)})$ansiReset'}',
-            inactiveItemStyle: (x) => '$ansiGrey$x$ansiReset',
-            activeItemPrefix: '$ansiCyan>$ansiReset',
-            checkedItemPrefix: '$ansiCyan✔$ansiReset',
-            uncheckedItemPrefix: ' ',
-            pickedItemPrefix: '$ansiCyan✔$ansiReset',
-            unpickedItemPrefix: ' '),
+          inputSuffix: '',
+          successSuffix: '',
+          messageStyle: (x) => x,
+          hintStyle: (x) => '$ansiCyan$x$ansiReset',
+          errorStyle: (x) => '$ansiRed$x$ansiReset',
+          activeItemStyle: (x) =>
+              '$ansiBold$x$ansiReset ${getHint(x) == null ? '' : '$ansiGrey(${getHint(x)})$ansiReset'}',
+          inactiveItemStyle: (x) => '$ansiGrey$x$ansiReset',
+          activeItemPrefix: '$ansiCyan>$ansiReset',
+          checkedItemPrefix: '$ansiCyan✔$ansiReset',
+          uncheckedItemPrefix: ' ',
+          pickedItemPrefix: '$ansiCyan✔$ansiReset',
+          unpickedItemPrefix: ' ',
+        ),
       ).interact(this);
     } catch (e) {
       resetConsole();
@@ -509,8 +523,11 @@ class Console {
     }
   }
 
-  List<List<String>> _getBestMatrix(Set<String> items,
-      {int maxColumns = 6, int minSpacing = 8}) {
+  List<List<String>> _getBestMatrix(
+    Set<String> items, {
+    int maxColumns = 6,
+    int minSpacing = 8,
+  }) {
     final terminalWidth = hasTerminal ? terminalColumns : 80;
     var bestMatrix = <List<String>>[];
 
@@ -520,8 +537,9 @@ class Console {
       }
 
       final matrix = _buildMatrix(items, maxColumns);
-      final longestRow =
-          matrix.map((e) => e.length).reduce((a, b) => max(a, b));
+      final longestRow = matrix
+          .map((e) => e.length)
+          .reduce((a, b) => max(a, b));
       final cols = List<List<String>>.generate(longestRow, (_) => []);
 
       // get cols
@@ -631,10 +649,7 @@ class Console {
       final childPrefix = prefix0 + (isLastEntry ? '    ' : '│   ');
       printInfo('$prefix0$entityPrefix$key');
       if (node[key] is Map) {
-        printTree(
-          paths: node[key],
-          prefix: childPrefix,
-        );
+        printTree(paths: node[key], prefix: childPrefix);
       }
     }
   }

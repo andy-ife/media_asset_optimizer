@@ -7,11 +7,8 @@ import 'package:media_asset_optimizer/src/ui/util/theme.dart';
 /// A multiple select or checkbox input component.
 class MultiSelect extends Component<List<int>> {
   /// Constructs a [MultiSelect] component with the default theme.
-  MultiSelect({
-    required this.prompt,
-    required this.options,
-    this.defaults,
-  }) : theme = Theme.defaultTheme;
+  MultiSelect({required this.prompt, required this.options, this.defaults})
+    : theme = Theme.defaultTheme;
 
   /// Constructs a [MultiSelect] component with the supplied theme.
   MultiSelect.withTheme({
@@ -71,10 +68,7 @@ class _MultiSelectState extends State<MultiSelect> {
     }
 
     context.writeln(
-      promptInput(
-        theme: component.theme,
-        message: component.prompt,
-      ),
+      promptInput(theme: component.theme, message: component.prompt),
     );
     context.hideCursor();
   }

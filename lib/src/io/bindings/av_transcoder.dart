@@ -2,19 +2,21 @@ import 'dart:ffi';
 
 import 'package:ffi/ffi.dart';
 
-typedef AvTranscoderNative = Int32 Function(
-  Pointer<Utf8> inputPathUtf8,
-  Pointer<Utf8> outputPathUtf8,
-  Uint32 quality,
-  Pointer<Int32> outOSStatus,
-);
+typedef AvTranscoderNative =
+    Int32 Function(
+      Pointer<Utf8> inputPathUtf8,
+      Pointer<Utf8> outputPathUtf8,
+      Uint32 quality,
+      Pointer<Int32> outOSStatus,
+    );
 
-typedef AvTranscoderDart = int Function(
-  Pointer<Utf8> inputPathUtf8,
-  Pointer<Utf8> outputPathUtf8,
-  int quality,
-  Pointer<Int32> outOSStatus,
-);
+typedef AvTranscoderDart =
+    int Function(
+      Pointer<Utf8> inputPathUtf8,
+      Pointer<Utf8> outputPathUtf8,
+      int quality,
+      Pointer<Int32> outOSStatus,
+    );
 
 class AvTranscoder {
   /// AVFoundation
@@ -26,19 +28,21 @@ class AvTranscoder {
 
   /// Write the output to a temp file
   /// Do not pass the same path as inputPath and outputPath
-  ({int status, int hresult}) transcode(
-      {required String inputPath,
-      required String outputPath,
-      int quality = 80}) {
+  ({int status, int hresult}) transcode({
+    required String inputPath,
+    required String outputPath,
+    int quality = 80,
+  }) {
     return _run('av_transcode_to_h264_mp3', inputPath, outputPath, quality);
   }
 
   /// Write the output to a temp file.
   /// Do not pass the same path as inputPath and outputPath.
-  ({int status, int hresult}) transcodeAudio(
-      {required String inputPath,
-      required String outputPath,
-      int quality = 85}) {
+  ({int status, int hresult}) transcodeAudio({
+    required String inputPath,
+    required String outputPath,
+    int quality = 85,
+  }) {
     return _run('av_transcode_audio', inputPath, outputPath, quality);
   }
 
@@ -48,13 +52,17 @@ class AvTranscoder {
     String outputPath,
     int quality,
   ) {
-    assert(inputPath != outputPath,
-        'Do not pass the same path as inputPath and outputPath');
+    assert(
+      inputPath != outputPath,
+      'Do not pass the same path as inputPath and outputPath',
+    );
 
     final lib = DynamicLibrary.open(
-        libraryPath ?? 'native_libs/macOS/transcode/av_transcoder.dylib');
-    final transcoder =
-        lib.lookupFunction<AvTranscoderNative, AvTranscoderDart>(symbol);
+      libraryPath ?? 'native_libs/macOS/transcode/av_transcoder.dylib',
+    );
+    final transcoder = lib.lookupFunction<AvTranscoderNative, AvTranscoderDart>(
+      symbol,
+    );
 
     final inputPtr = inputPath.toNativeUtf8();
     final outputPtr = outputPath.toNativeUtf8();

@@ -276,7 +276,10 @@ TranscoderException getMediaCoreTranscoderException(int code, int? osCode) {
 }
 
 TranscoderException getTranscoderException(
-    dynamic code, int? osCode, FileSystemClient fs) {
+  dynamic code,
+  int? osCode,
+  FileSystemClient fs,
+) {
   if (code is Exception) {
     throw UnexpectedFileException(message: code.toString());
   } else if (code is int) {

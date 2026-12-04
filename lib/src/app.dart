@@ -12,10 +12,7 @@ import 'package:path/path.dart' as p;
 
 class App {
   App({FileSystemClient? fs, Console? console, Cli? cli}) {
-    this.fs = fs ??
-        FileSystemClient(
-          ignoredDirs: ['test', 'build'],
-        );
+    this.fs = fs ?? FileSystemClient(ignoredDirs: ['test', 'build']);
     this.console = console ?? Console();
     this.cli = cli ?? Cli(console: console);
   }
@@ -25,9 +22,11 @@ class App {
   late final Cli cli;
 
   Future<void> start(List<String> args) async {
-    fs.cleanupOnAppExit(onExit: () {
-      cleanup();
-    });
+    fs.cleanupOnAppExit(
+      onExit: () {
+        cleanup();
+      },
+    );
 
     // App
     try {
@@ -68,8 +67,10 @@ class App {
         String? ffmpeg;
         if (fs.isDirectory(ffmpegPath)) {
           final files = fs.getFilesRecursivelyRelative(ffmpegPath);
-          ffmpeg = files.firstWhere((e) => p.basename(e) == 'ffmpeg',
-              orElse: () => '');
+          ffmpeg = files.firstWhere(
+            (e) => p.basename(e) == 'ffmpeg',
+            orElse: () => '',
+          );
         } else if (fs.isFile(ffmpegPath) &&
             p.basename(ffmpegPath) == 'ffmpeg') {
           ffmpeg = ffmpegPath;
@@ -96,20 +97,21 @@ class App {
 
       // Start
       final runner = Runner(
-          cliMode: cliMode,
-          singleFile: cli.singleFile,
-          compressor: AssetCompressor(
-            allAssets: allAssets,
+        cliMode: cliMode,
+        singleFile: cli.singleFile,
+        compressor: AssetCompressor(
+          allAssets: allAssets,
+          fs: fs,
+          client: await CompressionClient(
             fs: fs,
-            client: await CompressionClient(
-              fs: fs,
-              quality: cli.quality,
-              outputPath: cli.outputPath,
-              ffmpegPath: cli.ffmpegPath,
-            ).init(),
-            console: console,
-          ),
-          printer: AnalysisPrinter(fs: fs, console: console));
+            quality: cli.quality,
+            outputPath: cli.outputPath,
+            ffmpegPath: cli.ffmpegPath,
+          ).init(),
+          console: console,
+        ),
+        printer: AnalysisPrinter(fs: fs, console: console),
+      );
 
       await runner.run();
     } catch (e) {

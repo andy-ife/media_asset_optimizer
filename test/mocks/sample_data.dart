@@ -155,7 +155,7 @@ const samplePubspecAssets = {
   '$sampleProjectRoot/android/app/src/main/res/raw/alarm.wav',
   '$sampleProjectRoot/android/app/src/main/res/drawable/background.png',
   '$sampleProjectRoot/ios/Runner/Assets.xcassets/AppIcon.appiconset/AppIcon-20@2x.png',
-  '$sampleProjectRoot/ios/Runner/Assets.xcassets/LaunchBackground.imageset/background.png'
+  '$sampleProjectRoot/ios/Runner/Assets.xcassets/LaunchBackground.imageset/background.png',
 };
 
 const sampleFlutterAssets = {

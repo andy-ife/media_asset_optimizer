@@ -15,29 +15,30 @@ const IOS_ASSETS_DIR = 'ios/Runner/Assets/Assets.xcassets';
 // const LINUX_ASSETS_DIR = 'linux/runner/resources';
 
 final pubspecNameRegex = RegExp(r'^\s*name:\s*([a-z0-9_]+)', multiLine: true);
-final pubspecEnvironmentRegex =
-    RegExp(r'^\s*environment:\s*\n(?:[ \t]+.+\n?)*', multiLine: true);
+final pubspecEnvironmentRegex = RegExp(
+  r'^\s*environment:\s*\n(?:[ \t]+.+\n?)*',
+  multiLine: true,
+);
 
 class AssetUsageScanner {
-  AssetUsageScanner({
-    required this.fs,
-    Console? console,
-  }) : console = console ?? Console();
+  AssetUsageScanner({required this.fs, Console? console})
+    : console = console ?? Console();
 
   final FileSystemClient fs;
   final Console console;
 
   Future<Set<String>> getAllAssets() {
     return console.printLoading<Set<String>>(
-        message: 'Finding project assets...',
-        work: () {
-          return {
-            ...getFlutterAssets(),
-            ...getAndroidAssets(),
-            ...getIosAssets(),
-            ...getPubspecAssets()
-          };
-        });
+      message: 'Finding project assets...',
+      work: () {
+        return {
+          ...getFlutterAssets(),
+          ...getAndroidAssets(),
+          ...getIosAssets(),
+          ...getPubspecAssets(),
+        };
+      },
+    );
   }
 
   Set<String> getFlutterAssets() {
@@ -120,11 +121,10 @@ class AssetUsageScanner {
     }
     if (files.isEmpty) {
       console.printWarning(
-          '\nNo files found in the assets directory /$dir (Excluding hidden files and ignored dirs)');
-    } else {
-      console.printInfo(
-        '\nFound ${files.length} files in /$dir',
+        '\nNo files found in the assets directory /$dir (Excluding hidden files and ignored dirs)',
       );
+    } else {
+      console.printInfo('\nFound ${files.length} files in /$dir');
       final nonMedia = files.where((e) => !AssetUtils.isMedia(e));
       if (nonMedia.isNotEmpty) {
         console.printInfo('${nonMedia.length} are non-media files');

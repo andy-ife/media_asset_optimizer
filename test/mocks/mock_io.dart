@@ -49,8 +49,9 @@ void _registerDefaultFsStubs(MockFileSystemClient fs) {
   when(() => fs.fileExists(any())).thenAnswer((_) => true);
   when(() => fs.lengthSync(any())).thenAnswer((_) => 20);
   when(() => fs.writeAsBytes(any(), any())).thenAnswer((_) {});
-  when(() => fs.readAsBytes(any()))
-      .thenAnswer((_) => Uint8List.fromList([0, 0, 0]));
+  when(
+    () => fs.readAsBytes(any()),
+  ).thenAnswer((_) => Uint8List.fromList([0, 0, 0]));
   when(() => fs.createFile(any())).thenAnswer((_) {});
   when(() => fs.deleteSync(any())).thenAnswer((_) {});
   when(() => fs.directoryExists(any())).thenAnswer((_) => true);
@@ -58,8 +59,9 @@ void _registerDefaultFsStubs(MockFileSystemClient fs) {
   when(() => fs.getFilesRecursivelyRelative(any())).thenAnswer((_) => {});
   when(() => fs.isDirectory(any())).thenReturn(false);
   when(() => fs.isFile(any())).thenReturn(false);
-  when(() => fs.cleanupOnAppExit(onExit: any(named: 'onExit')))
-      .thenAnswer((_) {});
+  when(
+    () => fs.cleanupOnAppExit(onExit: any(named: 'onExit')),
+  ).thenAnswer((_) {});
   when(() => fs.createDir(any())).thenAnswer((_) {});
   when(() => fs.runProcess(any(), any())).thenAnswer((_) => FsProcessResult(0));
 }
@@ -79,16 +81,21 @@ void _registerDefaultConsoleStubs(MockConsole console) {
   when(() => console.buildTree(any())).thenAnswer((_) => {});
   when(() => console.printWarning(any())).thenAnswer((_) {});
   when(() => console.resetConsole()).thenAnswer((_) {});
-  when(() => console.printSelect(
+  when(
+    () => console.printSelect(
       message: any(named: 'message'),
-      optionsAndHints: any(named: 'optionsAndHints'))).thenAnswer((_) => 0);
+      optionsAndHints: any(named: 'optionsAndHints'),
+    ),
+  ).thenAnswer((_) => 0);
 }
 
 void stubPrintLoading<T>(MockConsole console) {
-  when(() => console.printLoading<T>(
-        message: any(named: 'message'),
-        work: any(named: 'work'),
-      )).thenAnswer((invocation) async {
+  when(
+    () => console.printLoading<T>(
+      message: any(named: 'message'),
+      work: any(named: 'work'),
+    ),
+  ).thenAnswer((invocation) async {
     final work = invocation.namedArguments[#work] as T Function();
     return work();
   });

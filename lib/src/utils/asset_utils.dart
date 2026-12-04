@@ -18,7 +18,7 @@ class AssetUtils {
     '.gif',
     '.webp',
     '.avif',
-    '.bmp'
+    '.bmp',
   ];
 
   static const videoExtensions = [
@@ -38,7 +38,7 @@ class AssetUtils {
     '.ogg',
     '.opus',
     '.wav',
-    '.aac'
+    '.aac',
   ];
 
   static bool isImage(String path) =>
@@ -53,14 +53,15 @@ class AssetUtils {
   static AssetType getAssetType(String path) => isImage(path)
       ? AssetType.image
       : isVideo(path)
-          ? AssetType.video
-          : isAudio(path)
-              ? AssetType.audio
-              : AssetType.unkown;
+      ? AssetType.video
+      : isAudio(path)
+      ? AssetType.audio
+      : AssetType.unkown;
 
   static bool isCurrentlyUnsupported(String path, FileSystemClient fs) {
     final extension = p.extension(path).toLowerCase();
-    if (extension == '.webp' || extension == '.svg') return true;
+    final unsupported = ['.webp', '.avif', '.svg', '.mkv', '.avi'];
+    if (unsupported.contains(extension)) return true;
     return false;
   }
 }

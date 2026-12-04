@@ -4,10 +4,8 @@ import 'package:media_asset_optimizer/src/ui/console.dart';
 import 'package:media_asset_optimizer/src/utils/extension.dart';
 
 class AnalysisPrinter {
-  AnalysisPrinter({
-    required this.fs,
-    Console? console,
-  }) : console = console ?? Console();
+  AnalysisPrinter({required this.fs, Console? console})
+    : console = console ?? Console();
 
   final FileSystemClient fs;
   final Console console;
@@ -16,7 +14,8 @@ class AnalysisPrinter {
     final isAll =
         result.allMediaAssets.length == result.assetsForCompression.length;
     console.printWarning(
-        '\n🔨 Assets MARKED FOR COMPRESSION (${isAll ? 'All' : 'Selected'} assets${isAll ? '' : ' only'}):');
+      '\n🔨 Assets MARKED FOR COMPRESSION (${isAll ? 'All' : 'Selected'} assets${isAll ? '' : ' only'}):',
+    );
     if (result.assetsForCompression.isNotEmpty) {
       console.printWarning('(${result.assetsForCompression.length} files)');
       console.printTree(paths: result.assetsForCompressionTree, prefix: '');
@@ -27,8 +26,9 @@ class AnalysisPrinter {
     final selectedAssets = result.assetsForCompression.toSet();
     final totalAssets = result.allMediaAssets.length;
     final totalForCompression = selectedAssets.length;
-    final totalNotSelected =
-        result.allMediaAssets.difference(selectedAssets).length;
+    final totalNotSelected = result.allMediaAssets
+        .difference(selectedAssets)
+        .length;
     final spaceBefore = result.spaceOfMediaAssetsBeforeCompress;
 
     console.printSubHeader('Pre-compression Summary:');
@@ -57,13 +57,15 @@ class AnalysisPrinter {
     console.printInfo('\n• Target quality: ${result.quality}');
     if (result.outputPath == null) {
       console.printWarning(
-          'The operation will overwrite original files. Ensure you are using version control like Git, or specify an output path to prevent overwrites');
+        'The operation will overwrite original files. Ensure you are using version control like Git, or specify an output path to prevent overwrites',
+      );
     } else {
       console.printInfo('• Output path: ${result.outputPath}');
     }
 
     console.printSuccess(
-        '\n• Potential space to be saved: ${result.potentiallySavedSpace.toStorageString()}');
+      '\n• Potential space to be saved: ${result.potentiallySavedSpace.toStorageString()}',
+    );
   }
 
   /// Summarize what cleaning and compression would free up without
@@ -77,7 +79,8 @@ class AnalysisPrinter {
 
     if (totalForCompression == 0) {
       console.printSuccess(
-          '\n✨ Nothing to  compress. Your project is already lean.');
+        '\n✨ Nothing to  compress. Your project is already lean.',
+      );
       return;
     }
 
@@ -98,23 +101,29 @@ class AnalysisPrinter {
     final totalPotentialSavings = compressResult.potentiallySavedSpace;
     console.printSubHeader('Total Potential Savings:');
     console.printSuccess(
-        '• Potential total savings: ${totalPotentialSavings.toStorageString()}');
+      '• Potential total savings: ${totalPotentialSavings.toStorageString()}',
+    );
     console.printInfo(
-        '\nRun again without --dry-run to view detailed file trees and apply these changes.');
+      '\nRun again without --dry-run to view detailed file trees and apply these changes.',
+    );
   }
 
   void printWorkSummary(CompressResult? compressResult) {
-    final hasCompressed = compressResult != null &&
+    final hasCompressed =
+        compressResult != null &&
         compressResult.hasCompressed &&
         compressResult.spaceOfMediaAssetsAfterCompress != null;
 
     if (hasCompressed) {
       console.printSuccess(
-          "\nSpace taken by media assets before: ${compressResult.spaceOfMediaAssetsBeforeCompress.to1dp.toStorageString()}");
+        "\nSpace taken by media assets before: ${compressResult.spaceOfMediaAssetsBeforeCompress.to1dp.toStorageString()}",
+      );
       console.printSuccess(
-          'After compression: ${compressResult.spaceOfMediaAssetsAfterCompress!.to1dp.toStorageString()}');
+        'After compression: ${compressResult.spaceOfMediaAssetsAfterCompress!.to1dp.toStorageString()}',
+      );
       console.printSuccess(
-          'Saved: ${(compressResult.spaceOfMediaAssetsBeforeCompress - compressResult.spaceOfMediaAssetsAfterCompress!).to1dp.toStorageString()}');
+        'Saved: ${(compressResult.spaceOfMediaAssetsBeforeCompress - compressResult.spaceOfMediaAssetsAfterCompress!).to1dp.toStorageString()}',
+      );
     }
   }
 }

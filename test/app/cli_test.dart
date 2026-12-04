@@ -10,10 +10,7 @@ void main() {
     test('parses quality with --all', () {
       final cli = Cli(console: mockConsole);
 
-      expect(
-        cli.start(['--all', '--quality', '75']),
-        CliMode.compressAll,
-      );
+      expect(cli.start(['--all', '--quality', '75']), CliMode.compressAll);
       expect(cli.quality, 75);
     });
 
@@ -51,16 +48,15 @@ void main() {
     test('rejects quality outside 1-100', () {
       for (final quality in ['0', '101', 'high']) {
         final cli = Cli(console: mockConsole);
-        expect(
-          cli.start(['--all', '--quality', quality]),
-          CliMode.none,
-        );
+        expect(cli.start(['--all', '--quality', quality]), CliMode.none);
       }
     });
 
     test('does not launch the tutorial for --select', () {
       expect(
-          Cli(console: mockConsole).start(['--select']), CliMode.compressSome);
+        Cli(console: mockConsole).start(['--select']),
+        CliMode.compressSome,
+      );
     });
 
     test('parses the help flag', () {
@@ -100,7 +96,9 @@ void main() {
         CliMode.compressAll,
       );
       expect(
-          p.normalize(cli.ffmpegPath!), p.normalize(p.join('/', 'usr', 'bin')));
+        p.normalize(cli.ffmpegPath!),
+        p.normalize(p.join('/', 'usr', 'bin')),
+      );
       expect(cli.start(['-a', '-p', folder]), CliMode.compressAll);
     });
   });
