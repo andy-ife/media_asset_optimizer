@@ -37,7 +37,8 @@ class ProjectRootNotFoundException extends FileException {
 
   @override
   String toString() =>
-      message ?? 'Could not find project root with pubspec.yaml';
+      message ??
+      'Please run the app from your project root containing a valid pubspec.yaml';
 }
 
 class FFmpegProcessException extends FileException {

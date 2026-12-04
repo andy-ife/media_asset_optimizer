@@ -19,19 +19,14 @@ class FileSystemClient {
 
   void _findProjectRoot() {
     var dir = currentDir;
-    while (true) {
-      final pubspecPath = p.join(dir, 'pubspec.yaml');
-      if (fileExists(pubspecPath)) {
-        projectRoot = dir;
-        this.pubspecPath = pubspecPath;
-        return;
-      }
-      final parentDir = getParentDir(dir);
-      if (parentDir == dir) {
-        throw ProjectRootNotFoundException();
-      }
-      dir = parentDir;
+
+    final pubspecPath = p.join(dir, 'pubspec.yaml');
+    if (fileExists(pubspecPath)) {
+      projectRoot = dir;
+      this.pubspecPath = pubspecPath;
+      return;
     }
+    throw ProjectRootNotFoundException();
   }
 
   // ===========
