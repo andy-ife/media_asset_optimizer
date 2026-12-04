@@ -40,7 +40,8 @@ extern "C"
   /**
    * Transcodes a media file using Windows Media Foundation.
    *
-   * Video outputs (.mp4/.m4v/.mov/.3gp/.3g2) use H.264 video and MP3 audio.
+   * Video outputs (.mp4/.m4v/.mov/.3gp/.3g2) use H.264 High profile video and
+   * MP3 audio.
    * Audio-only outputs use:
    *  - .mp3/.m4a: MP3 (128 kbps, 44100 Hz, 16-bit)
    *  - .aac: raw ADTS AAC (96/128/160/192 kbps, 44100 or 48000 Hz, 16-bit)

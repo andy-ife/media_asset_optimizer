@@ -28,7 +28,7 @@
 25. ~~Build the dynamic C libraries for Windows and macOS~~
 26. ~~Write tests and setup CI~~
 27. ~~Add LICENSE~~
-28. Remove test assets and example app
+28. 
 29. 
 30. ~~Add file exceptions~~
 31. ~~Test and add/remove more file extensions~~
@@ -45,7 +45,7 @@
 37. ~~Remove dart:io import from app.dart~~
 38. ~~Add topics, homepage, repository, issue_tracker to pubspec.yaml~~
 39. ~~Test svgs~~
-40. Create dev branch for contributors. Remove old branches
+40.
 41. 
 42. ~~Add all commonly used mobile app asset formats. Some common ones are missing~~
 43. ~~Add support for and/or Fix these file formats for ALL transcoders:~~
@@ -59,8 +59,10 @@
 49. Guard against uninitialized Console()
 50. Review supported formats on all platforms
 51. Improve outputs while app is running. They are quite long
-52. Can't cancel during compression
+52. Can't cancel during compression on Windows
 53. Reorganize new UI code
+54. Remove test assets and example app
+55. Create dev branch for contributors. Remove old branches
 
 - Fix inaccurate pre-compression estimate
 - Improve test structure. It's highly disorganized

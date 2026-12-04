@@ -10,6 +10,7 @@
 #include "mf_transcoder.h"
 
 #include <algorithm>
+#include <cmath>
 #include <cwctype>
 #include <string>
 
@@ -191,41 +192,44 @@ namespace
     }
   }
 
-  void SetVariantBool(IMFAttributes *attrs,
-                      const GUID &key,
-                      VARIANT_BOOL value,
-                      bool required,
-                      HRESULT &lastHr)
+  void ConfigureH264QualityAttrs(IMFAttributes *attrs, UINT32 quality, HRESULT &lastHr)
   {
-    if (!attrs)
-      return;
-    PROPVARIANT v;
-    PropVariantInit(&v);
-    v.vt = VT_BOOL;
-    v.boolVal = value;
-    HRESULT hr = attrs->SetItem(key, v);
-    PropVariantClear(&v);
-    if (FAILED(hr))
-    {
-      lastHr = hr;
-      if (required)
-      {
-        throw hr;
-      }
-    }
-  }
-
-  void ConfigureH264SlowQualityAttrs(IMFAttributes *attrs, UINT32 quality, HRESULT &lastHr)
-  {
+    // Only the properties required by the H.264 encoder are passed through the
+    // sink writer's encoding parameters. Some encoders reject the optional
+    // tuning properties (CABAC, B-frames, low-latency, quality-vs-speed) with
+    // MF_E_INVALIDTYPE during SetInputMediaType.
     SetVariantUint32(attrs, CODECAPI_AVEncCommonRateControlMode,
                      eAVEncCommonRateControlMode_Quality, true, lastHr);
     SetVariantUint32(attrs, CODECAPI_AVEncCommonQuality, quality, true, lastHr);
+  }
 
-    // Best-effort tuning attributes for higher quality/efficiency (non-fatal if unsupported)
-    SetVariantUint32(attrs, CODECAPI_AVEncCommonQualityVsSpeed, 80, false, lastHr);
-    SetVariantBool(attrs, CODECAPI_AVLowLatencyMode, VARIANT_FALSE, false, lastHr);
-    SetVariantBool(attrs, CODECAPI_AVEncH264CABACEnable, VARIANT_TRUE, false, lastHr);
-    SetVariantUint32(attrs, CODECAPI_AVEncMPVDefaultBPictureCount, 2, false, lastHr);
+  UINT32 ComputeTargetVideoBitrate(UINT32 width,
+                                   UINT32 height,
+                                   UINT32 fpsNum,
+                                   UINT32 fpsDen,
+                                   UINT32 quality)
+  {
+    if (width == 0 || height == 0)
+      return 1000000u;
+    if (fpsDen == 0)
+      fpsDen = 1;
+
+    double fps = static_cast<double>(fpsNum) / static_cast<double>(fpsDen);
+    if (!(fps > 0.0))
+      fps = 30.0;
+    // Very high frame rates do not need a proportionally larger bitrate.
+    if (fps > 60.0)
+      fps = 60.0;
+
+    // The H.264 encoder requires MF_MT_AVG_BITRATE to be non-zero even when
+    // quality-based rate control is used. Keep it in a sensible range so the
+    // value is also usable as a fallback for encoders that ignore the quality
+    // attribute.
+    double bpp = 0.02 + 0.0008 * static_cast<double>(quality);
+    double bitsPerSecond =
+        static_cast<double>(width) * static_cast<double>(height) * fps * bpp;
+    bitsPerSecond = std::clamp(bitsPerSecond, 250000.0, 50000000.0);
+    return static_cast<UINT32>(bitsPerSecond);
   }
 
   int32_t RunTranscode(const std::wstring &inputPath,
@@ -264,21 +268,26 @@ namespace
       return MF_TRANSCODE_ERR_UNSUPPORTED_CONTAINER;
     }
 
+    // Audio-only outputs need an explicit container; the sink writer's
+    // extension mapping does not cover raw ADTS AAC. Video outputs use the
+    // sink writer's extension mapping, which supports the MP4 family.
     ComPtr<IMFAttributes> sinkAttrs;
-    if (!hasVideo && hasAudio)
+    if (!hasVideo && hasAudio &&
+        (extension == L"aac" || extension == L"wav" || extension == L"m4a"))
     {
-      if (extension == L"aac" || extension == L"wav")
-      {
-        lastHr = MFCreateAttributes(&sinkAttrs, 1);
-        if (FAILED(lastHr))
-          return MF_TRANSCODE_ERR_SINK_WRITER;
-        lastHr = sinkAttrs->SetGUID(
-            MF_TRANSCODE_CONTAINERTYPE,
-            extension == L"aac" ? MFTranscodeContainerType_ADTS
-                                : MFTranscodeContainerType_WAVE);
-        if (FAILED(lastHr))
-          return MF_TRANSCODE_ERR_SINK_WRITER;
-      }
+      lastHr = MFCreateAttributes(&sinkAttrs, 1);
+      if (FAILED(lastHr))
+        return MF_TRANSCODE_ERR_SINK_WRITER;
+
+      GUID containerType = MFTranscodeContainerType_MPEG4;
+      if (extension == L"aac")
+        containerType = MFTranscodeContainerType_ADTS;
+      else if (extension == L"wav")
+        containerType = MFTranscodeContainerType_WAVE;
+
+      lastHr = sinkAttrs->SetGUID(MF_TRANSCODE_CONTAINERTYPE, containerType);
+      if (FAILED(lastHr))
+        return MF_TRANSCODE_ERR_SINK_WRITER;
     }
 
     lastHr = MFCreateSinkWriterFromURL(outputPath.c_str(), nullptr, sinkAttrs.Get(), &writer);
@@ -308,6 +317,18 @@ namespace
         fpsDen = 1;
       }
 
+      UINT32 parNum = 1, parDen = 1;
+      if (FAILED(MFGetAttributeRatio(nativeVideoType.Get(), MF_MT_PIXEL_ASPECT_RATIO,
+                                     &parNum, &parDen)) ||
+          parNum == 0 || parDen == 0)
+      {
+        parNum = 1;
+        parDen = 1;
+      }
+
+      const UINT32 videoBitrate =
+          ComputeTargetVideoBitrate(width, height, fpsNum, fpsDen, quality);
+
       ComPtr<IMFMediaType> readerVideoOut;
       lastHr = MFCreateMediaType(&readerVideoOut);
       if (FAILED(lastHr))
@@ -332,6 +353,9 @@ namespace
       MFSetAttributeSize(sinkVideoOut.Get(), MF_MT_FRAME_SIZE, width, height);
       MFSetAttributeRatio(sinkVideoOut.Get(), MF_MT_FRAME_RATE, fpsNum, fpsDen);
       sinkVideoOut->SetUINT32(MF_MT_INTERLACE_MODE, MFVideoInterlace_Progressive);
+      sinkVideoOut->SetUINT32(MF_MT_AVG_BITRATE, videoBitrate);
+      sinkVideoOut->SetUINT32(MF_MT_MPEG2_PROFILE, eAVEncH264VProfile_High);
+      MFSetAttributeRatio(sinkVideoOut.Get(), MF_MT_PIXEL_ASPECT_RATIO, parNum, parDen);
 
       lastHr = writer->AddStream(sinkVideoOut.Get(), &sinkVideoStream);
       if (FAILED(lastHr))
@@ -346,15 +370,17 @@ namespace
       sinkVideoIn->SetGUID(MF_MT_SUBTYPE, MFVideoFormat_NV12);
       MFSetAttributeSize(sinkVideoIn.Get(), MF_MT_FRAME_SIZE, width, height);
       MFSetAttributeRatio(sinkVideoIn.Get(), MF_MT_FRAME_RATE, fpsNum, fpsDen);
+      sinkVideoIn->SetUINT32(MF_MT_INTERLACE_MODE, MFVideoInterlace_Progressive);
+      MFSetAttributeRatio(sinkVideoIn.Get(), MF_MT_PIXEL_ASPECT_RATIO, parNum, parDen);
 
       ComPtr<IMFAttributes> encAttrs;
-      lastHr = MFCreateAttributes(&encAttrs, 6);
+      lastHr = MFCreateAttributes(&encAttrs, 2);
       if (FAILED(lastHr))
         return MF_TRANSCODE_ERR_STREAM_SETUP;
 
       try
       {
-        ConfigureH264SlowQualityAttrs(encAttrs.Get(), quality, lastHr);
+        ConfigureH264QualityAttrs(encAttrs.Get(), quality, lastHr);
       }
       catch (HRESULT hr)
       {
