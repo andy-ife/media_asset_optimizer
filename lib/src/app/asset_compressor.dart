@@ -37,7 +37,11 @@ class AssetCompressor {
     required this.fs,
     required this.client,
     Console? console,
-  }) : console = console ?? Console();
+  }) : console = console ?? Console(),
+       assert(
+         console!.initialized,
+         'Console() must be initialized asynchronously using Console.init()',
+       );
 
   final Set<String> allAssets;
   final FileSystemClient fs;

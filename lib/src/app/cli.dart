@@ -30,7 +30,12 @@ enum CliArgs {
 const defaultPadding = 32;
 
 class Cli {
-  Cli({Console? console}) : console = console ?? Console();
+  Cli({Console? console})
+    : console = console ?? Console(),
+      assert(
+        console!.initialized,
+        'Console() must be initialized asynchronously using Console.init()',
+      );
 
   final Console console;
 

@@ -56,11 +56,11 @@
 46. ~~Handle LGPL obligations for LAME~~
 47. ~~Remove .fvmrc~~
 48. Test dependency compatibility with different projects
-49. Guard against uninitialized Console()
+49. ~~Guard against uninitialized Console()~~
 50. Review supported formats on all platforms
-51. Improve outputs while app is running. They are quite long
+51. ~~Improve outputs while app is running. They are quite long~~
 52. Can't cancel during compression on Windows
-53. Reorganize new UI code
+53. ~~Reorganize new UI code~~
 54. Remove test assets and example app
 55. Create dev branch for contributors. Remove old branches
 
@@ -68,3 +68,4 @@
 - Improve test structure. It's highly disorganized
 - Clean up App().start(). It is doing too much setup work
 - Create example app
+- Add integration test

@@ -15,6 +15,11 @@ class App {
     this.fs = fs ?? FileSystemClient(ignoredDirs: ['test', 'build']);
     this.console = console ?? Console();
     this.cli = cli ?? Cli(console: console);
+
+    assert(
+      console!.initialized,
+      'Console() must be initialized asynchronously using Console.init()',
+    );
   }
 
   late final FileSystemClient fs;

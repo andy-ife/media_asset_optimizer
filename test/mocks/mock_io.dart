@@ -75,6 +75,7 @@ void _registerDefaultCompressionClientStubs(MockCompressionClient client) {
 }
 
 void _registerDefaultConsoleStubs(MockConsole console) {
+  when(() => console.initialized).thenReturn(true);
   when(() => console.printError(any())).thenAnswer((_) {});
   when(() => console.printInfo(any())).thenAnswer((_) {});
   when(() => console.printHeader(any())).thenAnswer((_) {});

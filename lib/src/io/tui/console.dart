@@ -93,6 +93,7 @@ class Console {
     } else {
       throw UnsupportedPlatformException(null);
     }
+    initialized = true;
     return this;
   }
 
@@ -109,6 +110,12 @@ class Console {
     }
     _isRawMode = value;
   }
+
+  /// Checks if we initialize the console properly using [init]
+  ///
+  /// It's important to call [init] whenever creating a Console because it looks up
+  /// and loads the required native libraries
+  bool initialized = false;
 
   bool get rawMode => _isRawMode;
 

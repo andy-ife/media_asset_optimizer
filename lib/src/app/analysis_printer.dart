@@ -5,7 +5,11 @@ import 'package:media_asset_optimizer/src/utils/extension.dart';
 
 class AnalysisPrinter {
   AnalysisPrinter({required this.fs, Console? console})
-    : console = console ?? Console();
+    : console = console ?? Console(),
+      assert(
+        console!.initialized,
+        'Console() must be initialized asynchronously using Console.init()',
+      );
 
   final FileSystemClient fs;
   final Console console;
