@@ -109,6 +109,28 @@ namespace
     return 24000u;
   }
 
+  UINT32 SelectWavSampleRate(UINT32 sourceRate, UINT32 quality)
+  {
+    // WAV is uncompressed PCM, so the only way to reduce size is to lower the
+    // sample rate (channels and 16-bit depth are preserved). Quality 90+ keeps
+    // the source rate; lower values trade fidelity for smaller files.
+    UINT32 cap = 8000u;
+    if (quality >= 90u)
+      cap = 48000u;
+    else if (quality >= 85u)
+      cap = 32000u;
+    else if (quality >= 70u)
+      cap = 22050u;
+    else if (quality >= 50u)
+      cap = 16000u;
+    else if (quality >= 30u)
+      cap = 11025u;
+
+    if (sourceRate == 0)
+      return 44100u;
+    return sourceRate < cap ? sourceRate : cap;
+  }
+
   void FindSourceStreamIndex(IMFSourceReader *reader,
                              const GUID &targetMajorType,
                              bool &outFound,
@@ -380,7 +402,7 @@ namespace
       }
       else if (outputWav)
       {
-        sampleRate = nativeSampleRate;
+        sampleRate = SelectWavSampleRate(nativeSampleRate, quality);
       }
 
       const UINT32 bitsPerSample = 16;

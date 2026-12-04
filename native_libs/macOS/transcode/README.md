@@ -21,7 +21,7 @@ always the same as the input:
 | --- | --- | --- |
 | `.mp3` | LAME (`libmp3lame.dylib`) | VBR; quality 80 maps to LAME VBR q2 |
 | `.aac` | AudioToolbox | Raw ADTS AAC, 32–256 kbps |
-| `.wav` | AudioToolbox | 16-bit PCM at the input sample rate |
+| `.wav` | AudioToolbox | 16-bit PCM; sample rate capped by quality (90+: source rate up to 48 kHz, 85–89: 32 kHz, 70–84: 22.05 kHz, 50–69: 16 kHz, 30–49: 11.025 kHz, below 30: 8 kHz) |
 
 Input decoding uses `ExtAudioFile`, so MP3, AAC/ADTS, M4A and WAV inputs are
 accepted. Ogg Vorbis is handled by the shared core in `../shared`.
@@ -35,19 +35,19 @@ The committed library is a universal (`arm64;x86_64`) build of LAME 3.100:
 
 - source: `https://downloads.sourceforge.net/project/lame/lame/3.100/lame-3.100.tar.gz`
 - sha256: `ddfe36cab873794038ae2c1210557ad34857a4b6bdc515785d1da9e175b1da1e`
-- headers/license: `third_party/lame/`
+- headers/license: `lame/`
 
 The LAME source tree is used **unmodified**. LAME 3.100's
 `include/lame.h` sets `DEPRECATED_OR_OBSOLETE_CODE_REMOVED`, which makes
 `lame_init_old` private, but its `include/libmp3lame.sym` still lists that
 symbol. Instead of editing the source, pass a separate filtered export list
-at link time. A copy is kept at `third_party/lame/libmp3lame.sym`.
+at link time. A copy is kept at `lame/libmp3lame.sym`.
 
 Rebuild with:
 
 ```bash
 # Path to the kept export list, outside the LAME source tree.
-export LAME_SYM=/absolute/path/to/native_libs/macOS/third_party/lame/libmp3lame.sym
+export LAME_SYM=/absolute/path/to/native_libs/macOS/transcode/lame/libmp3lame.sym
 ./configure --prefix=/tmp/lame --enable-shared --disable-static \
   --disable-frontend --disable-dependency-tracking
 make -j"$(sysctl -n hw.ncpu)" \
@@ -76,8 +76,8 @@ lipo -create \
 install_name_tool -id "@loader_path/libmp3lame.dylib" libmp3lame.dylib
 ```
 
-LAME is LGPL-2.0-or-later. See `third_party/lame/COPYING` and
-`third_party/lame/LICENSE`. Keep it as a separate dynamic library; do not
+LAME is LGPL-2.0-or-later. See `lame/COPYING` and `lame/LICENSE`. Keep it as
+a separate dynamic library; do not
 statically link it into `av_transcoder.dylib`.
 
 ## Shared media core

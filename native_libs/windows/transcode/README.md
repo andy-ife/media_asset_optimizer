@@ -15,7 +15,9 @@ their input container:
 
 - `.mp3` / `.m4a`: MP3, 128 kbps, 44100 Hz, 16-bit
 - `.aac`: raw ADTS AAC, 44100 or 48000 Hz, 16-bit (96/128/160/192 kbps based on quality)
-- `.wav`: 16-bit PCM WAV at the input sample rate
+- `.wav`: 16-bit PCM WAV; the sample rate is capped by quality (90+: source
+  rate up to 48 kHz, 85–89: 32 kHz, 70–84: 22.05 kHz, 50–69: 16 kHz,
+  30–49: 11.025 kHz, below 30: 8 kHz). Channels are preserved (1–2).
 
 ## Shared media core (WebM + Ogg)
 

@@ -32,4 +32,5 @@ target_link_libraries(mf_transcode PRIVATE
   mfreadwrite
   mfuuid
   ole32
+  uuid
 )

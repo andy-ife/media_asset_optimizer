@@ -13,7 +13,7 @@ A simple package that goes through every asset in your project's assets folders 
 - No extra setup on Windows/macOS; Linux uses your installed ffmpeg
 
 # How it works
-Files are retrieved from the assets folder, android res, and iOS assets folders. Video files are reencoded into H.264 + MP3 or VP9 + Opus. Audio files keep their original container: macOS and Windows support `.mp3`, `.aac`, `.wav`, and `.ogg`, and Windows also handles `.m4a`. Bitrate, sample rate, and bit depth are reduced where the format allows (defaults: 128kbps, 44kHz, 16-bit). This is usually enough to reduce the size of most media files substantially while maintaining quality. Note that you can override these defaults via the `--quality` flag.
+Files are retrieved from the assets folder, android res, and iOS assets folders. Video files are reencoded into H.264 + MP3 or VP9 + Opus. Audio files keep their original container: macOS and Windows support `.mp3`, `.aac`, `.wav`, and `.ogg`, and Windows also handles `.m4a`. Bitrate, sample rate, and bit depth are reduced where the format allows (for example, MP3 defaults to 128kbps, 44kHz, 16-bit). Because WAV is uncompressed PCM, WAV files are saved as 16-bit PCM downsampled to 22.05kHz at the default quality; use `--quality 90` or higher to keep the source sample rate. This is usually enough to reduce the size of most media files substantially while maintaining quality. Note that you can override these defaults via the `--quality` flag.
 
 # Requirements
 

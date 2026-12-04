@@ -433,6 +433,29 @@ UInt32 AudioBitrateBps(uint32_t quality) {
   return static_cast<UInt32>(kbps * 1000);
 }
 
+UInt32 SelectWavSampleRate(double sourceRate, uint32_t quality) {
+  // WAV is uncompressed PCM, so the only way to reduce size is to lower the
+  // sample rate (channels and 16-bit depth are preserved). Quality 90+ keeps
+  // the source rate; lower values trade fidelity for smaller files.
+  double cap = 8000.0;
+  if (quality >= 90) {
+    cap = 48000.0;
+  } else if (quality >= 85) {
+    cap = 32000.0;
+  } else if (quality >= 70) {
+    cap = 22050.0;
+  } else if (quality >= 50) {
+    cap = 16000.0;
+  } else if (quality >= 30) {
+    cap = 11025.0;
+  }
+
+  if (!(sourceRate > 0.0)) {
+    return 44100;
+  }
+  return static_cast<UInt32>(std::llround(std::min(sourceRate, cap)));
+}
+
 int32_t RunAudioTranscode(NSString* inputPath, NSString* outputPath,
                           uint32_t quality, int32_t& outCode) {
   outCode = noErr;
@@ -449,6 +472,7 @@ int32_t RunAudioTranscode(NSString* inputPath, NSString* outputPath,
   NSString* ext = LowercaseExtension(outputPath);
   const BOOL isMp3 = [ext isEqualToString:@"mp3"];
   const BOOL isAac = [ext isEqualToString:@"aac"];
+  const BOOL isWav = [ext isEqualToString:@"wav"];
 
   NSURL* inputUrl = [NSURL fileURLWithPath:inputPath];
   ExtAudioFileRef rawInput = nullptr;
@@ -484,7 +508,10 @@ int32_t RunAudioTranscode(NSString* inputPath, NSString* outputPath,
   }
 
   double sampleRate = fileFormat.mSampleRate;
-  if (sampleRate < 8000.0 || sampleRate > 48000.0) {
+  if (isWav) {
+    sampleRate =
+        static_cast<double>(SelectWavSampleRate(fileFormat.mSampleRate, quality));
+  } else if (sampleRate < 8000.0 || sampleRate > 48000.0) {
     sampleRate = 44100.0;
   }
 

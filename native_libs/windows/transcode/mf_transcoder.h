@@ -44,7 +44,10 @@ extern "C"
    * Audio-only outputs use:
    *  - .mp3/.m4a: MP3 (128 kbps, 44100 Hz, 16-bit)
    *  - .aac: raw ADTS AAC (96/128/160/192 kbps, 44100 or 48000 Hz, 16-bit)
-   *  - .wav: 16-bit PCM WAV at the input sample rate
+   *  - .wav: 16-bit PCM WAV with the sample rate capped by quality
+   *          (90+: source rate up to 48 kHz, 85-89: 32 kHz,
+   *          70-84: 22.05 kHz, 50-69: 16 kHz, 30-49: 11.025 kHz,
+   *          below 30: 8 kHz)
    *
    * @param input_path_utf8   Null-terminated UTF-8 path to the input media file.
    * @param output_path_utf8  Null-terminated UTF-8 path for the output media file.
