@@ -1,4 +1,4 @@
-import 'package:media_asset_optimizer/src/io/file_system_client.dart';
+import 'package:media_asset_optimizer/src/io/file/file_system_client.dart';
 import 'package:media_asset_optimizer/src/exception/file_exception.dart';
 import 'package:path/path.dart' as p;
 

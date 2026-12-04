@@ -1,6 +1,6 @@
 import 'dart:io';
 import 'dart:typed_data';
-import 'package:media_asset_optimizer/src/io/compression_client.dart';
+import 'package:media_asset_optimizer/src/io/file/compression_client.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:path/path.dart' as p;
 import 'package:test/test.dart';

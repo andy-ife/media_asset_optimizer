@@ -1,8 +1,8 @@
-import 'package:media_asset_optimizer/src/ui/console.dart';
-import 'package:media_asset_optimizer/src/ui/framework/framework.dart';
-import 'package:media_asset_optimizer/src/ui/util/key.dart';
-import 'package:media_asset_optimizer/src/ui/util/prompt.dart';
-import 'package:media_asset_optimizer/src/ui/util/theme.dart';
+import 'package:media_asset_optimizer/src/io/tui/console.dart';
+import 'package:media_asset_optimizer/src/io/tui/framework/framework.dart';
+import 'package:media_asset_optimizer/src/io/tui/util/key.dart';
+import 'package:media_asset_optimizer/src/io/tui/util/prompt.dart';
+import 'package:media_asset_optimizer/src/io/tui/util/theme.dart';
 
 /// A multiple select or checkbox input component.
 class MultiSelect extends Component<List<int>> {

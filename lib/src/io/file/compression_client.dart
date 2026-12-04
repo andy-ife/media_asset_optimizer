@@ -1,11 +1,11 @@
 import 'dart:isolate';
 
 import 'package:media_asset_optimizer/src/exception/file_exception.dart';
-import 'package:media_asset_optimizer/src/io/bindings/av_transcoder.dart';
-import 'package:media_asset_optimizer/src/io/bindings/ffmpeg_transcoder.dart';
-import 'package:media_asset_optimizer/src/io/bindings/mf_transcoder.dart';
-import 'package:media_asset_optimizer/src/io/bindings/media_core_transcoder.dart';
-import 'package:media_asset_optimizer/src/io/file_system_client.dart';
+import 'package:media_asset_optimizer/src/io/file/bindings/av_transcoder.dart';
+import 'package:media_asset_optimizer/src/io/file/bindings/ffmpeg_transcoder.dart';
+import 'package:media_asset_optimizer/src/io/file/bindings/mf_transcoder.dart';
+import 'package:media_asset_optimizer/src/io/file/bindings/media_core_transcoder.dart';
+import 'package:media_asset_optimizer/src/io/file/file_system_client.dart';
 import 'package:media_asset_optimizer/src/exception/transcoder_exception.dart';
 import 'package:media_asset_optimizer/src/utils/asset_utils.dart';
 import 'package:path/path.dart' as p;
@@ -13,6 +13,7 @@ import 'package:path/path.dart' as p;
 import 'package:image_compression/image_compression.dart';
 
 const defaultQuality = 80;
+const unsupported = ['.webp', '.avif', '.svg', '.mkv', '.avi'];
 
 class CompressionClient {
   CompressionClient({
@@ -234,5 +235,12 @@ class CompressionClient {
       result += size;
     }
     return result;
+  }
+
+  bool isCurrentlyUnsupported(String path) {
+    final extension = p.extension(path).toLowerCase();
+
+    if (unsupported.contains(extension)) return true;
+    return false;
   }
 }

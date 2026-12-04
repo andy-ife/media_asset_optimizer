@@ -1,6 +1,6 @@
-import 'package:media_asset_optimizer/src/io/file_system_client.dart';
+import 'package:media_asset_optimizer/src/io/file/file_system_client.dart';
 import 'package:media_asset_optimizer/src/exception/file_exception.dart';
-import 'package:media_asset_optimizer/src/ui/console.dart';
+import 'package:media_asset_optimizer/src/io/tui/console.dart';
 import 'package:media_asset_optimizer/src/utils/asset_utils.dart';
 import 'package:path/path.dart' as p;
 

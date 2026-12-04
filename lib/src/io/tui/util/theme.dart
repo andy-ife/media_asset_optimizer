@@ -4,7 +4,7 @@
 // it's too much.
 // But I did use expressive names, so it should be good.
 
-import 'package:media_asset_optimizer/src/ui/console.dart';
+import 'package:media_asset_optimizer/src/io/tui/console.dart';
 
 /// [Function] takes a [String] and returns a [String].
 ///

@@ -1,6 +1,6 @@
-import 'package:media_asset_optimizer/src/io/compression_client.dart';
-import 'package:media_asset_optimizer/src/io/file_system_client.dart';
-import 'package:media_asset_optimizer/src/ui/console.dart';
+import 'package:media_asset_optimizer/src/io/file/compression_client.dart';
+import 'package:media_asset_optimizer/src/io/file/file_system_client.dart';
+import 'package:media_asset_optimizer/src/io/tui/console.dart';
 import 'package:media_asset_optimizer/src/utils/extension.dart';
 import 'package:media_asset_optimizer/src/utils/asset_utils.dart';
 import 'package:path/path.dart' as p;
@@ -254,6 +254,12 @@ class AssetCompressor {
         );
         continue;
       }
+      if (client.isCurrentlyUnsupported(assetRelativePath)) {
+        console.printWarning(
+          '$assetRelativePath: ${p.extension(assetRelativePath)} files are currently unsupported. We are working hard to add support for all kinds of media. Expect updates soon!',
+        );
+        continue;
+      }
       try {
         final res = client.compressMedia(path);
         if (res != null && res > 0) {
@@ -262,13 +268,9 @@ class AssetCompressor {
             '\nCompressed: $assetRelativePath: -${res.toStorageString()}',
           );
         } else {
-          AssetUtils.isCurrentlyUnsupported(assetRelativePath, fs)
-              ? console.printWarning(
-                  '$assetRelativePath: ${p.extension(assetRelativePath)} files are currently unsupported. We are working hard to add support for all kinds of media. Expect updates soon!',
-                )
-              : console.printWarning(
-                  '\nCould not compress further: $assetRelativePath. Consider lowering the quality setting',
-                );
+          console.printWarning(
+            '\nCould not compress further: $assetRelativePath. Consider lowering the quality setting',
+          );
         }
       } catch (e) {
         console.printError('Error compressing $path: $e');

@@ -1,12 +1,12 @@
 import 'dart:typed_data';
 
-import 'package:media_asset_optimizer/src/io/bindings/av_transcoder.dart';
-import 'package:media_asset_optimizer/src/io/bindings/ffmpeg_transcoder.dart';
-import 'package:media_asset_optimizer/src/io/bindings/media_core_transcoder.dart';
-import 'package:media_asset_optimizer/src/io/bindings/mf_transcoder.dart';
-import 'package:media_asset_optimizer/src/io/compression_client.dart';
-import 'package:media_asset_optimizer/src/ui/console.dart';
-import 'package:media_asset_optimizer/src/io/file_system_client.dart';
+import 'package:media_asset_optimizer/src/io/file/bindings/av_transcoder.dart';
+import 'package:media_asset_optimizer/src/io/file/bindings/ffmpeg_transcoder.dart';
+import 'package:media_asset_optimizer/src/io/file/bindings/media_core_transcoder.dart';
+import 'package:media_asset_optimizer/src/io/file/bindings/mf_transcoder.dart';
+import 'package:media_asset_optimizer/src/io/file/compression_client.dart';
+import 'package:media_asset_optimizer/src/io/tui/console.dart';
+import 'package:media_asset_optimizer/src/io/file/file_system_client.dart';
 import 'package:mocktail/mocktail.dart';
 
 import 'sample_data.dart';
@@ -71,6 +71,7 @@ void _registerDefaultCompressionClientStubs(MockCompressionClient client) {
   when(() => client.compressVideoOrAudio(any())).thenAnswer((_) => 20);
   when(() => client.compressMedia(any())).thenAnswer((_) => 20);
   when(() => client.compressAllMedia(any())).thenAnswer((_) => 20);
+  when(() => client.isCurrentlyUnsupported(any())).thenAnswer((_) => false);
 }
 
 void _registerDefaultConsoleStubs(MockConsole console) {

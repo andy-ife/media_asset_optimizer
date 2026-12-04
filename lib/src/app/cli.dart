@@ -1,5 +1,5 @@
 import 'package:args/args.dart';
-import 'package:media_asset_optimizer/src/ui/console.dart';
+import 'package:media_asset_optimizer/src/io/tui/console.dart';
 import 'package:path/path.dart' as p;
 
 enum CliMode {

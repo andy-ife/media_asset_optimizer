@@ -1,7 +1,7 @@
 import 'package:media_asset_optimizer/media_asset_optimizer.dart';
 import 'package:media_asset_optimizer/src/app/cli.dart';
-import 'package:media_asset_optimizer/src/io/file_system_client.dart';
-import 'package:media_asset_optimizer/src/ui/console.dart';
+import 'package:media_asset_optimizer/src/io/file/file_system_client.dart';
+import 'package:media_asset_optimizer/src/io/tui/console.dart';
 
 Future<void> main(List<String> arguments) async {
   try {

@@ -1,4 +1,4 @@
-import 'package:media_asset_optimizer/src/ui/util/theme.dart';
+import 'package:media_asset_optimizer/src/io/tui/util/theme.dart';
 
 /// Generates a formatted input message to prompt.
 String promptInput({

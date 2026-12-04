@@ -5,12 +5,12 @@ import 'dart:isolate';
 import 'dart:math';
 import 'package:media_asset_optimizer/src/exception/file_exception.dart';
 import 'package:media_asset_optimizer/src/exception/transcoder_exception.dart';
-import 'package:media_asset_optimizer/src/io/file_system_client.dart';
-import 'package:media_asset_optimizer/src/ui/bindings/native_console.dart';
-import 'package:media_asset_optimizer/src/ui/util/key.dart';
-import 'package:media_asset_optimizer/src/ui/util/theme.dart';
-import 'package:media_asset_optimizer/src/ui/components/multi_select.dart';
-import 'package:media_asset_optimizer/src/ui/components/select.dart';
+import 'package:media_asset_optimizer/src/io/file/file_system_client.dart';
+import 'package:media_asset_optimizer/src/io/tui/bindings/native_console.dart';
+import 'package:media_asset_optimizer/src/io/tui/util/key.dart';
+import 'package:media_asset_optimizer/src/io/tui/util/theme.dart';
+import 'package:media_asset_optimizer/src/io/tui/components/multi_select.dart';
+import 'package:media_asset_optimizer/src/io/tui/components/select.dart';
 import 'package:path/path.dart' as p;
 
 const ansiResetColor = '\x1B[0m';
@@ -34,9 +34,11 @@ const ansiBold = '\x1B[1;37m';
 
 String ansiUpdateCursorPosition(int row, int col) => '\x1b[$row;${col}H';
 
-/// Simple wrapper around [Stdin] and [Stdout]
 class Console {
   /// Simple wrapper around [Stdin] and [Stdout]
+  ///
+  /// Use this everywhere in the application that requires reading or writing to the terminal.
+  /// Never use dart:io methods directly
   Console();
 
   /// Use this to initialize the native library
@@ -116,9 +118,17 @@ class Console {
 
   bool loading = false; // tracks ongoing terminal work
 
+  /// A print() implementation that is aware of ongoing terminal work
+  ///
+  /// The loading message/spinner is always shown on the last line of the terminal. If
+  /// [_print] is called while some work is ongoing (i.e loading == true), [_print] will
+  /// clear the current loading text before sending its output. It also leaves an extra newline
+  /// so the loading work can continue printing its status once [_print] is done
   void _print(String value) {
     if (loading) write(ansiEraseLine); // clear the spinner
-    return print('$value${loading && !value.endsWith('\n') ? '\n' : ''}');
+    return print(
+      '${loading ? '\r' : ''}$value${loading && !value.endsWith('\n') ? '\n' : ''}',
+    );
   }
 
   void write(String value) {
