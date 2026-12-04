@@ -1,6 +1,15 @@
 import 'package:media_asset_optimizer/media_asset_optimizer.dart';
+import 'package:media_asset_optimizer/src/app/cli.dart';
+import 'package:media_asset_optimizer/src/io/file_system_client.dart';
 import 'package:media_asset_optimizer/src/ui/console.dart';
 
 Future<void> main(List<String> arguments) async {
-  App(console: await Console().init()).start(arguments);
+  try {
+    final fs = FileSystemClient();
+    final console = await Console().init();
+    final cli = Cli();
+    App(fs: fs, console: console, cli: cli).start(arguments);
+  } catch (e) {
+    print('\x1B[31m$e\x1B[0m');
+  }
 }
