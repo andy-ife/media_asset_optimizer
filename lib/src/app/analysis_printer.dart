@@ -16,9 +16,9 @@ class AnalysisPrinter {
 
   void printCompressAnalysis(CompressResult result) {
     final isAll =
-        result.allMediaAssets.length == result.assetsForCompression.length;
+        result.assetsToIgnore == null || result.assetsToIgnore!.isEmpty;
     console.printWarning(
-      '\n🔨 Assets MARKED FOR COMPRESSION (${isAll ? 'All' : 'Selected'} assets${isAll ? '' : ' only'}):',
+      '\n🔨 Assets MARKED FOR COMPRESSION (${isAll ? 'All media' : 'Selected media'} assets${isAll ? '' : ' only'}):',
     );
     if (result.assetsForCompression.isNotEmpty) {
       console.printWarning('(${result.assetsForCompression.length} files)');

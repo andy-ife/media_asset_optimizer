@@ -9,6 +9,7 @@ class CompressResult {
   CompressResult({
     required this.allMediaAssets,
     required this.assetsForCompression,
+    required this.assetsToIgnore,
     required this.assetsForCompressionTree,
     required this.spaceOfMediaAssetsBeforeCompress,
     required this.potentiallySavedSpace,
@@ -21,6 +22,7 @@ class CompressResult {
 
   Set<String> allMediaAssets;
   List<String> assetsForCompression; // by default, these are used assets
+  List<String>? assetsToIgnore;
   Map<String, dynamic> assetsForCompressionTree;
   double spaceOfMediaAssetsBeforeCompress;
   double potentiallySavedSpace;
@@ -82,6 +84,7 @@ class AssetCompressor {
     _result = CompressResult(
       allMediaAssets: allMediaAssets.toSet(),
       assetsForCompression: assetsForCompression,
+      assetsToIgnore: null,
       assetsForCompressionTree: compressTree,
       spaceOfMediaAssetsBeforeCompress: spaceofMediaAssetsBeforeCompress,
       spaceOfMediaAssetsAfterCompress: null,
@@ -123,6 +126,7 @@ class AssetCompressor {
     final result = CompressResult(
       allMediaAssets: {relativePath},
       assetsForCompression: [relativePath],
+      assetsToIgnore: null,
       assetsForCompressionTree: console.buildTree([relativePath]),
       spaceOfMediaAssetsBeforeCompress: size.toDouble(),
       potentiallySavedSpace: (size.toDouble() * (1 - quality / 100)) / 2,
@@ -187,6 +191,7 @@ class AssetCompressor {
           .where((e) => !toRemove.contains(e))
           .toList();
       curResult.assetsForCompression = totalAssets;
+      curResult.assetsToIgnore = toRemove.toList();
 
       if (curResult.assetsForCompression.isNotEmpty) {
         console.printWarning(
