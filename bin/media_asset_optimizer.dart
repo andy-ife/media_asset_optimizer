@@ -7,7 +7,7 @@ Future<void> main(List<String> arguments) async {
   try {
     final fs = FileSystemClient();
     final console = await Console().init();
-    final cli = Cli();
+    final cli = Cli(console: console);
     App(fs: fs, console: console, cli: cli).start(arguments);
   } catch (e) {
     print('\x1B[31m$e\x1B[0m');

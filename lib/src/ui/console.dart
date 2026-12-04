@@ -37,6 +37,7 @@ String ansiUpdateCursorPosition(int row, int col) => '\x1b[$row;${col}H';
 /// Simple wrapper around [Stdin] and [Stdout]
 class Console {
   /// Simple wrapper around [Stdin] and [Stdout]
+  Console();
 
   /// Use this to initialize the native library
   Future<Console> init() async {
@@ -336,7 +337,7 @@ class Console {
   }
 
   void hideCursor() {
-    write('\x1B[?25l\n}');
+    write('\x1B[?25l\n');
   }
 
   void resetConsole() {
@@ -358,7 +359,7 @@ class Console {
   void printHeader(String title) {
     printHint('\n=============');
     printInfo(title);
-    printHint('\n=============');
+    printHint('=============\n');
   }
 
   void printSubHeader(String title, {bool nl = true}) {
