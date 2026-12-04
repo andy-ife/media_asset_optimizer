@@ -46,7 +46,7 @@ class Context {
   }
 
   /// Returns terminal width in terms of characters.
-  int get windowWidth => console.terminalColumns;
+  int get windowWidth => console.terminalWidth;
 
   /// Shows the cursor.
   void showCursor() => console.showCursor();
@@ -91,7 +91,7 @@ class Context {
 
     final screenRow = console.cursorPosition?.y ?? 0;
     final screenColOffset = console.cursorPosition?.x ?? 0;
-    final bufferMaxLength = console.terminalColumns - screenColOffset - 3;
+    final bufferMaxLength = console.terminalWidth - screenColOffset - 3;
 
     if (buffer.isNotEmpty && !noRender) {
       write(buffer);

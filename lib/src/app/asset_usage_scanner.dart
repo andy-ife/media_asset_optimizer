@@ -29,7 +29,7 @@ class AssetUsageScanner {
 
   Future<Set<String>> getAllAssets() {
     return console.printLoading<Set<String>>(
-      message: 'Finding project assets...',
+      message: 'Finding project assets (Excluding hidden and ignored dirs)',
       work: () {
         return {
           ...getFlutterAssets(),
@@ -116,15 +116,13 @@ class AssetUsageScanner {
           }
         }
       } catch (e) {
-        console.printError('Error listing files in /$dir: $e');
+        console.printError('Error listing files in $dir: $e');
       }
     }
     if (files.isEmpty) {
-      console.printWarning(
-        '\nNo files found in the assets directory /$dir (Excluding hidden files and ignored dirs)',
-      );
+      console.printWarning('\nNo files found in the assets directory $dir');
     } else {
-      console.printInfo('\nFound ${files.length} files in /$dir');
+      console.printInfo('\nFound ${files.length} files in $dir');
       final nonMedia = files.where((e) => !AssetUtils.isMedia(e));
       if (nonMedia.isNotEmpty) {
         console.printInfo('${nonMedia.length} are non-media files');

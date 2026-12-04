@@ -19,7 +19,6 @@ class FileSystemClient {
 
   void _findProjectRoot() {
     var dir = currentDir;
-
     final pubspecPath = p.join(dir, 'pubspec.yaml');
     if (fileExists(pubspecPath)) {
       projectRoot = dir;
