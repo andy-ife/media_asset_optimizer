@@ -10,7 +10,7 @@ import 'package:media_asset_optimizer/src/exception/transcoder_exception.dart';
 import 'package:media_asset_optimizer/src/utils/asset_utils.dart';
 import 'package:path/path.dart' as p;
 
-import 'package:image_compression_ce/image_compression_ce.dart';
+import 'package:image_compression/image_compression.dart';
 
 const defaultQuality = 80;
 

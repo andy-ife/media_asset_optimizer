@@ -71,7 +71,7 @@ class Console {
     } else if (fs.isLinux) {
       nativeConsole = NativeConsole(
         libPath:
-            p.join(nativeLibsPath, 'macOS', 'console', 'native_consoled.dylib'),
+            p.join(nativeLibsPath, 'macOS', 'console', 'native_console.so'),
       );
     } else {
       throw UnsupportedPlatformException(null);

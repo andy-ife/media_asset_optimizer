@@ -17,7 +17,7 @@ maintainer: Ifeoluwa Andrew Omole
 email: iomole3@gmail.com
 
 environment:
-  sdk: ^3.4.0
+  sdk: ^3.9.0
 
 executables:
   media_asset_optimizer: media_asset_optimizer
@@ -25,7 +25,7 @@ executables:
 dependencies:
   args: ^2.6.0
   path: ^1.9.0
-  image_compression_ce: ^1.0.5
+  image_compression: 1.0.5
   ffi: ^2.1.0
 
 dev_dependencies:
