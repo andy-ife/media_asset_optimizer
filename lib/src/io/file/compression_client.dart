@@ -3,7 +3,7 @@ import 'dart:isolate';
 import 'package:media_asset_optimizer/src/exception/file_exception.dart';
 import 'package:media_asset_optimizer/src/io/file/bindings/av_transcoder.dart';
 import 'package:media_asset_optimizer/src/io/file/bindings/ffmpeg_transcoder.dart';
-import 'package:media_asset_optimizer/src/io/file/bindings/img_transcoder.dart';
+import 'package:media_asset_optimizer/src/io/file/bindings/image_transcoder.dart';
 import 'package:media_asset_optimizer/src/io/file/bindings/mf_transcoder.dart';
 import 'package:media_asset_optimizer/src/io/file/bindings/media_core_transcoder.dart';
 import 'package:media_asset_optimizer/src/io/file/file_system_client.dart';
@@ -20,7 +20,7 @@ class CompressionClient {
     this.outputPath,
     this.ffmpegPath,
     this.disableJpegSpoofing,
-  }) : img = ImgTranscoder();
+  }) : img = ImageTranscoder();
 
   Future<CompressionClient> init() async {
     final packageUri = Uri.parse(
@@ -100,7 +100,7 @@ class CompressionClient {
   /// It is `false` by default
   final bool? disableJpegSpoofing;
 
-  late final ImgTranscoder img;
+  late final ImageTranscoder img;
   AvTranscoder? avt;
   MfTranscoder? mft;
   MediaCoreTranscoder? mct;

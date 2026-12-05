@@ -3,7 +3,7 @@ import 'dart:typed_data';
 import 'package:image/image.dart';
 import 'package:media_asset_optimizer/src/exception/transcoder_exception.dart';
 
-class ImgTranscoder {
+class ImageTranscoder {
   /// jpg, png, bmp, and ico all use jpg encoding but maintain the original file's extension
   /// gif uses gif encoding
   /// tiff uses tiff encoding

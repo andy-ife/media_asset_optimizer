@@ -2,12 +2,12 @@ import 'dart:typed_data';
 
 import 'package:image/image.dart' as img;
 import 'package:media_asset_optimizer/src/exception/transcoder_exception.dart';
-import 'package:media_asset_optimizer/src/io/file/bindings/img_transcoder.dart';
+import 'package:media_asset_optimizer/src/io/file/bindings/image_transcoder.dart';
 import 'package:test/test.dart';
 
 void main() {
   group('ImgTranscoder', () {
-    final transcoder = ImgTranscoder();
+    final transcoder = ImageTranscoder();
     final image = img.Image(width: 8, height: 8)
       ..clear(img.ColorRgb8(0, 128, 255));
 
