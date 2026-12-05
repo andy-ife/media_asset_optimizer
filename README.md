@@ -32,8 +32,8 @@ A simple package that goes through every asset in your project's assets folders 
 |`mp4`|✅️|✅️|✅️|
 |`m4v`|✅️|✅️|✅️|
 |`mov`|✅️|✅️|✅️|
-|`3gp`|✅️|✅️|✅️|
-|`3g2`|✅️|✅️|✅️|
+|`3gp`|✅️|❌️|✅️|
+|`3g2`|✅️|❌️|✅️|
 |`webm`|✅️|✅️|✅️|
 |`avi`|❌️|❌️|✅️|
 |`mkv`|❌️|❌️|✅️|
@@ -50,10 +50,10 @@ A simple package that goes through every asset in your project's assets folders 
 
 
 # How it works
-All files keep their original format/container. Video files are reencoded into H.264 + MP3 or VP9 + Opus. Audio bitrate, sample rate, and bit depth are reduced where the format allows (for example, `MP3` defaults to 128kbps, 44kHz, 16-bit).  This is usually enough to reduce the size of most media files substantially while maintaining quality. Use the `--quality` flag to override these defaults
+Video files are reencoded into H.264 + MP3 or VP9 + Opus. Audio bitrate, sample rate, and bit depth are reduced where the format allows (for example, `MP3` defaults to 128kbps, 44kHz, 16-bit).  This is usually enough to reduce the size of most media files substantially while maintaining quality. Use the `--quality` flag to override these defaults. Default quality is 80
 
 ## Image format spoofing
-In order to achieve large size savings, the package may encode `jpeg` data into `png`, `bmp`, and `ico` files, causing a format mismatch. The files should still render properly in most cases, as the majority of image readers can detect the actual file content and render appropriately. You can disable this behaviour using the `--disable-jpeg-spoofing` flag, so that `png`,`bmp`, and `ico` files will be encoded using  matching encoders, albeit with much larger file size. 
+In order to achieve large size savings, the package may encode `jpeg` data into `png`, `bmp`, and `ico` files. They should still render properly in most cases, as the majority of image readers can detect the actual file content and render appropriately. You can disable this behaviour using the `--disable-jpeg-spoofing` flag, so that `png`,`bmp`, and `ico` files will be encoded using  matching encoders, albeit with much larger file size. 
 
 # Requirements
 
@@ -91,7 +91,7 @@ dart run media_asset_optimizer --dry-run  # shows which files will be affected
 Some useful extras:
 
 ```sh
-dart run media_asset_optimizer -q 80                          # quality: 1 = smallest, 100 = best
+dart run media_asset_optimizer -q 80                          # quality: 1 = smallest, 100 = best, 80 = default
 dart run media_asset_optimizer -f assets/audio/alarm.mp3      # compress one file
 dart run media_asset_optimizer -o build/optimized             # save to a folder inside your project
 dart run media_asset_optimizer -p /usr/bin/ffmpeg             # Linux: point to ffmpeg if it isn't on PATH
@@ -113,5 +113,5 @@ Contributions are welcome. Please see [CONTRIBUTING.md](./CONTRIBUTING.md) if yo
 This project uses [lame](https://lame.sourceforge.io), [libvpx](https://www.webmproject.org/code/), [libwebm](https://www.webmproject.org/code/), [libopus](https://opus-codec.org), [libogg](https://xiph.org/ogg/), and [libvorbis](https://xiph.org/vorbis/). The [third-party notice](./THIRD_PARTY_NOTICES.md), [LGPL text](./doc/COPYING), and [written offer for source code](./doc/WRITTEN_OFFER.txt) are included in the project docs.
 
 # Acknowledgement
-* The interactive list TUI code in `src/ui` is adapted from [interact_cli](https://github.com/payam-zahedi/interact) by [@payam-zahedi](https://github.com/payam-zahedi), licensed under the MIT license. Many thanks to the maintainers of this awesome project.
+The interactive list TUI code in `src/ui` is adapted from [interact_cli](https://github.com/payam-zahedi/interact) by [@payam-zahedi](https://github.com/payam-zahedi), licensed under the MIT license. Many thanks to the maintainers of this awesome project.
 

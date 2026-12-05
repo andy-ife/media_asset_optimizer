@@ -15,7 +15,7 @@ extern "C"
   {
     if (!g_has_original_termios)
     {
-      // Redirected input is not a TTY; treat it as a no-op like TermLibUnix.
+      // Redirected input is not a TTY; treat it as a no-op.
       if (tcgetattr(STDIN_FILENO, &g_original_termios) != 0)
       {
         return NATIVE_CONSOLE_OK;

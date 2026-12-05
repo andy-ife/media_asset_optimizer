@@ -25,8 +25,7 @@ extern "C"
       }
 
       DWORD mode = 0;
-      // Redirected input is not a console; treat it as a no-op like
-      // TermLibWindows.
+      // Redirected input is not a console; treat it as a no-op
       if (!GetConsoleMode(input_handle, &mode))
       {
         return NATIVE_CONSOLE_OK;

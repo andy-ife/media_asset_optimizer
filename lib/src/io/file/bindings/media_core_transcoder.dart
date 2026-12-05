@@ -20,9 +20,9 @@ typedef MediaCoreTranscoderDart =
     );
 
 class MediaCoreTranscoder {
-  /// Shared media core (libvpx + libwebm + libopus, plus Ogg/Vorbis).
+  /// Shared media core (libvpx + libwebm + libopus + Ogg/Vorbis).
   ///
-  /// Loaded on both macOS (`media_core.dylib`) and Windows (`media_core.dll`).
+  /// Loaded on macOS (`media_core.dylib`) and Windows (`media_core.dll`).
   MediaCoreTranscoder({this.libPath});
 
   final String? libPath;
