@@ -3,6 +3,7 @@ import 'dart:isolate';
 import 'package:media_asset_optimizer/src/exception/file_exception.dart';
 import 'package:media_asset_optimizer/src/io/file/bindings/av_transcoder.dart';
 import 'package:media_asset_optimizer/src/io/file/bindings/ffmpeg_transcoder.dart';
+import 'package:media_asset_optimizer/src/io/file/bindings/img_transcoder.dart';
 import 'package:media_asset_optimizer/src/io/file/bindings/mf_transcoder.dart';
 import 'package:media_asset_optimizer/src/io/file/bindings/media_core_transcoder.dart';
 import 'package:media_asset_optimizer/src/io/file/file_system_client.dart';
@@ -10,10 +11,7 @@ import 'package:media_asset_optimizer/src/exception/transcoder_exception.dart';
 import 'package:media_asset_optimizer/src/utils/asset_utils.dart';
 import 'package:path/path.dart' as p;
 
-import 'package:image_compression/image_compression.dart';
-
 const defaultQuality = 80;
-const unsupported = ['.webp', '.avif', '.svg', '.mkv', '.avi'];
 
 class CompressionClient {
   CompressionClient({
@@ -21,7 +19,8 @@ class CompressionClient {
     this.quality,
     this.outputPath,
     this.ffmpegPath,
-  });
+    ImgTranscoder? img,
+  }) : img = img ?? ImgTranscoder();
 
   Future<CompressionClient> init() async {
     final packageUri = Uri.parse(
@@ -94,6 +93,7 @@ class CompressionClient {
   final String? outputPath;
   final String? ffmpegPath;
 
+  late final ImgTranscoder img;
   AvTranscoder? avt;
   MfTranscoder? mft;
   MediaCoreTranscoder? mct;
@@ -109,32 +109,33 @@ class CompressionClient {
   int get _videoQuality => (quality ?? defaultQuality).clamp(1, 100).toInt();
 
   double compressImage(String path) {
-    final input = ImageFile(filePath: path, rawBytes: fs.readAsBytes(path));
+    final inputBytes = fs.readAsBytes(path);
+    final inputLength = inputBytes.lengthInBytes;
 
-    // consider creating an ImageTranscoder so this can be mocked
-    final output = compress(
-      ImageFileConfiguration(
-        input: input,
-        config: Configuration(jpgQuality: _imageQuality),
-      ),
+    final outputBytes = img.transcode(
+      ext: p.extension(path),
+      inputBytes: inputBytes,
+      quality: _imageQuality,
     );
+    final outputLength = outputBytes.lengthInBytes;
 
-    if (output.sizeInBytes < input.sizeInBytes) {
+    if (outputLength < inputLength) {
       if (outputPath == null) {
-        fs.writeAsBytes(path, output.rawBytes);
+        fs.writeAsBytes(path, outputBytes);
       } else {
-        fs.writeAsBytes(p.join(outputPath!, p.basename(path)), output.rawBytes);
+        fs.writeAsBytes(p.join(outputPath!, p.basename(path)), outputBytes);
       }
-      return (input.sizeInBytes - output.sizeInBytes).toDouble();
+      return (inputLength - outputLength).toDouble();
     } else {
       return 0;
     }
   }
 
   double compressVideoOrAudio(String path) {
-    final tempPath = outputPath == null
-        ? p.join(fs.projectRoot, '.dart_tool', '.temp', p.basename(path))
-        : p.join(outputPath!, p.basename(path));
+    final tempPath =
+        outputPath == null
+            ? p.join(fs.projectRoot, '.dart_tool', '.temp', p.basename(path))
+            : p.join(outputPath!, p.basename(path));
 
     try {
       if (!fs.fileExists(tempPath)) fs.createFile(tempPath);
@@ -149,44 +150,45 @@ class CompressionClient {
           avt != null &&
           (extension == '.mp3' || extension == '.aac' || extension == '.wav');
 
-      final ({int status, int hresult}) result = useWebmCore
-          ? mct!.transcode(
-              inputPath: path,
-              outputPath: tempPath,
-              quality: _videoQuality,
-            )
-          : useOggCore
-          ? mct!.transcodeOgg(
-              inputPath: path,
-              outputPath: tempPath,
-              quality: _videoQuality,
-            )
-          : useMacAudio
-          ? avt!.transcodeAudio(
-              inputPath: path,
-              outputPath: tempPath,
-              quality: _videoQuality,
-            )
-          : fs.isWindows
-          ? mft!.transcode(
-              inputPath: path,
-              outputPath: tempPath,
-              quality: _videoQuality,
-            )
-          : fs.isMacOS
-          ? avt!.transcode(
-              inputPath: path,
-              outputPath: tempPath,
-              quality: _videoQuality,
-            )
-          : fs.isLinux
-          ? fft!.transcode(
-              fs: fs,
-              inputPath: path,
-              outputPath: tempPath,
-              quality: _videoQuality,
-            )
-          : throw UnsupportedPlatformException(null);
+      final ({int status, int hresult}) result =
+          useWebmCore
+              ? mct!.transcode(
+                inputPath: path,
+                outputPath: tempPath,
+                quality: _videoQuality,
+              )
+              : useOggCore
+              ? mct!.transcodeOgg(
+                inputPath: path,
+                outputPath: tempPath,
+                quality: _videoQuality,
+              )
+              : useMacAudio
+              ? avt!.transcodeAudio(
+                inputPath: path,
+                outputPath: tempPath,
+                quality: _videoQuality,
+              )
+              : fs.isWindows
+              ? mft!.transcode(
+                inputPath: path,
+                outputPath: tempPath,
+                quality: _videoQuality,
+              )
+              : fs.isMacOS
+              ? avt!.transcode(
+                inputPath: path,
+                outputPath: tempPath,
+                quality: _videoQuality,
+              )
+              : fs.isLinux
+              ? fft!.transcode(
+                fs: fs,
+                inputPath: path,
+                outputPath: tempPath,
+                quality: _videoQuality,
+              )
+              : throw UnsupportedPlatformException(null);
 
       if (result.status != 0) {
         throw useMediaCore
@@ -194,7 +196,7 @@ class CompressionClient {
             : getTranscoderException(result.status, result.hresult, fs);
       }
       if (!fs.fileExists(tempPath) || fs.lengthSync(tempPath) == 0) {
-        throw UnexpectedException(result.hresult);
+        throw UnexpectedTranscoderException(result.hresult);
       }
 
       final outputLength = fs.lengthSync(tempPath);
@@ -245,8 +247,7 @@ class CompressionClient {
 
   bool isCurrentlyUnsupported(String path) {
     final extension = p.extension(path).toLowerCase();
-
-    if (unsupported.contains(extension)) return true;
+    if (!AssetUtils.allExtensions.contains(extension)) return true;
     return false;
   }
 }

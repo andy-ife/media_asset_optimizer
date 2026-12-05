@@ -1,5 +1,6 @@
 import 'package:media_asset_optimizer/src/io/file/file_system_client.dart';
 import 'package:media_asset_optimizer/src/exception/file_exception.dart';
+import 'package:media_asset_optimizer/src/utils/asset_utils.dart';
 
 sealed class TranscoderException implements Exception {
   final int? osCode;
@@ -65,11 +66,26 @@ class PipelineException extends TranscoderException {
       'An error occured while transcoding a video/audio stream: $osCode';
 }
 
-class UnsupportedContainerException extends TranscoderException {
-  const UnsupportedContainerException(super.osCode);
+class UnsupportedVideoFormatException extends TranscoderException {
+  const UnsupportedVideoFormatException(super.osCode);
   @override
   String toString() =>
       'Unsupported output container. Use .mp4, .m4v, .mov, .3gp or .3g2 for video, or a supported audio container for your platform: $osCode';
+}
+
+class UnsupportedImageFormatException extends TranscoderException {
+  const UnsupportedImageFormatException(super.osCode);
+
+  @override
+  String toString() =>
+      'Unsupported output container. Use one of ${AssetUtils.imageExtensions.join(',')}';
+}
+
+class InvalidImageFormatException extends TranscoderException {
+  const InvalidImageFormatException(super.osCode);
+  @override
+  String toString() =>
+      'The file contents are invalid or do not match its claimed extension';
 }
 
 class UnsupportedAudioOnlyException extends TranscoderException {
@@ -124,8 +140,8 @@ class WriterInitializationException extends TranscoderException {
   String toString() => 'An error occurred while processing the output: $osCode';
 }
 
-class UnexpectedException extends TranscoderException {
-  const UnexpectedException(super.osCode);
+class UnexpectedTranscoderException extends TranscoderException {
+  const UnexpectedTranscoderException(super.osCode);
   @override
   String toString() => 'An unexpected error occurred while transcoding';
 }
@@ -271,7 +287,7 @@ TranscoderException getMediaCoreTranscoderException(int code, int? osCode) {
     case 11:
       return MediaCoreIoException(osCode);
     default:
-      return UnexpectedException(osCode);
+      return UnexpectedTranscoderException(osCode);
   }
 }
 
@@ -314,7 +330,7 @@ TranscoderException getTranscoderException(
           error = PipelineException(osCode);
           break;
         case 10:
-          error = UnsupportedContainerException(osCode);
+          error = UnsupportedVideoFormatException(osCode);
           break;
         case 11:
           error = UnsupportedAudioFormatException(osCode);
@@ -329,7 +345,7 @@ TranscoderException getTranscoderException(
           error = AudioIoException(osCode);
           break;
         default:
-          error = UnexpectedException(osCode);
+          error = UnexpectedTranscoderException(osCode);
           break;
       }
       return error;
@@ -361,7 +377,7 @@ TranscoderException getTranscoderException(
           error = UnsupportedAudioOnlyException(osCode);
           break;
         case 9:
-          error = UnsupportedContainerException(osCode);
+          error = UnsupportedVideoFormatException(osCode);
           break;
         case 10:
           error = UnsupportedAudioFormatException(osCode);
@@ -376,7 +392,7 @@ TranscoderException getTranscoderException(
           error = AudioIoException(osCode);
           break;
         default:
-          error = UnexpectedException(osCode);
+          error = UnexpectedTranscoderException(osCode);
           break;
       }
       return error;
@@ -399,13 +415,13 @@ TranscoderException getTranscoderException(
           error = IsADirectoryException(osCode);
           break;
         default:
-          error = UnexpectedException(osCode);
+          error = UnexpectedTranscoderException(osCode);
       }
       return error;
     } else {
       throw UnsupportedPlatformException(null);
     }
   } else {
-    throw UnexpectedException(null);
+    throw UnexpectedTranscoderException(null);
   }
 }

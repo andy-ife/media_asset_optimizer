@@ -38,7 +38,7 @@ void main() {
       );
       expect(
         getTranscoderException(9, 1, fs),
-        isA<UnsupportedContainerException>(),
+        isA<UnsupportedVideoFormatException>(),
       );
     });
   });
@@ -75,7 +75,7 @@ void main() {
       );
       expect(
         getTranscoderException(10, 1, fs),
-        isA<UnsupportedContainerException>(),
+        isA<UnsupportedVideoFormatException>(),
       );
     });
   });

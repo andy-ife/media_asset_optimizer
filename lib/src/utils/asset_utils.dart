@@ -7,17 +7,15 @@ class AssetUtils {
       imageExtensions + videoExtensions + audioExtensions;
 
   static const imageExtensions = [
-    '.png',
     '.jpg',
     '.jpeg',
-    '.jfif',
-    '.svg',
-    '.tif',
-    '.tiff',
+    '.png',
     '.gif',
     '.webp',
-    '.avif',
+    '.tif',
+    '.tiff',
     '.bmp',
+    '.ico',
   ];
 
   static const videoExtensions = [
@@ -26,8 +24,6 @@ class AssetUtils {
     '.mov',
     '.3gp',
     '.3g2',
-    '.mkv',
-    '.avi',
     '.webm',
   ];
 
@@ -49,11 +45,12 @@ class AssetUtils {
   static bool isMedia(String path) =>
       isImage(path) || isVideo(path) || isAudio(path);
 
-  static AssetType getAssetType(String path) => isImage(path)
-      ? AssetType.image
-      : isVideo(path)
-      ? AssetType.video
-      : isAudio(path)
-      ? AssetType.audio
-      : AssetType.unkown;
+  static AssetType getAssetType(String path) =>
+      isImage(path)
+          ? AssetType.image
+          : isVideo(path)
+          ? AssetType.video
+          : isAudio(path)
+          ? AssetType.audio
+          : AssetType.unkown;
 }

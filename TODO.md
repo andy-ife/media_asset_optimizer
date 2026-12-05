@@ -71,3 +71,4 @@
 - Create example app
 - Add integration test
 - Add more fine-grained quality controls per format
+- Add tests for ImgTranscoder and CompressionClient.compressImage()

@@ -28,7 +28,11 @@ void main() {
     test('falls back to UnexpectedException for unknown status codes', () {
       expect(
         getMediaCoreTranscoderException(99, 7),
-        isA<UnexpectedException>().having((e) => e.osCode, 'osCode', 7),
+        isA<UnexpectedTranscoderException>().having(
+          (e) => e.osCode,
+          'osCode',
+          7,
+        ),
       );
     });
   });
