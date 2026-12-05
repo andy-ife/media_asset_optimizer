@@ -77,19 +77,20 @@ class AssetUsageScanner {
     final assetRegex = RegExp(r'assets:\s*((?:\s+-\s+.+\n)+)', multiLine: true);
     final match = assetRegex.firstMatch(pubspecContent);
     if (match == null) return {};
-    final assetLines = match
-        .group(1)!
-        .split('\n')
-        .where((line) => line.trim().startsWith('-'))
-        .map(
-          (line) => line
-              .trim()
-              .substring(1)
-              .trim()
-              .replaceAll("'", '')
-              .replaceAll('"', ''),
-        )
-        .toList();
+    final assetLines =
+        match
+            .group(1)!
+            .split('\n')
+            .where((line) => line.trim().startsWith('-'))
+            .map(
+              (line) => line
+                  .trim()
+                  .substring(1)
+                  .trim()
+                  .replaceAll("'", '')
+                  .replaceAll('"', ''),
+            )
+            .toList();
     final assets = <String>{};
     for (var declaration in assetLines) {
       String path = declaration;

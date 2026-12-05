@@ -145,11 +145,11 @@ class AssetCompressor {
     console.printInfo('\nCompressing single asset: $relativePath');
     final freedSpace = _compress([relativePath]);
 
-    _result = result
-      ..spaceOfMediaAssetsAfterCompress = (size - freedSpace)
-          .clamp(0, double.infinity)
-          .toDouble()
-      ..hasCompressed = freedSpace > 0;
+    _result =
+        result
+          ..spaceOfMediaAssetsAfterCompress =
+              (size - freedSpace).clamp(0, double.infinity).toDouble()
+          ..hasCompressed = freedSpace > 0;
 
     if (freedSpace > 0) {
       console.printSuccess(
@@ -163,9 +163,8 @@ class AssetCompressor {
   }
 
   String _normalizeAssetPath(String assetPath) {
-    final absolutePath = p.isAbsolute(assetPath)
-        ? assetPath
-        : p.join(fs.projectRoot, assetPath);
+    final absolutePath =
+        p.isAbsolute(assetPath) ? assetPath : p.join(fs.projectRoot, assetPath);
     return p.relative(absolutePath, from: fs.projectRoot);
   }
 
@@ -191,9 +190,8 @@ class AssetCompressor {
       final toRemove = curResult.allMediaAssets.indexed
           .where((e) => indexes.contains(e.$1))
           .map((e) => e.$2);
-      totalAssets = curResult.allMediaAssets
-          .where((e) => !toRemove.contains(e))
-          .toList();
+      totalAssets =
+          curResult.allMediaAssets.where((e) => !toRemove.contains(e)).toList();
       curResult.assetsForCompression = totalAssets;
       curResult.assetsToIgnore = toRemove.toList();
 
@@ -240,19 +238,21 @@ class AssetCompressor {
         );
       } else if (finalConfirm.isNo) {
         console.printError('Compression cancelled by user.');
-        _result = curResult
-          ..hasCompressed = false
-          ..spaceOfMediaAssetsAfterCompress = null;
+        _result =
+            curResult
+              ..hasCompressed = false
+              ..spaceOfMediaAssetsAfterCompress = null;
         return _result;
       } else {
         console.printError('Invalid option. Please enter "y" or "n"');
       }
     } while (!finalConfirm.isYesOrNo);
 
-    _result = curResult
-      ..spaceOfMediaAssetsAfterCompress =
-          curResult.spaceOfMediaAssetsBeforeCompress - freedSpace
-      ..hasCompressed = true;
+    _result =
+        curResult
+          ..spaceOfMediaAssetsAfterCompress =
+              curResult.spaceOfMediaAssetsBeforeCompress - freedSpace
+          ..hasCompressed = true;
 
     return _result;
   }
@@ -282,7 +282,8 @@ class AssetCompressor {
           );
         } else {
           console.printWarning(
-            '\nCould not compress further: $assetRelativePath. Consider lowering the quality setting',
+            '\nCould not compress further: $assetRelativePath. ${!['.png', '.gif', '.tif', '.tiff'
+                    '.ico', '.bmp'].contains(p.extension(assetRelativePath)) ? 'Consider lowering the quality setting' : ''}',
           );
         }
       } catch (e) {
