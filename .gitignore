@@ -9,6 +9,7 @@ pubspec.lock
 
 # FVM Version Cache
 .fvm/
+.fvmrc
 
 # C++, Obj-C builds
 native_libs/macOS/build/

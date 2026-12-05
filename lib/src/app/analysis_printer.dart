@@ -30,9 +30,8 @@ class AnalysisPrinter {
     final selectedAssets = result.assetsForCompression.toSet();
     final totalAssets = result.allMediaAssets.length;
     final totalForCompression = selectedAssets.length;
-    final totalNotSelected = result.allMediaAssets
-        .difference(selectedAssets)
-        .length;
+    final totalNotSelected =
+        result.allMediaAssets.difference(selectedAssets).length;
     final spaceBefore = result.spaceOfMediaAssetsBeforeCompress;
 
     console.printSubHeader('Pre-compression Summary:');
@@ -68,7 +67,7 @@ class AnalysisPrinter {
     }
 
     console.printSuccess(
-      '\n• Potential space to be saved: ${result.potentiallySavedSpace.toStorageString()}',
+      '\n• Potential space to be saved: ~${result.potentiallySavedSpace.toStorageString()}',
     );
   }
 

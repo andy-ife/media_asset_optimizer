@@ -126,7 +126,7 @@ class Cli {
       return CliMode.none;
     }
 
-    this.disableJpegSpoofing = disableSpoofing;
+    disableJpegSpoofing = disableSpoofing;
 
     final rawQuality = argResults[CliArgs.quality.name] as String?;
     if (rawQuality != null) {
