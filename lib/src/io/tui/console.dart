@@ -510,8 +510,9 @@ class Console {
           messageStyle: (x) => x,
           hintStyle: (x) => '$ansiCyan$x$ansiResetColor',
           errorStyle: (x) => '$ansiRed$x$ansiResetColor',
-          activeItemStyle: (x) =>
-              '$ansiBold$x$ansiResetColor ${getHint(x) == null ? '' : '$ansiGrey(${getHint(x)})$ansiResetColor'}',
+          activeItemStyle:
+              (x) =>
+                  '$ansiBold$x$ansiResetColor ${getHint(x) == null ? '' : '$ansiGrey(${getHint(x)})$ansiResetColor'}',
           inactiveItemStyle: (x) => '$ansiGrey$x$ansiResetColor',
           activeItemPrefix: '$ansiCyan>$ansiResetColor',
           checkedItemPrefix: '$ansiCyan✔$ansiResetColor',

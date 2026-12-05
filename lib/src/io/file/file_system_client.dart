@@ -43,11 +43,13 @@ class FileSystemClient {
   void cleanupOnAppExit({required Function onExit}) {
     ProcessSignal.sigint.watch().listen((signal) {
       onExit();
+      exitApp(signal.signalNumber);
     });
 
     if (!Platform.isWindows) {
       ProcessSignal.sigterm.watch().listen((signal) {
         onExit();
+        exitApp(signal.signalNumber);
       });
     }
   }
