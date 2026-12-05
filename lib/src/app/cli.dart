@@ -50,43 +50,48 @@ class Cli {
   String? ffmpegPath;
 
   CliMode start(List<String> arguments) {
-    final parser = ArgParser()
-      ..addFlag(CliMode.none.name, abbr: CliMode.none.abbr, defaultsTo: false)
-      ..addFlag(
-        CliMode.compressAll.name,
-        abbr: CliMode.compressAll.abbr,
-        defaultsTo: false,
-      )
-      ..addFlag(
-        CliMode.compressSome.name,
-        abbr: CliMode.compressSome.abbr,
-        defaultsTo: false,
-      )
-      ..addFlag(
-        CliMode.dryRun.name,
-        abbr: CliMode.dryRun.abbr,
-        defaultsTo: false,
-      )
-      ..addOption(
-        CliArgs.quality.name,
-        abbr: CliArgs.quality.abbr,
-        valueHelp: '1-100',
-      )
-      ..addOption(
-        CliArgs.singleFile.name,
-        abbr: CliArgs.singleFile.abbr,
-        valueHelp: 'path/to/asset',
-      )
-      ..addOption(
-        CliArgs.outputPath.name,
-        abbr: CliArgs.outputPath.abbr,
-        valueHelp: 'path/to/output/folder',
-      )
-      ..addOption(
-        CliArgs.ffmpegPath.name,
-        abbr: CliArgs.ffmpegPath.abbr,
-        valueHelp: 'path/to/ffmpeg',
-      );
+    final parser =
+        ArgParser()
+          ..addFlag(
+            CliMode.none.name,
+            abbr: CliMode.none.abbr,
+            defaultsTo: false,
+          )
+          ..addFlag(
+            CliMode.compressAll.name,
+            abbr: CliMode.compressAll.abbr,
+            defaultsTo: false,
+          )
+          ..addFlag(
+            CliMode.compressSome.name,
+            abbr: CliMode.compressSome.abbr,
+            defaultsTo: false,
+          )
+          ..addFlag(
+            CliMode.dryRun.name,
+            abbr: CliMode.dryRun.abbr,
+            defaultsTo: false,
+          )
+          ..addOption(
+            CliArgs.quality.name,
+            abbr: CliArgs.quality.abbr,
+            valueHelp: '1-100',
+          )
+          ..addOption(
+            CliArgs.singleFile.name,
+            abbr: CliArgs.singleFile.abbr,
+            valueHelp: 'path/to/asset',
+          )
+          ..addOption(
+            CliArgs.outputPath.name,
+            abbr: CliArgs.outputPath.abbr,
+            valueHelp: 'path/to/output/folder',
+          )
+          ..addOption(
+            CliArgs.ffmpegPath.name,
+            abbr: CliArgs.ffmpegPath.abbr,
+            valueHelp: 'path/to/ffmpeg',
+          );
 
     ArgResults argResults;
     try {
@@ -201,7 +206,7 @@ class Cli {
     );
     _printArgHelp(
       CliArgs.quality,
-      'File quality: 1 = smallest file, 100 = best quality',
+      'File quality: 1 = worst quality, 100 = best quality',
       valueHelp: '<1-100>',
     );
     _printArgHelp(

@@ -63,7 +63,7 @@
 53. ~~Reorganize new UI code~~
 54. Remove test assets and example app
 55. Create dev branch for contributors. Remove old branches
-56. Linux: Don't need ffmpeg for images only
+56. ~~Linux: Don't need ffmpeg for images only~~
 
 - Fix inaccurate pre-compression estimate
 - Improve test structure. It's highly disorganized
