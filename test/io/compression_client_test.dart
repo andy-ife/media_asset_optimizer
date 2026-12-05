@@ -52,14 +52,12 @@ void main() {
       MockFileSystemClient? fs,
       int? quality,
       String? ffmpegPath,
-      bool? disableJpegSpoofing,
     }) {
       final client = CompressionClient(
         fs: fs ?? defaultFs,
         outputPath: outputPath,
         quality: quality,
         ffmpegPath: ffmpegPath,
-        disableJpegSpoofing: disableJpegSpoofing,
       );
       client.fft = transcoder;
       return client;
@@ -87,32 +85,6 @@ void main() {
           any(that: isA<Uint8List>()),
         ),
       ).called(1);
-    });
-
-    test('compressImage honors disableJpegSpoofing', () {
-      final source = img.Image(width: 64, height: 64);
-      for (var y = 0; y < source.height; y++) {
-        for (var x = 0; x < source.width; x++) {
-          source.setPixelRgb(x, y, x * 4, y * 4, (x + y) * 2);
-        }
-      }
-      final inputBytes = img.encodePng(source, level: 0);
-      when(() => defaultFs.readAsBytes(any())).thenReturn(inputBytes);
-
-      final written = <Uint8List>[];
-      when(() => defaultFs.writeAsBytes(any(), any())).thenAnswer((invocation) {
-        written.add(invocation.positionalArguments[1] as Uint8List);
-      });
-
-      getClient(quality: 1).compressImage('assets/logo.png');
-      getClient(
-        quality: 1,
-        disableJpegSpoofing: true,
-      ).compressImage('assets/logo.png');
-
-      expect(written, hasLength(2));
-      expect(written[0].take(3).toList(), [0xFF, 0xD8, 0xFF]);
-      expect(written[1].take(4).toList(), [0x89, 0x50, 0x4E, 0x47]);
     });
 
     test('transcodes into the output folder without touching the original', () {

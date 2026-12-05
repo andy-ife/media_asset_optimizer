@@ -113,7 +113,6 @@ class App {
                 quality: cli.quality,
                 outputPath: cli.outputPath,
                 ffmpegPath: cli.ffmpegPath,
-                disableJpegSpoofing: cli.disableJpegSpoofing,
               ).init(),
           console: console,
         ),

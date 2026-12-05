@@ -52,9 +52,6 @@ A simple package that goes through every asset in your project's assets folders 
 # How it works
 Video files are reencoded into H.264 + MP3 or VP9 + Opus. Audio bitrate, sample rate, and bit depth are reduced where the format allows (for example, `MP3` defaults to 128kbps, 44kHz, 16-bit).  This is usually enough to reduce the size of most media files substantially while maintaining quality. Use the `--quality` flag to override these defaults. Default quality is 80
 
-## Image format spoofing
-In order to achieve large size savings, the package may encode `jpeg` data into `png`, `bmp`, and `ico` files. They should still render properly in most cases, as the majority of image readers can detect the actual file content and render appropriately. You can disable this behaviour using the `--disable-jpeg-spoofing` flag, so that `png`,`bmp`, and `ico` files will be encoded using  matching encoders, albeit with much larger file size. 
-
 # Requirements
 
 ## Development platform

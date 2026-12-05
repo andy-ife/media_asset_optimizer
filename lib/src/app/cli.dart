@@ -19,7 +19,6 @@ enum CliArgs {
   quality('quality', 'q'),
   singleFile('single-file', 'f'),
   outputPath('output-path', 'o'),
-  disableJpegSpoofing('disable-jpeg-spoofing', 'g'), // flag
   ffmpegPath('ffmpeg-path', 'p');
 
   const CliArgs(this.name, this.abbr);
@@ -50,13 +49,6 @@ class Cli {
   String? outputPath;
   String? ffmpegPath;
 
-  /// When true, we use the correct encoder for bmp, png, and ico files instead of
-  /// jpeg encoder. This results in much larger file sizes but maintains format
-  /// accuracy and transparency (png)
-  ///
-  /// It is `false` by default
-  bool? disableJpegSpoofing;
-
   CliMode start(List<String> arguments) {
     final parser =
         ArgParser()
@@ -78,11 +70,6 @@ class Cli {
           ..addFlag(
             CliMode.dryRun.name,
             abbr: CliMode.dryRun.abbr,
-            defaultsTo: false,
-          )
-          ..addFlag(
-            CliArgs.disableJpegSpoofing.name,
-            abbr: CliArgs.disableJpegSpoofing.abbr,
             defaultsTo: false,
           )
           ..addOption(
@@ -119,14 +106,11 @@ class Cli {
     bool compressAll = argResults[CliMode.compressAll.name] as bool;
     bool compressSome = argResults[CliMode.compressSome.name] as bool;
     bool dryRun = argResults[CliMode.dryRun.name] as bool;
-    bool disableSpoofing = argResults[CliArgs.disableJpegSpoofing.name] as bool;
 
     if (requestingHelp) {
       showHelp();
       return CliMode.none;
     }
-
-    disableJpegSpoofing = disableSpoofing;
 
     final rawQuality = argResults[CliArgs.quality.name] as String?;
     if (rawQuality != null) {
@@ -234,10 +218,6 @@ class Cli {
       CliArgs.outputPath,
       'Choose an output path to store the compressed assets',
       valueHelp: '<outputPath>',
-    );
-    _printArgHelp(
-      CliArgs.disableJpegSpoofing,
-      'Use the matching encoder for .bmp, .ico, and .png instead of forcing JPEG encoding on them. Results in much larget file sizes',
     );
     _printModeHelp(CliMode.none, 'Help');
   }

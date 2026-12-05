@@ -55,13 +55,13 @@
 45. ~~When run in -a mode, show the default values for quality, output path (something like 'WARNING: This will overwrite these files'), and ffmpeg (if Linux)~~
 46. ~~Handle LGPL obligations for LAME~~
 47. ~~Remove .fvmrc~~
-48. Test dependency compatibility with different projects
+48. ~~Test dependency compatibility with different projects~~
 49. ~~Guard against uninitialized Console()~~
 50. ~~Review supported formats on all platforms~~
 51. ~~Improve outputs while app is running. They are quite long~~
-52. Can't cancel during compression on Windows
+52. ~~Can't cancel during compression on Windows~~
 53. ~~Reorganize new UI code~~
-54. Remove test assets and example app
+54. ~~Remove test assets and example app~~
 55. Create dev branch for contributors. Remove old branches
 56. ~~Linux: Don't need ffmpeg for images only~~
 

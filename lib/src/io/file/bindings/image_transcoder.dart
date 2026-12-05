@@ -4,30 +4,19 @@ import 'package:image/image.dart';
 import 'package:media_asset_optimizer/src/exception/transcoder_exception.dart';
 
 class ImageTranscoder {
-  /// jpg, png, bmp, and ico all use jpg encoding but maintain the original file's extension
-  /// gif uses gif encoding
-  /// tiff uses tiff encoding
-  /// webp uses webp encoding
-  ///
-  /// When [disableJpegSpoofing] is true, we use the correct encoder for bmp, png, and ico files instead of
-  /// forcing the jpeg encoder. This results in much larger file sizes but maintains format
-  /// accuracy and transparency (png)
-  ///
-  /// It is `false` by default
   Uint8List transcode({
     required String ext,
     required Uint8List inputBytes,
     required int quality,
-    required bool disableJpegSpoofing,
   }) {
     return switch (ext) {
       '.jpeg' || '.jpg' => _transcodeJpeg(inputBytes, quality),
-      '.png' => _transcodePng(inputBytes, quality, disableJpegSpoofing),
+      '.png' => _transcodePng(inputBytes, quality),
       '.gif' => _transcodeGif(inputBytes, quality),
       '.webp' => _transcodeWebP(inputBytes, quality),
       '.tiff' || '.tif' => _transcodeTiff(inputBytes, quality),
-      '.bmp' => _transcodeBmp(inputBytes, quality, disableJpegSpoofing),
-      '.ico' => _transcodeIco(inputBytes, quality, disableJpegSpoofing),
+      '.bmp' => _transcodeBmp(inputBytes, quality ),
+      '.ico' => _transcodeIco(inputBytes, quality),
       _ => throw UnsupportedImageFormatException(null),
     };
   }
@@ -37,15 +26,10 @@ class ImageTranscoder {
     return encodeJpg(image, quality: quality);
   }
 
-  Uint8List _transcodePng(
-    Uint8List bytes,
-    int quality,
-    bool disableJpegSpoofing,
-  ) {
+  Uint8List _transcodePng(Uint8List bytes, int quality) {
     final image = _decodeImage(PngDecoder(), bytes);
-    return disableJpegSpoofing
-        ? encodePng(image, level: (9 - ((9 * quality) / 100)).floor())
-        : encodeJpg(image, quality: quality);
+    // png is lossless so we can use the max quality (9) always
+    return encodePng(image, level: 9, filter: PngFilter.paeth);
   }
 
   Uint8List _transcodeGif(Uint8List bytes, int quality) {
@@ -68,19 +52,17 @@ class ImageTranscoder {
   Uint8List _transcodeBmp(
     Uint8List bytes,
     int quality,
-    bool disableJpegSpoofing,
   ) {
     final image = _decodeImage(BmpDecoder(), bytes);
-    return disableJpegSpoofing ? encodeBmp(image) : encodeJpg(image);
+    return encodeBmp(image);
   }
 
   Uint8List _transcodeIco(
     Uint8List bytes,
     int quality,
-    bool disableJpegSpoofing,
   ) {
     final image = _decodeImage(IcoDecoder(), bytes);
-    return disableJpegSpoofing ? encodeIco(image) : encodeJpg(image);
+    return encodeIco(image);
   }
 
   Image _decodeImage(Decoder decoder, Uint8List bytes) {

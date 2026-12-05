@@ -19,7 +19,6 @@ class CompressionClient {
     this.quality,
     this.outputPath,
     this.ffmpegPath,
-    this.disableJpegSpoofing,
   }) : img = ImageTranscoder();
 
   Future<CompressionClient> init() async {
@@ -93,13 +92,6 @@ class CompressionClient {
   final String? outputPath;
   final String? ffmpegPath;
 
-  /// When true, we use the correct encoder for bmp, png, and ico files instead of
-  /// jpeg encoder. This results in much larger file sizes but maintains format
-  /// accuracy and transparency (png)
-  ///
-  /// It is `false` by default
-  final bool? disableJpegSpoofing;
-
   late final ImageTranscoder img;
   AvTranscoder? avt;
   MfTranscoder? mft;
@@ -123,7 +115,6 @@ class CompressionClient {
       ext: p.extension(path),
       inputBytes: inputBytes,
       quality: _imageQuality,
-      disableJpegSpoofing: disableJpegSpoofing ?? false,
     );
     final outputLength = outputBytes.lengthInBytes;
 
