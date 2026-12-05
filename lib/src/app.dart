@@ -107,12 +107,14 @@ class App {
         compressor: AssetCompressor(
           allAssets: allAssets,
           fs: fs,
-          client: await CompressionClient(
-            fs: fs,
-            quality: cli.quality,
-            outputPath: cli.outputPath,
-            ffmpegPath: cli.ffmpegPath,
-          ).init(),
+          client:
+              await CompressionClient(
+                fs: fs,
+                quality: cli.quality,
+                outputPath: cli.outputPath,
+                ffmpegPath: cli.ffmpegPath,
+                disableJpegSpoofing: cli.disableJpegSpoofing,
+              ).init(),
           console: console,
         ),
         printer: AnalysisPrinter(fs: fs, console: console),

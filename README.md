@@ -5,15 +5,55 @@ A simple package that goes through every asset in your project's assets folders 
 # Features
 
 - Compress images, video, and audio in one pass
-- Include Android resources and iOS assets automatically
 - Compress all assets, choose what to skip, or preview savings with a dry run
 - Tune quality (`--quality`) or optimize just one file (`--single-file`)
 - Optional output folder keeps your originals untouched
 - Keeps each file in its original format
+- Includes Android and iOS resources and assets
 - No extra setup on Windows/macOS; Linux uses your installed ffmpeg
 
+# Supported formats
+## Image
+|Format|Windows|macOS|Linux|
+|---|---|---|---|
+|`jpg`, `jpeg`|✅️|✅️|✅️|
+|`png`|✅️|✅️|✅️|
+|`gif`|✅️|✅️|✅️|
+|`webp`|✅️|✅️|✅️|
+|`tif`, `tiff`|✅️|✅️|✅️|
+|`bmp`|✅️|✅️|✅️|
+|`ico`|✅️|✅️|✅️|
+|`svg`|❌️|❌️|❌️|
+
+
+## Video
+|Format|Windows|macOS|Linux|
+|---|---|---|---|
+|`mp4`|✅️|✅️|✅️|
+|`m4v`|✅️|✅️|✅️|
+|`mov`|✅️|✅️|✅️|
+|`3gp`|✅️|✅️|✅️|
+|`3g2`|✅️|✅️|✅️|
+|`webm`|✅️|✅️|✅️|
+|`avi`|❌️|❌️|✅️|
+|`mkv`|❌️|❌️|✅️|
+
+## Audio
+|Format|Windows|macOS|Linux|
+|---|---|---|---|
+|`m4a`|✅️|✅️|✅️|
+|`mp3`|✅️|✅️|✅️|
+|`ogg`|✅️|✅️|✅️|
+|`opus`|✅️|✅️|✅️|
+|`wav`|✅️|✅️|✅️|
+|`aac`|✅️|✅️|✅️|
+
+
 # How it works
-Files are retrieved from the assets folder, android res, and iOS assets folders. Video files are reencoded into H.264 + MP3 or VP9 + Opus. Audio files keep their original container: macOS and Windows support `.mp3`, `.aac`, `.wav`, and `.ogg`, and Windows also handles `.m4a`. Bitrate, sample rate, and bit depth are reduced where the format allows (for example, MP3 defaults to 128kbps, 44kHz, 16-bit). Because WAV is uncompressed PCM, WAV files are saved as 16-bit PCM downsampled to 22.05kHz at the default quality; use `--quality 90` or higher to keep the source sample rate. This is usually enough to reduce the size of most media files substantially while maintaining quality. Note that you can override these defaults via the `--quality` flag.
+All files keep their original format/container. Video files are reencoded into H.264 + MP3 or VP9 + Opus. Audio bitrate, sample rate, and bit depth are reduced where the format allows (for example, `MP3` defaults to 128kbps, 44kHz, 16-bit).  This is usually enough to reduce the size of most media files substantially while maintaining quality. Use the `--quality` flag to override these defaults
+
+## Image format spoofing
+In order to achieve large size savings, the package may encode `jpeg` data into `png`, `bmp`, and `ico` files, causing a format mismatch. The files should still render properly in most cases, as the majority of image readers can detect the actual file content and render appropriately. You can disable this behaviour using the `--disable-jpeg-spoofing` flag, so that `png`,`bmp`, and `ico` files will be encoded using  matching encoders, albeit with much larger file size. 
 
 # Requirements
 

@@ -101,5 +101,22 @@ void main() {
       );
       expect(cli.start(['-a', '-p', folder]), CliMode.compressAll);
     });
+
+    test('parses the disable jpeg spoofing flag', () {
+      final cli = Cli(console: mockConsole);
+      expect(
+        cli.start(['--all', '--disable-jpeg-spoofing']),
+        CliMode.compressAll,
+      );
+      expect(cli.disableJpegSpoofing, isTrue);
+
+      final shortFlag = Cli(console: mockConsole);
+      expect(shortFlag.start(['-a', '-g']), CliMode.compressAll);
+      expect(shortFlag.disableJpegSpoofing, isTrue);
+
+      final defaultClient = Cli(console: mockConsole);
+      expect(defaultClient.start(['-a']), CliMode.compressAll);
+      expect(defaultClient.disableJpegSpoofing, isFalse);
+    });
   });
 }
