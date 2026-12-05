@@ -4,6 +4,10 @@ import 'package:image/image.dart';
 import 'package:media_asset_optimizer/src/exception/transcoder_exception.dart';
 
 class ImgTranscoder {
+  /// jpg, png, bmp, and ico all use jpg encoding but maintain the original file's extension
+  /// gif uses gif encoding
+  /// tiff uses tiff encoding
+  /// webp uses webp encoding
   Uint8List transcode({
     required String ext,
     required Uint8List inputBytes,
@@ -28,9 +32,7 @@ class ImgTranscoder {
 
   Uint8List _transcodePng(Uint8List bytes, int quality) {
     final image = _decodeImage(PngDecoder(), bytes);
-    // level: 0 (best quality) - 9 (worst quality)
-    final x = 9 - ((9 * quality) / 100);
-    return encodePng(image, level: x.floor());
+    return encodeJpg(image, quality: quality);
   }
 
   Uint8List _transcodeGif(Uint8List bytes, int quality) {
@@ -42,7 +44,6 @@ class ImgTranscoder {
 
   Uint8List _transcodeWebP(Uint8List bytes, int quality) {
     final image = _decodeImage(WebPDecoder(), bytes);
-    // quality: 1 - 100
     return encodeWebP(image, quality: quality, lossless: false);
   }
 
@@ -53,12 +54,12 @@ class ImgTranscoder {
 
   Uint8List _transcodeBmp(Uint8List bytes, int quality) {
     final image = _decodeImage(BmpDecoder(), bytes);
-    return encodeBmp(image);
+    return encodeJpg(image);
   }
 
   Uint8List _transcodeIco(Uint8List bytes, int quality) {
     final image = _decodeImage(IcoDecoder(), bytes);
-    return encodeIco(image);
+    return encodeJpg(image);
   }
 
   Image _decodeImage(Decoder decoder, Uint8List bytes) {
