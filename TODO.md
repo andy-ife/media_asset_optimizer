@@ -65,6 +65,12 @@
 55. ~~Create dev branch for contributors. Remove old branches~~
 56. ~~Linux: Don't need ffmpeg for images only~~
 
+IMPORTANT - USER FEEDBACK!!!
+1. Modified file hashing/tracking to prevent compressing same files repeatedly on reruns
+2. Show diffs of actual release bundle size before and after running the tool
+3. Store a history of what the tool has done - files modified, size changes
+4. Update Usage section in README to highlight dry-run, single-file, and output-path first.
+
 - Fix inaccurate pre-compression estimate
 - Improve test structure. It's highly disorganized
 - Clean up App().start(). It is doing too much setup work
