@@ -96,18 +96,14 @@ class AnalysisPrinter {
       console.printInfo(
         '• Total media assets size: ${compressResult.spaceOfMediaAssetsBeforeCompress.toStorageString()}',
       );
-      console.printInfo(
-        '• Potential savings: ${compressResult.potentiallySavedSpace.toStorageString()}',
-      );
     }
 
     final totalPotentialSavings = compressResult.potentiallySavedSpace;
-    console.printSubHeader('Total Potential Savings:');
     console.printSuccess(
-      '• Potential total savings: ${totalPotentialSavings.toStorageString()}',
+      '\n• Potential space to be saved: ~${totalPotentialSavings.toStorageString()}',
     );
     console.printInfo(
-      '\nRun again without --dry-run to view detailed file trees and apply these changes.',
+      '\nRun again without --dry-run to view detailed file trees and apply these changes.\nNote: Your final confirmation is required before any file is modified\n',
     );
   }
 
