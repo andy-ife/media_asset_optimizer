@@ -1,9 +1,9 @@
 import 'dart:convert';
 
-import 'package:media_asset_optimizer/src/io/models/changed_size.dart';
+import 'package:media_asset_optimizer/src/models/changed_size.dart';
 import 'package:media_asset_optimizer/src/utils/extension.dart';
 
-/// Represents one complete session/running of the application
+/// Represents one complete session/running of the application where at least one file was modified
 class Session {
   final String command;
   final List<String> args;

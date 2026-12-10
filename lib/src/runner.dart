@@ -1,7 +1,7 @@
 import 'package:media_asset_optimizer/src/app/analysis_printer.dart';
 import 'package:media_asset_optimizer/src/app/asset_compressor.dart';
 import 'package:media_asset_optimizer/src/app/cli.dart';
-import 'package:media_asset_optimizer/src/io/models/compression_result.dart';
+import 'package:media_asset_optimizer/src/models/compression_result.dart';
 
 class Runner {
   const Runner({

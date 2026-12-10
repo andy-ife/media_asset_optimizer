@@ -1,12 +1,12 @@
 import 'dart:convert';
 
-import 'package:media_asset_optimizer/src/io/models/changed_size.dart';
+import 'package:media_asset_optimizer/src/models/changed_size.dart';
 import 'package:media_asset_optimizer/src/utils/extension.dart';
 
 /// Represents a file that may have been formerly optimized by the application.
-/// Its main use is to represent a changed file in the file list in `media_log.json`.
+/// Its main use is to represent a (changed) file in the file list in `media_log.json`.
 ///
-/// The `media_log.json` contains a list of [ChangedFile.toJson]
+/// The `media_log.json` changelog file contains a list of [ChangedFile.toJson]
 class ChangedFile {
   final String name;
   final String path;

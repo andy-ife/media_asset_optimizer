@@ -1,6 +1,6 @@
 import 'package:media_asset_optimizer/src/io/file/compression_client.dart';
 import 'package:media_asset_optimizer/src/io/file/file_system_client.dart';
-import 'package:media_asset_optimizer/src/io/models/compression_result.dart';
+import 'package:media_asset_optimizer/src/models/compression_result.dart';
 import 'package:media_asset_optimizer/src/io/tui/console.dart';
 import 'package:media_asset_optimizer/src/utils/extension.dart';
 import 'package:media_asset_optimizer/src/utils/asset_utils.dart';
