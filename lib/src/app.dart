@@ -12,6 +12,10 @@ import 'package:path/path.dart' as p;
 
 /// Starts the application process.
 class App {
+  /// Creates an [App] with a [FileSystemClient], [Console], and [Cli].
+  ///
+  /// We should generally use the same [fs], [console], and [cli] objects across a session (i.e create them at app start and pass down via constructors).
+  /// [Console] should be initialized using [Console.init]
   App({FileSystemClient? fs, Console? console, Cli? cli}) {
     this.fs = fs ?? FileSystemClient(ignoredDirs: ['test', 'build']);
     this.console = console ?? Console();
@@ -27,6 +31,7 @@ class App {
   late final Console console;
   late final Cli cli;
 
+  /// Starts the app
   Future<void> start(List<String> args) async {
     fs.cleanupOnAppExit(
       onExit: () {
@@ -129,6 +134,7 @@ class App {
     }
   }
 
+  /// Stuff to do just before the app shuts down
   void cleanup() {
     console.resetConsole();
   }
