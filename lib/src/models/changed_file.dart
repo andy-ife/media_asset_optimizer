@@ -4,6 +4,8 @@ import 'package:media_asset_optimizer/src/models/changed_size.dart';
 import 'package:media_asset_optimizer/src/utils/extension.dart';
 
 /// Represents a file that may have been formerly optimized by the application.
+///
+/// Note that this class is not used to represent a file during regular application operations.
 /// Its main use is to represent a (changed) file in the file list in `media_log.json`.
 ///
 /// The `media_log.json` changelog file contains a list of [ChangedFile.toJson]
