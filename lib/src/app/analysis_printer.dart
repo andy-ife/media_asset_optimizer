@@ -7,7 +7,7 @@ class AnalysisPrinter {
   AnalysisPrinter({required this.fs, Console? console})
     : console = console ?? Console(),
       assert(
-        console!.initialized,
+        console != null && console.initialized,
         'Console() must be initialized asynchronously using Console.init()',
       );
 

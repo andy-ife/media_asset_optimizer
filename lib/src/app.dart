@@ -18,7 +18,7 @@ class App {
     this.cli = cli ?? Cli(console: console);
 
     assert(
-      console!.initialized,
+      console != null && console.initialized,
       'Console() must be initialized asynchronously using Console.init()',
     );
   }
