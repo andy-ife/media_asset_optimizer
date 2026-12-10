@@ -1,37 +1,10 @@
 import 'package:media_asset_optimizer/src/io/file/compression_client.dart';
 import 'package:media_asset_optimizer/src/io/file/file_system_client.dart';
+import 'package:media_asset_optimizer/src/io/models/compression_result.dart';
 import 'package:media_asset_optimizer/src/io/tui/console.dart';
 import 'package:media_asset_optimizer/src/utils/extension.dart';
 import 'package:media_asset_optimizer/src/utils/asset_utils.dart';
 import 'package:path/path.dart' as p;
-
-class CompressResult {
-  CompressResult({
-    required this.allMediaAssets,
-    required this.assetsForCompression,
-    required this.assetsToIgnore,
-    required this.assetsForCompressionTree,
-    required this.spaceOfMediaAssetsBeforeCompress,
-    required this.potentiallySavedSpace,
-    required this.spaceOfMediaAssetsAfterCompress,
-    required this.quality,
-    required this.outputPath,
-    required this.hasAnalyzed,
-    required this.hasCompressed,
-  });
-
-  Set<String> allMediaAssets;
-  List<String> assetsForCompression; // by default, these are used assets
-  List<String>? assetsToIgnore;
-  Map<String, dynamic> assetsForCompressionTree;
-  double spaceOfMediaAssetsBeforeCompress;
-  double potentiallySavedSpace;
-  double? spaceOfMediaAssetsAfterCompress;
-  int quality;
-  String? outputPath;
-  bool hasAnalyzed;
-  bool hasCompressed;
-}
 
 class AssetCompressor {
   AssetCompressor({
@@ -54,10 +27,10 @@ class AssetCompressor {
   final CompressionClient client;
   final Console console;
 
-  CompressResult? _result;
-  CompressResult? get result => _result;
+  CompressionResult? _result;
+  CompressionResult? get result => _result;
 
-  CompressResult analyze() {
+  CompressionResult analyze() {
     final List<String> assetsForCompression = [];
     double spaceofMediaAssetsBeforeCompress = 0;
 
@@ -85,7 +58,7 @@ class AssetCompressor {
     final compressTree = console.buildTree(assetsForCompression.toList());
     final quality = client.quality ?? defaultQuality;
 
-    _result = CompressResult(
+    _result = CompressionResult(
       allMediaAssets: allMediaAssets.toSet(),
       assetsForCompression: assetsForCompression,
       assetsToIgnore: null,
@@ -105,7 +78,7 @@ class AssetCompressor {
   /// Compress one asset instead of the whole project.
   ///
   /// [assetPath] may be absolute or relative to the project root.
-  Future<CompressResult?> compressFile(String assetPath) async {
+  Future<CompressionResult?> compressFile(String assetPath) async {
     final relativePath = _normalizeAssetPath(assetPath);
     final absolutePath = p.join(fs.projectRoot, relativePath);
 
@@ -127,7 +100,7 @@ class AssetCompressor {
 
     final quality = client.quality ?? defaultQuality;
 
-    final result = CompressResult(
+    final result = CompressionResult(
       allMediaAssets: {relativePath},
       assetsForCompression: [relativePath],
       assetsToIgnore: null,
@@ -168,7 +141,7 @@ class AssetCompressor {
     return p.relative(absolutePath, from: fs.projectRoot);
   }
 
-  Future<CompressResult?> compressMultiple({
+  Future<CompressionResult?> compressMultiple({
     bool selectAssetsToIgnore = false,
   }) async {
     if (_result == null || _result?.hasAnalyzed == false) {

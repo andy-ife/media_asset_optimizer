@@ -1,5 +1,5 @@
-import 'package:media_asset_optimizer/src/app/asset_compressor.dart';
 import 'package:media_asset_optimizer/src/io/file/file_system_client.dart';
+import 'package:media_asset_optimizer/src/io/models/compression_result.dart';
 import 'package:media_asset_optimizer/src/io/tui/console.dart';
 import 'package:media_asset_optimizer/src/utils/extension.dart';
 
@@ -14,7 +14,7 @@ class AnalysisPrinter {
   final FileSystemClient fs;
   final Console console;
 
-  void printCompressAnalysis(CompressResult result) {
+  void printCompressAnalysis(CompressionResult result) {
     final isAll =
         result.assetsToIgnore == null || result.assetsToIgnore!.isEmpty;
     console.printWarning(
@@ -74,7 +74,7 @@ class AnalysisPrinter {
   /// Summarize what cleaning and compression would free up without
   /// changing any files. Meant to be more concise than the full
   /// [printCompressAnalysis] breakdown.
-  void printDryRunAnalysis(CompressResult compressResult) {
+  void printDryRunAnalysis(CompressionResult compressResult) {
     console.printHeader('Dry Run Analysis');
     console.printInfo('No files were changed. Here is what could be freed up:');
 
@@ -107,7 +107,7 @@ class AnalysisPrinter {
     );
   }
 
-  void printWorkSummary(CompressResult? compressResult) {
+  void printWorkSummary(CompressionResult? compressResult) {
     final hasCompressed =
         compressResult != null &&
         compressResult.hasCompressed &&

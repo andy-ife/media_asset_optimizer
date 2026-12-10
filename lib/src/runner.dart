@@ -1,6 +1,7 @@
 import 'package:media_asset_optimizer/src/app/analysis_printer.dart';
 import 'package:media_asset_optimizer/src/app/asset_compressor.dart';
 import 'package:media_asset_optimizer/src/app/cli.dart';
+import 'package:media_asset_optimizer/src/io/models/compression_result.dart';
 
 class Runner {
   const Runner({
@@ -62,7 +63,9 @@ class Runner {
     printer.printDryRunAnalysis(compressResult);
   }
 
-  Future<CompressResult?> compress({required bool selectAssetsToIgnore}) async {
+  Future<CompressionResult?> compress({
+    required bool selectAssetsToIgnore,
+  }) async {
     final compress0 = compressor.analyze();
     printer.printCompressAnalysis(compress0);
 
