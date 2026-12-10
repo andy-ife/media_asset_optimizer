@@ -42,3 +42,56 @@ extension YesNoChecker on String? {
       this != null &&
       (this!.toLowerCase().trim() == 'no' || this!.toLowerCase().trim() == 'n');
 }
+
+extension DateTimeFormatter on DateTime {
+  String formatDate({bool showTime = false}) {
+    // Get the day with ordinal suffix (1st, 2nd, 3rd, etc.)
+    String getDayWithSuffix(int day) {
+      if (day >= 11 && day <= 13) return '${day}th';
+      switch (day % 10) {
+        case 1:
+          return '${day}st';
+        case 2:
+          return '${day}nd';
+        case 3:
+          return '${day}rd';
+        default:
+          return '${day}th';
+      }
+    }
+
+    // Map of month numbers to names
+    const List<String> months = [
+      'January',
+      'February',
+      'March',
+      'April',
+      'May',
+      'June',
+      'July',
+      'August',
+      'September',
+      'October',
+      'November',
+      'December',
+    ];
+
+    final String dayWithSuffix = getDayWithSuffix(day);
+    final String month = months[this.month - 1];
+    final String year = this.year.toString();
+
+    // Format: "1st October, 2024 | 12:00 AM"
+    return '$dayWithSuffix $month, $year${showTime ? ' | ${formatTimeOfDay()}' : ''}';
+  }
+
+  String formatTimeOfDay({bool showMinute = true}) {
+    final hour = this.hour == 0 ? 12 : this.hour; // Handle 12-hour format
+    final minute = this.minute.toString().padLeft(
+      2,
+      '0',
+    ); // Ensure two-digit minutes
+    final period = (this.hour < 12) ? 'AM' : 'PM';
+
+    return showMinute ? '$hour:$minute $period' : '$hour $period';
+  }
+}
