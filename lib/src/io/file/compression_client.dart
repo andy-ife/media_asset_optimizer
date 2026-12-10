@@ -13,7 +13,14 @@ import 'package:path/path.dart' as p;
 
 const defaultQuality = 80;
 
+/// Handles compression operations.
+///
+/// Chosses the appropriate native transcoders for video/audio or the `image` package for images
 class CompressionClient {
+  /// Creates a compression client with a [FileSystemClient] and optional `quality`, `outputPath`,
+  /// and `ffmpegPath` properties.
+  ///
+  /// Always use [CompressionClient.init] to initialize the native libraries before using it.
   CompressionClient({
     required this.fs,
     this.quality,
@@ -21,6 +28,7 @@ class CompressionClient {
     this.ffmpegPath,
   }) : img = ImageTranscoder();
 
+  /// Initializes the native libraries
   Future<CompressionClient> init() async {
     final packageUri = Uri.parse(
       'package:media_asset_optimizer/media_asset_optimizer.dart',
@@ -98,7 +106,7 @@ class CompressionClient {
   MediaCoreTranscoder? mct;
   FfmpegTranscoder? fft;
 
-  /// [CompressionClient]'s should always be created asynchronously via [CompressionClient.init]
+  /// [CompressionClient] objects should always be created asynchronously via [CompressionClient.init]
   ///
   /// This is to ensure that the required native libraries are loaded properly
   bool initialized = false;

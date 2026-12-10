@@ -34,14 +34,19 @@ const ansiBold = '\x1B[1;37m';
 
 String ansiUpdateCursorPosition(int row, int col) => '\x1b[$row;${col}H';
 
+/// Simple wrapper around [Stdin] and [Stdout].
+///
+/// Use this everywhere in the application that requires reading or writing to the terminal.
+/// Never use dart:io methods directly
 class Console {
-  /// Simple wrapper around [Stdin] and [Stdout]
+  /// Creates a new [Console].
   ///
-  /// Use this everywhere in the application that requires reading or writing to the terminal.
-  /// Never use dart:io methods directly
+  /// Always use [Console.init] to initialize the native library before using the object.
   Console();
 
-  /// Use this to initialize the native library
+  /// Use this to initialize the native library.
+  ///
+  /// The native library is used to enable/disable raw mode on Windows/POSIX terminals
   Future<Console> init() async {
     final packageUri = Uri.parse(
       'package:media_asset_optimizer/media_asset_optimizer.dart',

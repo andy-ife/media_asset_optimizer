@@ -41,7 +41,7 @@ class AssetCompressor {
     Console? console,
   }) : console = console ?? Console(),
        assert(
-         console!.initialized,
+         console != null && console.initialized,
          'Console() must be initialized asynchronously using Console.init()',
        ),
        assert(

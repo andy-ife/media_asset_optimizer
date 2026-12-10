@@ -20,11 +20,14 @@ final pubspecEnvironmentRegex = RegExp(
   multiLine: true,
 );
 
+/// Scans the project for media assets.
+///
+/// Checks `pubspec.yaml`, `assets/`, `android/app/src/main/res/`, and `ios/Runner/Assets/Assets.xcassets/`.
 class AssetUsageScanner {
   AssetUsageScanner({required this.fs, Console? console})
     : console = console ?? Console(),
       assert(
-        console!.initialized,
+        console != null && console.initialized,
         'Console() must be initialized asynchronously using Console.init()',
       );
 
@@ -65,8 +68,7 @@ class AssetUsageScanner {
   // Helpers
   // ==============
 
-  /// Takes full raw text from pubspec.yaml and returns the list of assets from the
-  /// assets section if present
+  /// Returns the list of assets from the assets section if present in pubspec.yaml
   Set<String> extractPubspecAssets() {
     final pubspecContent = fs.readPubspec();
     if (!(pubspecNameRegex.hasMatch(pubspecContent) &&
@@ -106,7 +108,9 @@ class AssetUsageScanner {
     return assets;
   }
 
-  /// Find all files in a directory
+  /// Find all files in a directory.
+  ///
+  /// Excludes hidden files
   Set<String> findAllFilesInDirectory(String dir) {
     final files = <String>{};
     if (!fs.directoryExists(dir)) {
@@ -127,7 +131,9 @@ class AssetUsageScanner {
     if (files.isEmpty) {
       console.printWarning('\nNo files found in the assets directory $dir');
     } else {
-      console.printInfo('\nFound ${files.length} files in $dir');
+      console.printInfo(
+        '\nFound ${files.length} files in ${p.relative(dir, from: fs.projectRoot)}${p.separator}',
+      );
       final nonMedia = files.where((e) => !AssetUtils.isMedia(e));
       if (nonMedia.isNotEmpty) {
         console.printInfo('${nonMedia.length} are non-media files');

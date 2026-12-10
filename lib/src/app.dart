@@ -10,6 +10,7 @@ import 'package:media_asset_optimizer/src/app/cli.dart';
 import 'package:media_asset_optimizer/src/io/tui/console.dart';
 import 'package:path/path.dart' as p;
 
+/// Starts the application process.
 class App {
   App({FileSystemClient? fs, Console? console, Cli? cli}) {
     this.fs = fs ?? FileSystemClient(ignoredDirs: ['test', 'build']);

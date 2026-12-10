@@ -4,9 +4,15 @@ import 'dart:typed_data';
 import 'package:media_asset_optimizer/src/exception/file_exception.dart';
 import 'package:path/path.dart' as p;
 
-/// Simple wrapper around dart:io
-/// Contains information about the current project and directories
+/// Simple wrapper around dart:io.
+///
+/// Contains information about the Dart process, current project and directories
 class FileSystemClient {
+  /// Creates a [FileSystemClient].
+  ///
+  /// Throws a [ProjectRootNotFoundException] if the app is not started from a valid Dart/Flutter project directory.
+  ///
+  /// [ignoredDirs] is a list of folders to ignore during file system operations.
   FileSystemClient({List<String>? ignoredDirs})
     : ignoredDirs = ignoredDirs ?? ['test', 'build'] {
     _findProjectRoot();

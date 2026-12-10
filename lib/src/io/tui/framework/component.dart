@@ -36,6 +36,8 @@ abstract class Component<T extends dynamic> {
   /// Handles not only rendering the `interact` function from the [State]
   /// but also the lifecycle methods such as `init` and `dispose`.
   /// Also does the initial rendering.
+  ///
+  /// [Console] is the console object to be used for writing/reading from the terminal.
   T interact(Console console) {
     // Initialize the state
     final state = pipeState(createState());
