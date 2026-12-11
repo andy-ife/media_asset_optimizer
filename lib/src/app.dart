@@ -1,9 +1,11 @@
 import 'package:media_asset_optimizer/src/app/analysis_printer.dart';
+import 'package:media_asset_optimizer/src/app/asset_changelog_manager.dart';
 import 'package:media_asset_optimizer/src/app/asset_compressor.dart';
 import 'package:media_asset_optimizer/src/app/asset_usage_scanner.dart';
 import 'package:media_asset_optimizer/src/exception/file_exception.dart';
 import 'package:media_asset_optimizer/src/exception/transcoder_exception.dart';
 import 'package:media_asset_optimizer/src/io/file/compression_client.dart';
+import 'package:media_asset_optimizer/src/models/session.dart';
 import 'package:media_asset_optimizer/src/runner.dart';
 import 'package:media_asset_optimizer/src/io/file/file_system_client.dart';
 import 'package:media_asset_optimizer/src/app/cli.dart';
@@ -44,8 +46,6 @@ class App {
       if (fs.projectRoot != fs.currentDir) {
         console.printInfo('Changed project root to: ${fs.projectRoot}');
       }
-
-      final scanner = AssetUsageScanner(fs: fs, console: console);
 
       final cliMode = cli.start(args);
 
@@ -98,6 +98,7 @@ class App {
         // A single file does not need the whole project scanned.
         allAssets = {};
       } else {
+        final scanner = AssetUsageScanner(fs: fs, console: console);
         allAssets = await scanner.getAllAssets();
       }
 
@@ -106,6 +107,16 @@ class App {
         fs.exitApp(0);
       }
 
+      final session =
+          await Session(
+            command: cli.command,
+            args: args,
+            bundleSize: null,
+            startedAt: DateTime.now(),
+            endedAt: null,
+            totalFilesCompressed: 0,
+          ).init();
+
       // Start
       final runner = Runner(
         cliMode: cliMode,
@@ -113,6 +124,8 @@ class App {
         compressor: AssetCompressor(
           allAssets: allAssets,
           fs: fs,
+          force: cli.force,
+          console: console,
           client:
               await CompressionClient(
                 fs: fs,
@@ -120,7 +133,11 @@ class App {
                 outputPath: cli.outputPath,
                 ffmpegPath: cli.ffmpegPath,
               ).init(),
-          console: console,
+          changelogManager: AssetChangelogManager(
+            fs: fs,
+            console: console,
+            session: session,
+          ),
         ),
         printer: AnalysisPrinter(fs: fs, console: console),
       );

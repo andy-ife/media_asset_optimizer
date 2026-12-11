@@ -1,3 +1,4 @@
+import 'package:media_asset_optimizer/src/app/asset_changelog_manager.dart';
 import 'package:media_asset_optimizer/src/io/file/compression_client.dart';
 import 'package:media_asset_optimizer/src/io/file/file_system_client.dart';
 import 'package:media_asset_optimizer/src/models/compression_result.dart';
@@ -11,8 +12,11 @@ class AssetCompressor {
     required this.allAssets,
     required this.fs,
     required this.client,
+    required this.changelogManager,
+    bool? force,
     Console? console,
-  }) : console = console ?? Console(),
+  }) : force = force ?? false,
+       console = console ?? Console(),
        assert(
          console != null && console.initialized,
          'Console() must be initialized asynchronously using Console.init()',
@@ -25,7 +29,9 @@ class AssetCompressor {
   final Set<String> allAssets;
   final FileSystemClient fs;
   final CompressionClient client;
+  final AssetChangelogManager changelogManager;
   final Console console;
+  final bool force;
 
   CompressionResult? _result;
   CompressionResult? get result => _result;
@@ -34,8 +40,12 @@ class AssetCompressor {
     final List<String> assetsForCompression = [];
     double spaceofMediaAssetsBeforeCompress = 0;
 
-    final allMediaAssets = allAssets.where((e) => AssetUtils.isMedia(e));
-    // final usedMediaAssets = usedAssets.where((e) => AssetUtils.isMedia(e));
+    final allUntrackedAssets = changelogManager
+        .getUntrackedAssetsForCompression(allAssets)
+        .where(AssetUtils.isMedia);
+    final allMediaAssets = allUntrackedAssets.where(AssetUtils.isMedia);
+    final skippedAssets =
+        allMediaAssets.toSet().difference(allUntrackedAssets.toSet()).toList();
 
     for (final assetPath in allMediaAssets) {
       final path = p.join(fs.projectRoot, assetPath);
@@ -45,6 +55,7 @@ class AssetCompressor {
           final size = fs.lengthSync(path);
           isNonEmpty = size > 0;
           spaceofMediaAssetsBeforeCompress += size;
+          changelogManager.updateFileSizesBefore(MapEntry('path', size));
         }
       } catch (e) {
         console.printWarning('Could not check size of "$assetPath": $e');
@@ -61,6 +72,7 @@ class AssetCompressor {
     _result = CompressionResult(
       allMediaAssets: allMediaAssets.toSet(),
       assetsForCompression: assetsForCompression,
+      skippedAssets: skippedAssets,
       assetsToIgnore: null,
       assetsForCompressionTree: compressTree,
       spaceOfMediaAssetsBeforeCompress: spaceofMediaAssetsBeforeCompress,
@@ -71,6 +83,7 @@ class AssetCompressor {
           (spaceofMediaAssetsBeforeCompress * (1 - quality / 100)) / 2,
       hasAnalyzed: true,
       hasCompressed: false,
+      force: force,
     );
     return _result!;
   }
@@ -104,6 +117,7 @@ class AssetCompressor {
       allMediaAssets: {relativePath},
       assetsForCompression: [relativePath],
       assetsToIgnore: null,
+      skippedAssets: null,
       assetsForCompressionTree: console.buildTree([relativePath]),
       spaceOfMediaAssetsBeforeCompress: size.toDouble(),
       potentiallySavedSpace: (size.toDouble() * (1 - quality / 100)) / 2,
@@ -112,6 +126,7 @@ class AssetCompressor {
       outputPath: client.outputPath,
       hasAnalyzed: true,
       hasCompressed: false,
+      force: force,
     );
     _result = result;
 

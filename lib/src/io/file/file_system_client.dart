@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:io';
 import 'dart:typed_data';
+import 'package:crypto/crypto.dart';
 import 'package:media_asset_optimizer/src/exception/file_exception.dart';
 import 'package:path/path.dart' as p;
 
@@ -103,6 +104,10 @@ class FileSystemClient {
     return File(path).writeAsBytesSync(bytes);
   }
 
+  void writeAsString(String path, String content) {
+    return File(path).writeAsStringSync(content);
+  }
+
   int lengthSync(String path) {
     return File(path).lengthSync();
   }
@@ -117,6 +122,15 @@ class FileSystemClient {
 
   void deleteSync(String path) {
     return File(path).deleteSync(recursive: true);
+  }
+
+  DateTime lastModified(String path) {
+    return File(path).lastModifiedSync();
+  }
+
+  String hash(String path) {
+    final bytes = readAsBytes(path);
+    return sha256.convert(bytes).toString();
   }
 
   // ============

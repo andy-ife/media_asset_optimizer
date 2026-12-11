@@ -66,7 +66,7 @@
 56. ~~Linux: Don't need ffmpeg for images only~~
 
 IMPORTANT - USER FEEDBACK!!!
-1. Modified file hashing/tracking to prevent compressing same files repeatedly on reruns
+1. Modified file hashing/tracking to prevent compressing same files repeatedly on reruns. Also add support for force compress all
 2. Show diffs of actual release bundle size before and after running the tool
 3. Improve dry-run output
 4. Store a history of what the tool has done - files modified, size changes

@@ -29,6 +29,7 @@ class Runner {
           if (result == null) return;
 
           if (result.hasCompressed) {
+            compressor.changelogManager.updateChangelog(result);
             printer.printWorkSummary(result);
           }
           break;
@@ -41,6 +42,7 @@ class Runner {
           }
           final result = await compressor.compressFile(assetPath);
           if (result != null && result.hasCompressed) {
+            compressor.changelogManager.updateChangelog(result);
             printer.printWorkSummary(result);
           }
           break;

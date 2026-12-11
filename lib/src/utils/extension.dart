@@ -1,3 +1,20 @@
+import 'dart:convert';
+
+/// Helpers for formatting JSON strings.
+extension StringJsonFormatter on String {
+  /// Returns this string formatted as indented JSON.
+  ///
+  /// [indent] is used for each indentation level (defaults to two spaces).
+  /// If this string is not valid JSON, it is returned unchanged.
+  String formatJson({String indent = '  '}) {
+    try {
+      return JsonEncoder.withIndent(indent).convert(jsonDecode(this));
+    } on FormatException {
+      return this;
+    }
+  }
+}
+
 extension DoubleStorageFormatter on double {
   /// Converts a double value representing bytes into a human-readable string
   /// with 'b', 'MB', or 'GB' appended as appropriate.

@@ -1,38 +1,56 @@
 import 'dart:convert';
+import 'dart:io';
+import 'dart:isolate';
 
 import 'package:media_asset_optimizer/src/models/changed_size.dart';
 import 'package:media_asset_optimizer/src/utils/extension.dart';
+import 'package:path/path.dart' as p;
+
+const _packageName = 'media_asset_optimizer';
+final _pubspecVersionRegex = RegExp(
+  r'^\s*version:\s*([^\s#]+)',
+  multiLine: true,
+);
 
 /// Represents one complete session/running of the application where at least one file was modified
 class Session {
   final String command;
   final List<String> args;
-  final ChangedSize bundleSize;
+  final ChangedSize? bundleSize;
   final DateTime startedAt;
-  final DateTime endedAt;
+  final DateTime? endedAt;
   final int totalFilesCompressed;
-  final String projectVersion;
-  final String mediaAssetOptimizerVersion;
+  late final String projectVersion;
+  late final String mediaAssetOptimizerVersion;
 
-  const Session({
+  Session({
     required this.command,
     required this.args,
     required this.bundleSize,
     required this.startedAt,
     required this.endedAt,
     required this.totalFilesCompressed,
-    required this.projectVersion,
-    required this.mediaAssetOptimizerVersion,
   });
+
+  /// Use this to initialize the Session
+  ///
+  /// Locates the running Dart package and gets the version as well as the project version
+  Future<Session> init() async {
+    projectVersion = _readVersionFromPubspec(
+      p.join(Directory.current.path, 'pubspec.yaml'),
+    );
+    mediaAssetOptimizerVersion = await _readRunningPackageVersion();
+    return this;
+  }
 
   String toJson() {
     return jsonEncode({
       'media_asset_optimizer_version': mediaAssetOptimizerVersion,
       'command': command,
       'args': args,
-      'bundle_size': bundleSize.toJson(),
+      if (bundleSize != null) 'bundle_size': bundleSize?.toJson(),
       'started_at': startedAt.formatDate(showTime: true),
-      'ended_at': endedAt.formatDate(showTime: true),
+      if (endedAt != null) 'ended_at': endedAt?.formatDate(showTime: true),
       'total_files_compressed': totalFilesCompressed,
       'project_version': projectVersion,
     });
@@ -40,15 +58,105 @@ class Session {
 
   factory Session.fromJson(String json) {
     final jsonMap = jsonDecode(json);
-    return Session(
+    final session = Session(
       command: jsonMap['command'],
       args: jsonMap['args'],
       bundleSize: ChangedSize.fromJson(jsonMap['bundle_size']),
       startedAt: jsonMap['started_at'],
       endedAt: jsonMap['ended_at'],
       totalFilesCompressed: jsonMap['total_files_compressed'],
-      projectVersion: jsonMap['project_version'],
-      mediaAssetOptimizerVersion: jsonMap['media_asset_optimizer_version'],
     );
+    session.projectVersion = jsonMap['project_version'];
+    session.mediaAssetOptimizerVersion =
+        jsonMap['media_asset_optimizer_version'];
+    return session;
   }
+
+  /// Creates a copy with the provided values replacing the current values.
+  ///
+  /// Nullable fields use callbacks so they can be explicitly cleared by
+  /// returning `null`.
+  Session copyWith({
+    String? command,
+    List<String>? args,
+    ChangedSize? Function()? bundleSize,
+    DateTime? startedAt,
+    DateTime? Function()? endedAt,
+    int? totalFilesCompressed,
+    String? projectVersion,
+    String? mediaAssetOptimizerVersion,
+  }) {
+    final copy = Session(
+      command: command ?? this.command,
+      args: args ?? this.args,
+      bundleSize: bundleSize == null ? this.bundleSize : bundleSize(),
+      startedAt: startedAt ?? this.startedAt,
+      endedAt: endedAt == null ? this.endedAt : endedAt(),
+      totalFilesCompressed: totalFilesCompressed ?? this.totalFilesCompressed,
+    );
+    copy.projectVersion = projectVersion ?? this.projectVersion;
+    copy.mediaAssetOptimizerVersion =
+        mediaAssetOptimizerVersion ?? this.mediaAssetOptimizerVersion;
+    return copy;
+  }
+
+  @override
+  bool operator ==(Object other) {
+    return identical(this, other) ||
+        other is Session &&
+            command == other.command &&
+            _listEquals(args, other.args) &&
+            bundleSize?.before == other.bundleSize?.before &&
+            bundleSize?.after == other.bundleSize?.after &&
+            startedAt == other.startedAt &&
+            endedAt == other.endedAt &&
+            totalFilesCompressed == other.totalFilesCompressed &&
+            projectVersion == other.projectVersion &&
+            mediaAssetOptimizerVersion == other.mediaAssetOptimizerVersion;
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    command,
+    Object.hashAll(args),
+    bundleSize == null
+        ? null
+        : Object.hash(bundleSize!.before, bundleSize!.after),
+    startedAt,
+    endedAt,
+    totalFilesCompressed,
+    projectVersion,
+    mediaAssetOptimizerVersion,
+  );
+}
+
+bool _listEquals(List<String> first, List<String> second) {
+  if (identical(first, second)) return true;
+  if (first.length != second.length) return false;
+  for (var i = 0; i < first.length; i++) {
+    if (first[i] != second[i]) return false;
+  }
+  return true;
+}
+
+String _readVersionFromPubspec(String path) {
+  try {
+    final content = File(path).readAsStringSync();
+    final match = _pubspecVersionRegex.firstMatch(content);
+    return match?.group(1)?.replaceAll(RegExp(r'''^["']|["']$'''), '') ??
+        'unknown';
+  } on FileSystemException {
+    return 'unknown';
+  }
+}
+
+Future<String> _readRunningPackageVersion() async {
+  final uri = await Isolate.resolvePackageUri(
+    Uri.parse('package:$_packageName/$_packageName.dart'),
+  );
+  if (uri == null || !uri.isScheme('file')) return 'unknown';
+
+  // Package root is the parent of the package's 'lib' directory.
+  final packageRoot = p.dirname(p.dirname(uri.toFilePath()));
+  return _readVersionFromPubspec(p.join(packageRoot, 'pubspec.yaml'));
 }

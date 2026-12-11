@@ -15,6 +15,13 @@ enum CliMode {
   final String abbr;
 }
 
+enum CliFlags {
+  force('force');
+
+  const CliFlags(this.name);
+  final String name;
+}
+
 enum CliArgs {
   quality('quality', 'q'),
   singleFile('single-file', 'f'),
@@ -49,6 +56,10 @@ class Cli {
   String? outputPath;
   String? ffmpegPath;
 
+  bool force = false;
+
+  final command = 'dart run media_asset_optimizer';
+
   CliMode start(List<String> arguments) {
     final parser =
         ArgParser()
@@ -71,6 +82,11 @@ class Cli {
             CliMode.dryRun.name,
             abbr: CliMode.dryRun.abbr,
             defaultsTo: false,
+          )
+          ..addFlag(
+            CliFlags.force.name,
+            defaultsTo: false,
+            help: 'Ignore media_log.json and compress all assets',
           )
           ..addOption(
             CliArgs.quality.name,
@@ -106,6 +122,9 @@ class Cli {
     bool compressAll = argResults[CliMode.compressAll.name] as bool;
     bool compressSome = argResults[CliMode.compressSome.name] as bool;
     bool dryRun = argResults[CliMode.dryRun.name] as bool;
+
+    bool force = argResults[CliFlags.force.name] as bool;
+    this.force = force;
 
     if (requestingHelp) {
       showHelp();

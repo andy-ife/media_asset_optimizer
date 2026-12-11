@@ -14,10 +14,11 @@ final pubspecEnvironmentRegex = RegExp(
   multiLine: true,
 );
 
-/// Scans the project for media assets.
+/// Scans the project for all assets - both media and non-media.
 ///
 /// Checks the pubspec.yaml file, [assetsDir], [androidAssetsDir], and [iosAssetsDir].
 class AssetUsageScanner {
+  /// Creates an [AssetUsageScanner] with a [FileSystemClient] and [Console]
   AssetUsageScanner({required this.fs, Console? console})
     : console = console ?? Console(),
       assert(
