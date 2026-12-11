@@ -130,7 +130,13 @@ class CompressionClient {
       if (outputPath == null) {
         fs.writeAsBytes(path, outputBytes);
       } else {
-        fs.writeAsBytes(p.join(outputPath!, p.basename(path)), outputBytes);
+        final resolvedOutputPath = AssetUtils.getResolvedOutputPath(
+          fs.projectRoot,
+          outputPath,
+          path,
+        );
+        if (!fs.fileExists(outputPath!)) fs.createFile(resolvedOutputPath);
+        fs.writeAsBytes(resolvedOutputPath, outputBytes);
       }
       return (inputLength - outputLength).toDouble();
     } else {
@@ -142,7 +148,11 @@ class CompressionClient {
     final tempPath =
         outputPath == null
             ? p.join(fs.projectRoot, '.dart_tool', '.temp', p.basename(path))
-            : p.join(outputPath!, p.basename(path));
+            : AssetUtils.getResolvedOutputPath(
+              fs.projectRoot,
+              outputPath,
+              path,
+            );
 
     try {
       if (!fs.fileExists(tempPath)) fs.createFile(tempPath);

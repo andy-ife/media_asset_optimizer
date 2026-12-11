@@ -60,7 +60,7 @@ class Runner {
   }
 
   void dryRun() {
-    final compressResult = compressor.analyze();
+    final compressResult = compressor.analyze(cliMode);
 
     printer.printDryRunAnalysis(compressResult);
   }
@@ -68,7 +68,7 @@ class Runner {
   Future<CompressionResult?> compress({
     required bool selectAssetsToIgnore,
   }) async {
-    final compress0 = compressor.analyze();
+    final compress0 = compressor.analyze(cliMode);
     printer.printCompressAnalysis(compress0);
 
     final compress1 = await compressor.compressMultiple(

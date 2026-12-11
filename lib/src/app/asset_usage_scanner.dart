@@ -8,6 +8,8 @@ const assetsDir = 'assets';
 const androidAssetsDir = 'android/app/src/main/res';
 const iosAssetsDir = 'ios/Runner/Assets/Assets.xcassets';
 
+List<String> get allAssetsDirs => [assetsDir, androidAssetsDir, iosAssetsDir];
+
 final pubspecNameRegex = RegExp(r'^\s*name:\s*([a-z0-9_]+)', multiLine: true);
 final pubspecEnvironmentRegex = RegExp(
   r'^\s*environment:\s*\n(?:[ \t]+.+\n?)*',

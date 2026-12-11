@@ -1,9 +1,7 @@
-import 'dart:convert';
 import 'dart:io';
 import 'dart:isolate';
 
 import 'package:media_asset_optimizer/src/models/changed_size.dart';
-import 'package:media_asset_optimizer/src/utils/extension.dart';
 import 'package:path/path.dart' as p;
 
 const _packageName = 'media_asset_optimizer';
@@ -43,32 +41,34 @@ class Session {
     return this;
   }
 
-  String toJson() {
-    return jsonEncode({
+  Map<String, dynamic> toJson() {
+    return {
       'media_asset_optimizer_version': mediaAssetOptimizerVersion,
       'command': command,
       'args': args,
       if (bundleSize != null) 'bundle_size': bundleSize?.toJson(),
-      'started_at': startedAt.formatDate(showTime: true),
-      if (endedAt != null) 'ended_at': endedAt?.formatDate(showTime: true),
+      'started_at': startedAt.toIso8601String(),
+      if (endedAt != null) 'ended_at': endedAt?.toIso8601String(),
       'total_files_compressed': totalFilesCompressed,
       'project_version': projectVersion,
-    });
+    };
   }
 
-  factory Session.fromJson(String json) {
-    final jsonMap = jsonDecode(json);
+  factory Session.fromJson(Map<String, dynamic> json) {
     final session = Session(
-      command: jsonMap['command'],
-      args: jsonMap['args'],
-      bundleSize: ChangedSize.fromJson(jsonMap['bundle_size']),
-      startedAt: jsonMap['started_at'],
-      endedAt: jsonMap['ended_at'],
-      totalFilesCompressed: jsonMap['total_files_compressed'],
+      command: json['command'],
+      args: json['args'] as List<String>,
+      bundleSize:
+          json['bundle_size'] == null
+              ? null
+              : ChangedSize.fromJson(json['bundle_size']),
+      startedAt: DateTime.parse(json['started_at']),
+      endedAt:
+          json['ended_at'] == null ? null : DateTime.parse(json['ended_at']),
+      totalFilesCompressed: json['total_files_compressed'],
     );
-    session.projectVersion = jsonMap['project_version'];
-    session.mediaAssetOptimizerVersion =
-        jsonMap['media_asset_optimizer_version'];
+    session.projectVersion = json['project_version'];
+    session.mediaAssetOptimizerVersion = json['media_asset_optimizer_version'];
     return session;
   }
 

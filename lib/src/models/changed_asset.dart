@@ -1,7 +1,4 @@
-import 'dart:convert';
-
 import 'package:media_asset_optimizer/src/models/changed_size.dart';
-import 'package:media_asset_optimizer/src/utils/extension.dart';
 
 /// Represents a file that may have been formerly optimized by the application.
 ///
@@ -30,30 +27,29 @@ class ChangedAsset {
     required this.isCompressed,
   });
 
-  String toJson() {
-    return jsonEncode({
+  Map<String, dynamic> toJson() {
+    return {
       'name': name,
       'path': path,
       if (outputPath != null) 'output_path': outputPath,
       'hash': hash,
       'size': fileSize.toJson(),
-      'modified_at': modifiedAt.formatDate(showTime: true),
+      'modified_at': modifiedAt.toIso8601String(),
       'compression_quality': compressionQuality ?? 80,
       'is_compressed': isCompressed,
-    });
+    };
   }
 
-  factory ChangedAsset.fromJson(String json) {
-    final jsonMap = jsonDecode(json);
+  factory ChangedAsset.fromJson(Map<String, dynamic> json) {
     return ChangedAsset(
-      name: jsonMap['name'],
-      path: jsonMap['path'],
-      outputPath: jsonMap['output_patu'],
-      hash: jsonMap['hash'],
-      fileSize: ChangedSize.fromJson(jsonMap['size']),
-      modifiedAt: jsonMap['modified_at'],
-      compressionQuality: jsonMap['compression_quality'],
-      isCompressed: jsonMap['is_compressed'],
+      name: json['name'],
+      path: json['path'],
+      outputPath: json['output_path'],
+      hash: json['hash'],
+      fileSize: ChangedSize.fromJson(json['size']),
+      modifiedAt: DateTime.parse(json['modified_at']),
+      compressionQuality: json['compression_quality'],
+      isCompressed: json['is_compressed'],
     );
   }
 

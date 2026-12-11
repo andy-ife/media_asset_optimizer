@@ -1,4 +1,5 @@
 import 'package:media_asset_optimizer/src/app/asset_changelog_manager.dart';
+import 'package:media_asset_optimizer/src/app/cli.dart';
 import 'package:media_asset_optimizer/src/io/file/compression_client.dart';
 import 'package:media_asset_optimizer/src/io/file/file_system_client.dart';
 import 'package:media_asset_optimizer/src/models/compression_result.dart';
@@ -36,18 +37,24 @@ class AssetCompressor {
   CompressionResult? _result;
   CompressionResult? get result => _result;
 
-  CompressionResult analyze() {
+  CompressionResult analyze(CliMode mode) {
     final List<String> assetsForCompression = [];
     double spaceofMediaAssetsBeforeCompress = 0;
 
-    final allUntrackedAssets = changelogManager
-        .getUntrackedAssetsForCompression(allAssets)
-        .where(AssetUtils.isMedia);
-    final allMediaAssets = allUntrackedAssets.where(AssetUtils.isMedia);
-    final skippedAssets =
-        allMediaAssets.toSet().difference(allUntrackedAssets.toSet()).toList();
+    final mediaAssets = allAssets.where(AssetUtils.isMedia).toSet();
+    final assetsToCompress =
+        force
+            ? mediaAssets
+            : changelogManager.getUntrackedAssetsForCompression(mediaAssets);
+    final skippedAssets = mediaAssets.difference(assetsToCompress).toList();
 
-    for (final assetPath in allMediaAssets) {
+    if (skippedAssets.isNotEmpty) {
+      console.printInfo(
+        'Skipping ${skippedAssets.length} previously compressed assets (Check media_log.json for details). You can override this behaviour and force the tool to compress all assets using --force',
+      );
+    }
+
+    for (final assetPath in assetsToCompress) {
       final path = p.join(fs.projectRoot, assetPath);
       bool isNonEmpty = false;
       try {
@@ -55,7 +62,7 @@ class AssetCompressor {
           final size = fs.lengthSync(path);
           isNonEmpty = size > 0;
           spaceofMediaAssetsBeforeCompress += size;
-          changelogManager.updateFileSizesBefore(MapEntry('path', size));
+          changelogManager.updateFileSizesBefore(MapEntry(assetPath, size));
         }
       } catch (e) {
         console.printWarning('Could not check size of "$assetPath": $e');
@@ -70,7 +77,7 @@ class AssetCompressor {
     final quality = client.quality ?? defaultQuality;
 
     _result = CompressionResult(
-      allMediaAssets: allMediaAssets.toSet(),
+      allMediaAssets: mediaAssets,
       assetsForCompression: assetsForCompression,
       skippedAssets: skippedAssets,
       assetsToIgnore: null,
@@ -84,6 +91,7 @@ class AssetCompressor {
       hasAnalyzed: true,
       hasCompressed: false,
       force: force,
+      cliMode: mode,
     );
     return _result!;
   }
@@ -110,6 +118,7 @@ class AssetCompressor {
       console.printWarning('File is empty, skipping compression: "$assetPath"');
       return null;
     }
+    changelogManager.updateFileSizesBefore(MapEntry(relativePath, size));
 
     final quality = client.quality ?? defaultQuality;
 
@@ -127,6 +136,7 @@ class AssetCompressor {
       hasAnalyzed: true,
       hasCompressed: false,
       force: force,
+      cliMode: CliMode.compressFile,
     );
     _result = result;
 
@@ -166,6 +176,13 @@ class AssetCompressor {
 
     var curResult = _result!;
 
+    if (curResult.skippedAssets != null &&
+        curResult.skippedAssets!.isNotEmpty) {
+      console.printInfo(
+        'Skipping ${curResult.skippedAssets!.length} previously compressed assets (Check media_log.json for details). You can override this behaviour and force the tool to compress all assets using --force',
+      );
+    }
+
     if (selectAssetsToIgnore) {
       List<String> totalAssets = [];
       console.printInfo(
@@ -173,13 +190,15 @@ class AssetCompressor {
       );
       final indexes = console.printMultiSelect(
         message: 'space: Select  |  enter: Confirm selection',
-        options: curResult.allMediaAssets.toList(),
+        options: curResult.assetsForCompression.toList(),
       );
-      final toRemove = curResult.allMediaAssets.indexed
+      final toRemove = curResult.assetsForCompression.indexed
           .where((e) => indexes.contains(e.$1))
           .map((e) => e.$2);
       totalAssets =
-          curResult.allMediaAssets.where((e) => !toRemove.contains(e)).toList();
+          curResult.assetsForCompression
+              .where((e) => !toRemove.contains(e))
+              .toList();
       curResult.assetsForCompression = totalAssets;
       curResult.assetsToIgnore = toRemove.toList();
 
@@ -194,7 +213,7 @@ class AssetCompressor {
     }
 
     if (curResult.assetsForCompression.isEmpty) {
-      console.printSuccess('No assets to compress. Keeping all assets...');
+      console.printSuccess('Nothing to compress. Keeping all assets...');
       return curResult;
     }
 
@@ -240,7 +259,7 @@ class AssetCompressor {
         curResult
           ..spaceOfMediaAssetsAfterCompress =
               curResult.spaceOfMediaAssetsBeforeCompress - freedSpace
-          ..hasCompressed = true;
+          ..hasCompressed = freedSpace > 0;
 
     return _result;
   }
@@ -265,6 +284,7 @@ class AssetCompressor {
         final res = client.compressMedia(path);
         if (res != null && res > 0) {
           result += res;
+          changelogManager.updateFilesCompressed(assetRelativePath);
           console.printSuccess(
             '\nCompressed: $assetRelativePath: -${res.toStorageString()}',
           );

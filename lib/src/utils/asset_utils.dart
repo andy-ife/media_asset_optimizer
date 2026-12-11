@@ -53,4 +53,19 @@ class AssetUtils {
           : isAudio(path)
           ? AssetType.audio
           : AssetType.unkown;
+
+  static String getResolvedOutputPath(
+    String projectRoot,
+    String? outputDir,
+    String assetRelativePath,
+  ) {
+    if (outputDir == null) {
+      return assetRelativePath;
+    }
+    final relative =
+        p.isAbsolute(assetRelativePath)
+            ? p.relative(assetRelativePath, from: projectRoot)
+            : assetRelativePath;
+    return p.join(outputDir, relative);
+  }
 }
