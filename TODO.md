@@ -75,7 +75,7 @@ IMPORTANT - USER FEEDBACK!!!
 - Fix inaccurate pre-compression estimate
 - Improve test structure. It's highly disorganized
 - Clean up App().start(). It is doing too much setup work
-- Create example app
+- Create example app: Should be a simple app showing a variety of media files - original vs compressed at different qualities
 - Add integration test
 - Add more fine-grained quality controls per format
 - Add tests for ImgTranscoder and CompressionClient.compressImage()

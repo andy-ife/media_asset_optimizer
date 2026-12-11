@@ -12,6 +12,7 @@ import 'package:media_asset_optimizer/src/utils/extension.dart';
 class ChangedFile {
   final String name;
   final String path;
+  final String? outputPath;
   final String hash;
   final ChangedSize fileSize;
   final DateTime modifiedAt;
@@ -22,6 +23,7 @@ class ChangedFile {
   const ChangedFile({
     required this.name,
     required this.path,
+    required this.outputPath,
     required this.hash,
     required this.fileSize,
     required this.modifiedAt,
@@ -34,6 +36,7 @@ class ChangedFile {
     return jsonEncode({
       'name': name,
       'path': path,
+      'output_path': outputPath,
       'hash': hash,
       'size': fileSize.toJson(),
       'modified_at': modifiedAt.formatDate(showTime: true),
@@ -48,12 +51,13 @@ class ChangedFile {
     return ChangedFile(
       name: jsonMap['name'],
       path: jsonMap['path'],
+      outputPath: jsonMap['output_patu'],
       hash: jsonMap['hash'],
-      fileSize: ChangedSize.fromJson(jsonMap['fileSize']),
-      modifiedAt: jsonMap['modifiedAt'],
-      createdAt: jsonMap['createdAt'],
-      compressionQuality: jsonMap['compressionQuality'],
-      isCompressed: jsonMap['isCompressed'],
+      fileSize: ChangedSize.fromJson(jsonMap['size']),
+      modifiedAt: jsonMap['modified_at'],
+      createdAt: jsonMap['created_at'],
+      compressionQuality: jsonMap['compression_quality'],
+      isCompressed: jsonMap['is_compressed'],
     );
   }
 }

@@ -50,21 +50,21 @@ void main() {
       final flutterAssets = sampleFlutterAssets;
       when(
         () => fs.getFilesRecursivelyRelative(
-          p.join(sampleProjectRoot, ASSETS_DIR),
+          p.join(sampleProjectRoot, assetsDir),
         ),
       ).thenAnswer((_) => flutterAssets);
 
       final androidAssets = sampleAndroidAssets;
       when(
         () => fs.getFilesRecursivelyRelative(
-          p.join(sampleProjectRoot, ANDROID_ASSETS_DIR),
+          p.join(sampleProjectRoot, androidAssetsDir),
         ),
       ).thenAnswer((_) => androidAssets);
 
       final iosAssets = sampleIosAssets;
       when(
         () => fs.getFilesRecursivelyRelative(
-          p.join(sampleProjectRoot, IOS_ASSETS_DIR),
+          p.join(sampleProjectRoot, iosAssetsDir),
         ),
       ).thenAnswer((_) => iosAssets);
 
@@ -89,7 +89,7 @@ void main() {
       final fs = MockFileSystemClient();
       when(() => fs.isDirectory(any())).thenAnswer((_) => false);
       when(
-        () => fs.directoryExists(p.join(sampleProjectRoot, ASSETS_DIR)),
+        () => fs.directoryExists(p.join(sampleProjectRoot, assetsDir)),
       ).thenAnswer((_) => false);
 
       final scanner = AssetUsageScanner(fs: fs, console: mockConsole);
@@ -111,21 +111,21 @@ void main() {
       final flutterAssets = {...sampleFlutterAssets, ...sampleIgnoredDirs};
       when(
         () => fs.getFilesRecursivelyRelative(
-          p.join(sampleProjectRoot, ASSETS_DIR),
+          p.join(sampleProjectRoot, assetsDir),
         ),
       ).thenAnswer((_) => flutterAssets);
 
       final androidAssets = {...sampleAndroidAssets, ...sampleIgnoredDirs};
       when(
         () => fs.getFilesRecursivelyRelative(
-          p.join(sampleProjectRoot, ANDROID_ASSETS_DIR),
+          p.join(sampleProjectRoot, androidAssetsDir),
         ),
       ).thenAnswer((_) => androidAssets);
 
       final iosAssets = {...sampleIosAssets, ...sampleIgnoredDirs};
       when(
         () => fs.getFilesRecursivelyRelative(
-          p.join(sampleProjectRoot, IOS_ASSETS_DIR),
+          p.join(sampleProjectRoot, iosAssetsDir),
         ),
       ).thenAnswer((_) => iosAssets);
 

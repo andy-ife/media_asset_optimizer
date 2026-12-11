@@ -80,7 +80,7 @@ void main() {
         await App(fs: fs, console: console).start(['-a']);
         verify(
           () =>
-              fs.directoryExists(p.normalize('$sampleProjectRoot/$ASSETS_DIR')),
+              fs.directoryExists(p.normalize('$sampleProjectRoot/$assetsDir')),
         ).called(1);
         verify(
           () => console.printInfo('\nNo assets found in the project. Exiting.'),

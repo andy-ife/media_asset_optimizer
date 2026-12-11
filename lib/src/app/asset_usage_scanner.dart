@@ -4,15 +4,9 @@ import 'package:media_asset_optimizer/src/io/tui/console.dart';
 import 'package:media_asset_optimizer/src/utils/asset_utils.dart';
 import 'package:path/path.dart' as p;
 
-// ignore_for_file: constant_identifier_names
-
-const ASSETS_DIR = 'assets';
-const ANDROID_ASSETS_DIR = 'android/app/src/main/res';
-const IOS_ASSETS_DIR = 'ios/Runner/Assets/Assets.xcassets';
-
-// const MACOS_ASSETS_DIR = 'macos/Runner/Assets.xcassets';
-// const WINDOWS_ASSETS_DIR = 'windows/runner/resources';
-// const LINUX_ASSETS_DIR = 'linux/runner/resources';
+const assetsDir = 'assets';
+const androidAssetsDir = 'android/app/src/main/res';
+const iosAssetsDir = 'ios/Runner/Assets/Assets.xcassets';
 
 final pubspecNameRegex = RegExp(r'^\s*name:\s*([a-z0-9_]+)', multiLine: true);
 final pubspecEnvironmentRegex = RegExp(
@@ -22,7 +16,7 @@ final pubspecEnvironmentRegex = RegExp(
 
 /// Scans the project for media assets.
 ///
-/// Checks `pubspec.yaml`, `assets/`, `android/app/src/main/res/`, and `ios/Runner/Assets/Assets.xcassets/`.
+/// Checks the pubspec.yaml file, [assetsDir], [androidAssetsDir], and [iosAssetsDir].
 class AssetUsageScanner {
   AssetUsageScanner({required this.fs, Console? console})
     : console = console ?? Console(),
@@ -49,15 +43,15 @@ class AssetUsageScanner {
   }
 
   Set<String> getFlutterAssets() {
-    return findAllFilesInDirectory(p.join(fs.projectRoot, ASSETS_DIR));
+    return findAllFilesInDirectory(p.join(fs.projectRoot, assetsDir));
   }
 
   Set<String> getAndroidAssets() {
-    return findAllFilesInDirectory(p.join(fs.projectRoot, ANDROID_ASSETS_DIR));
+    return findAllFilesInDirectory(p.join(fs.projectRoot, androidAssetsDir));
   }
 
   Set<String> getIosAssets() {
-    return findAllFilesInDirectory(p.join(fs.projectRoot, IOS_ASSETS_DIR));
+    return findAllFilesInDirectory(p.join(fs.projectRoot, iosAssetsDir));
   }
 
   Set<String> getPubspecAssets() {

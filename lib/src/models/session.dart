@@ -27,6 +27,7 @@ class Session {
 
   String toJson() {
     return jsonEncode({
+      'media_asset_optimizer_version': mediaAssetOptimizerVersion,
       'command': command,
       'args': args,
       'bundle_size': bundleSize.toJson(),
@@ -34,7 +35,6 @@ class Session {
       'ended_at': endedAt.formatDate(showTime: true),
       'total_files_compressed': totalFilesCompressed,
       'project_version': projectVersion,
-      'media_asset_optimizer_version': mediaAssetOptimizerVersion,
     });
   }
 
@@ -43,12 +43,12 @@ class Session {
     return Session(
       command: jsonMap['command'],
       args: jsonMap['args'],
-      bundleSize: ChangedSize.fromJson(jsonMap['bundleSize']),
-      startedAt: jsonMap['startedAt'],
-      endedAt: jsonMap['endedAt'],
-      totalFilesCompressed: jsonMap['totalFilesCompressed'],
-      projectVersion: jsonMap['projectVersion'],
-      mediaAssetOptimizerVersion: jsonMap['mediaAssetOptimizerVersion'],
+      bundleSize: ChangedSize.fromJson(jsonMap['bundle_size']),
+      startedAt: jsonMap['started_at'],
+      endedAt: jsonMap['ended_at'],
+      totalFilesCompressed: jsonMap['total_files_compressed'],
+      projectVersion: jsonMap['project_version'],
+      mediaAssetOptimizerVersion: jsonMap['media_asset_optimizer_version'],
     );
   }
 }
