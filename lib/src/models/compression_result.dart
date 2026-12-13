@@ -1,10 +1,12 @@
 import 'package:media_asset_optimizer/src/app/cli.dart';
+import 'package:media_asset_optimizer/src/models/changed_asset.dart';
 
 /// Represents the result of a compression session by the application
 class CompressionResult {
   CompressionResult({
     required this.allMediaAssets,
     required this.assetsForCompression,
+    required this.assetsCompressedSuccessfully,
     required this.skippedAssets,
     required this.assetsToIgnore,
     required this.assetsForCompressionTree,
@@ -25,6 +27,10 @@ class CompressionResult {
   /// Assets to be compressed. Media assets only. Usually excludes previously compressed assets via media_log.json,
   /// but this behaviour can be overriden using `--force` Cli Flag
   List<String> assetsForCompression;
+
+  /// Assets compressed successfully without errors.
+  /// Ready to be processed by [AssetChangelogManager] and added to the [logFile]
+  List<ChangedAsset> assetsCompressedSuccessfully;
 
   /// List of previously compressed assets from media_log.json that we are skipping
   List<String>? skippedAssets;

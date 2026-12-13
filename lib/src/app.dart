@@ -65,7 +65,7 @@ class App {
         if (root.isEmpty) {
           // relative
           final relative = p.relative(outputPath);
-          outputPath = p.join(fs.projectRoot, relative);
+          outputPath = relative;
           fs.createDir(outputPath);
           cli.outputPath = outputPath;
         } else {
@@ -115,6 +115,7 @@ class App {
             startedAt: DateTime.now(),
             endedAt: null,
             totalFilesCompressed: 0,
+            outputPaths: [],
           ).init();
 
       // Start

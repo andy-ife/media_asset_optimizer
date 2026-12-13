@@ -57,15 +57,20 @@ class AssetUtils {
   static String getResolvedOutputPath(
     String projectRoot,
     String? outputDir,
-    String assetRelativePath,
-  ) {
+    String assetRelativePath, {
+    bool relative = false,
+  }) {
     if (outputDir == null) {
       return assetRelativePath;
     }
-    final relative =
+    final relativePath =
         p.isAbsolute(assetRelativePath)
             ? p.relative(assetRelativePath, from: projectRoot)
             : assetRelativePath;
-    return p.join(outputDir, relative);
+
+    final fullAssetPath = p.join(outputDir, relativePath);
+    return !relative
+        ? fullAssetPath
+        : p.relative(fullAssetPath, from: projectRoot);
   }
 }

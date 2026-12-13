@@ -10,7 +10,7 @@ final _pubspecVersionRegex = RegExp(
   multiLine: true,
 );
 
-/// Represents one complete session/running of the application where at least one file was modified
+/// Represents a complete or running session of the application where at least one file is modified
 class Session {
   final String command;
   final List<String> args;
@@ -18,6 +18,7 @@ class Session {
   final DateTime startedAt;
   final DateTime? endedAt;
   final int totalFilesCompressed;
+  List<String> outputPaths;
   late final String projectVersion;
   late final String mediaAssetOptimizerVersion;
 
@@ -27,6 +28,7 @@ class Session {
     required this.bundleSize,
     required this.startedAt,
     required this.endedAt,
+    required this.outputPaths,
     required this.totalFilesCompressed,
   });
 
@@ -49,6 +51,7 @@ class Session {
       if (bundleSize != null) 'bundle_size': bundleSize?.toJson(),
       'started_at': startedAt.toIso8601String(),
       if (endedAt != null) 'ended_at': endedAt?.toIso8601String(),
+      'output_paths': outputPaths,
       'total_files_compressed': totalFilesCompressed,
       'project_version': projectVersion,
     };
@@ -57,7 +60,7 @@ class Session {
   factory Session.fromJson(Map<String, dynamic> json) {
     final session = Session(
       command: json['command'],
-      args: json['args'] as List<String>,
+      args: json['args'].map<String>((e) => e.toString()).toList(),
       bundleSize:
           json['bundle_size'] == null
               ? null
@@ -66,6 +69,8 @@ class Session {
       endedAt:
           json['ended_at'] == null ? null : DateTime.parse(json['ended_at']),
       totalFilesCompressed: json['total_files_compressed'],
+      outputPaths:
+          json['output_paths'].map<String>((e) => e.toString()).toList(),
     );
     session.projectVersion = json['project_version'];
     session.mediaAssetOptimizerVersion = json['media_asset_optimizer_version'];
@@ -85,6 +90,7 @@ class Session {
     int? totalFilesCompressed,
     String? projectVersion,
     String? mediaAssetOptimizerVersion,
+    List<String>? outputPaths,
   }) {
     final copy = Session(
       command: command ?? this.command,
@@ -93,6 +99,7 @@ class Session {
       startedAt: startedAt ?? this.startedAt,
       endedAt: endedAt == null ? this.endedAt : endedAt(),
       totalFilesCompressed: totalFilesCompressed ?? this.totalFilesCompressed,
+      outputPaths: outputPaths ?? this.outputPaths,
     );
     copy.projectVersion = projectVersion ?? this.projectVersion;
     copy.mediaAssetOptimizerVersion =
@@ -111,6 +118,7 @@ class Session {
             startedAt == other.startedAt &&
             endedAt == other.endedAt &&
             totalFilesCompressed == other.totalFilesCompressed &&
+            _listEquals(outputPaths, other.outputPaths) &&
             projectVersion == other.projectVersion &&
             mediaAssetOptimizerVersion == other.mediaAssetOptimizerVersion;
   }
@@ -125,6 +133,7 @@ class Session {
     startedAt,
     endedAt,
     totalFilesCompressed,
+    outputPaths,
     projectVersion,
     mediaAssetOptimizerVersion,
   );

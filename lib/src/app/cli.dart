@@ -58,7 +58,7 @@ class Cli {
 
   bool force = false;
 
-  final command = 'dart run media_asset_optimizer';
+  final command = '`dart run media_asset_optimizer`';
 
   CliMode start(List<String> arguments) {
     final parser =

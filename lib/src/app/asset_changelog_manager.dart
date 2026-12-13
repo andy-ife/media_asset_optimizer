@@ -4,41 +4,30 @@ import 'package:media_asset_optimizer/src/app/cli.dart';
 import 'package:media_asset_optimizer/src/io/file/file_system_client.dart';
 import 'package:media_asset_optimizer/src/io/tui/console.dart';
 import 'package:media_asset_optimizer/src/models/changed_asset.dart';
-import 'package:media_asset_optimizer/src/models/changed_size.dart';
 import 'package:media_asset_optimizer/src/models/compression_result.dart';
 import 'package:media_asset_optimizer/src/models/session.dart';
-import 'package:media_asset_optimizer/src/utils/asset_utils.dart';
 import 'package:media_asset_optimizer/src/utils/extension.dart';
 import 'package:path/path.dart' as p;
 
+/// Source of truth for asset changelogs
 const logFile = 'media_log.json';
 
+/// Manages the asset changelog file [logFile] to track previously compressed assets and skip them
+/// on subsequent runs to prevent recompression
 class AssetChangelogManager {
   final FileSystemClient fs;
   final Console console;
+
+  /// Metadata about the current running session of the app
   Session session;
 
   /// List of files/assets from the [logFile]
   List<ChangedAsset> changelogAssets = [];
 
-  /// Map of file paths to their 'before' size i.e size before compression
-  final Map<String, int> _fileSizesBefore = {};
-
-  /// A list of files that compressed successfully during the session
-  final List<String> _filesCompressed = [];
-
-  /// Updates the map of 'before' file sizes. Call this during the single pass file size checks before compression
-  void updateFileSizesBefore(MapEntry<String, int> entry) {
-    _fileSizesBefore.addEntries([entry]);
-  }
-
-  /// Updates the list of files that failed
-  void updateFilesCompressed(String path) {
-    _filesCompressed.add(path);
-  }
-
+  /// Full changelog file path
   String get logPath => p.join(fs.projectRoot, logFile);
 
+  /// Creates an AssetChangelogManager with a [FileSystemClient], [Console], and [Session]
   AssetChangelogManager({
     required this.fs,
     required this.console,
@@ -48,38 +37,23 @@ class AssetChangelogManager {
       if (fs.fileExists(logPath)) {
         final json = fs.readAsString(logPath);
         final jsonMap = jsonDecode(json);
-        changelogAssets = jsonMap['files'].map(ChangedAsset.fromJson).toList();
+        changelogAssets =
+            jsonMap['files']
+                .map<ChangedAsset>((e) => ChangedAsset.fromJson(e))
+                .toList();
+        session.outputPaths = Session.fromJson(jsonMap['session']).outputPaths;
       }
     } catch (e) {
       console.printError(e.toString());
     }
   }
 
+  /// Updates the changelog file [logFile] using [result] after a completed app [Session]
   void updateChangelog(CompressionResult result) {
     if (!result.hasCompressed) {
       return;
     }
-    final newlyChangedAssets =
-        result.assetsForCompression.map((path) {
-          final resolvedPath = AssetUtils.getResolvedOutputPath(
-            fs.projectRoot,
-            result.outputPath,
-            path,
-          );
-          return ChangedAsset(
-            name: p.basename(path),
-            path: path,
-            outputPath: result.outputPath == null ? null : resolvedPath,
-            hash: fs.hash(resolvedPath),
-            fileSize: ChangedSize(
-              before: _fileSizesBefore[path] ?? fs.lengthSync(path),
-              after: fs.lengthSync(resolvedPath),
-            ),
-            modifiedAt: fs.lastModified(resolvedPath),
-            compressionQuality: result.quality,
-            isCompressed: _filesCompressed.contains(path),
-          );
-        }).toList();
+    final newlyChangedAssets = result.assetsCompressedSuccessfully;
     if (changelogAssets.isEmpty ||
         (result.force && result.cliMode == CliMode.compressAll)) {
       changelogAssets = newlyChangedAssets;
@@ -103,14 +77,18 @@ class AssetChangelogManager {
 
     session = session.copyWith(
       endedAt: () => DateTime.now(),
-      totalFilesCompressed: _filesCompressed.length,
+      totalFilesCompressed: newlyChangedAssets.length,
+      outputPaths:
+          result.outputPath == null
+              ? null
+              : [...session.outputPaths, result.outputPath!],
     );
 
     final changelogJson =
         jsonEncode({
           'created_by': 'media_asset_optimizer',
           'description':
-              'Created to track previously compressed assets so that they are not re-compressed on subsequent runs of the tool. You can tell the tool to ignore this file and compress all assets by using the `--force` flag',
+              'Created to track previously compressed assets so that they are not re-compressed on subsequent runs. Ignore this file with `--force`',
           'session': session.toJson(),
           'files': changelogAssets.map((e) => e.toJson()).toList(),
         }).formatJson();
@@ -118,6 +96,10 @@ class AssetChangelogManager {
     _saveToLogFile(changelogJson);
   }
 
+  /// Compares assets from the [logFile] with [allAssets] to prevent repeated compression
+  ///
+  /// Returns a set of assets that are cleared for compression
+  /// (i.e they haven't been compressed before, or some metadata about them changed and now allows recompression)
   Set<String> getUntrackedAssetsForCompression(Set<String> allAssets) {
     if (changelogAssets.isEmpty) {
       return allAssets;
@@ -148,7 +130,9 @@ class AssetChangelogManager {
             continue;
           } else {
             // last resort: check hash
-            if (fs.hash(asset) != changedAssetByPath.hash) {
+            final curHash = fs.hash(asset);
+            if (curHash != changedAssetByPath.fileHashChanged.before &&
+                curHash != changedAssetByPath.fileHashChanged.after) {
               result.add(asset);
             }
           }
@@ -162,7 +146,18 @@ class AssetChangelogManager {
       }
     }
 
-    return result;
+    // Exclude assets that are located in output directories from previous runs
+    final previousOutputDirs = session.outputPaths
+        .map(p.normalize)
+        .where((dir) => dir.isNotEmpty && dir != '.')
+        .toList(growable: false);
+
+    return result.where((asset) {
+      final normalizedAsset = p.normalize(asset);
+      return !previousOutputDirs.any(
+        (outputDir) => p.isWithin(outputDir, normalizedAsset),
+      );
+    }).toSet();
   }
 
   ChangedAsset? _getChangedAssetOfMatchingNameAndPath(String file) {
@@ -184,7 +179,8 @@ class AssetChangelogManager {
     final curSize = fs.lengthSync(curAsset);
     final curModifiedAt = fs.lastModified(curAsset);
 
-    return changedAsset.fileSize.after == curSize &&
+    return (changedAsset.fileSizeChanged.before == curSize ||
+            changedAsset.fileSizeChanged.after == curSize) &&
         curModifiedAt == changedAsset.modifiedAt;
   }
 
@@ -192,7 +188,9 @@ class AssetChangelogManager {
     final curHash = fs.hash(file);
 
     final changedAsset = changelogAssets.firstWhere(
-      (asset) => asset.hash == curHash,
+      (asset) =>
+          asset.fileHashChanged.before == curHash ||
+          asset.fileHashChanged.after == curHash,
       orElse: () => ChangedAsset.empty(),
     );
 

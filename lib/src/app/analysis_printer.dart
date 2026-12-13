@@ -67,7 +67,7 @@ class AnalysisPrinter {
     }
 
     console.printSuccess(
-      '\n• Potential space to be saved: ~${result.potentiallySavedSpace.toStorageString()}',
+      '\n• Potential space to be saved (Estimated): ~${result.potentiallySavedSpace.toStorageString()}',
     );
   }
 
@@ -100,7 +100,7 @@ class AnalysisPrinter {
 
     final totalPotentialSavings = compressResult.potentiallySavedSpace;
     console.printSuccess(
-      '\n• Potential space to be saved: ~${totalPotentialSavings.toStorageString()}',
+      '\n• Potential space to be saved (Estimated): ~${totalPotentialSavings.toStorageString()}',
     );
     console.printInfo(
       '\nRun again without --dry-run to view detailed file trees and apply these changes.\nNote: Your final confirmation is required before any file is modified\n',
