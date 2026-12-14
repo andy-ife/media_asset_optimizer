@@ -8,10 +8,21 @@ import 'package:media_asset_optimizer/src/utils/extension.dart';
 import 'package:media_asset_optimizer/src/utils/asset_utils.dart';
 import 'package:path/path.dart' as p;
 
+/// Handles the core compression logic for different Cli modes, with their successes and failures.
+///
+/// The results of its operations are wrapped in a [CompressionResult] which can be sent and consumed by other application components.
+/// This is the main way to pass data across [App] components
 class AssetCompressor {
+  /// Creates an [AssetCompressor]
+  ///
+  /// - [allAssets] is a set of all assets including non-media
+  /// - [assetsToCompress] is a list of assets marked for compression (media + non-skipped + non-ignored)
+  /// - [skippedAssets] is a list of previously compressed assets from the changelog file that should be skipped
+  /// - [CompressionClient] is the core compression engine that supports images, video, and audio across formats and platforms
+  /// - See [App] in `app.dart` for information on [FileSystemClient] and [Console]
   AssetCompressor({
-    required this.allAssets, // including non-media
-    required this.assetsToCompress, // media + non-skipped + non-ignored
+    required this.allAssets,
+    required this.assetsToCompress,
     required this.skippedAssets,
     required this.fs,
     required this.client,
@@ -26,18 +37,35 @@ class AssetCompressor {
          'CompressionClient() must be initialized asynchronously using CompressionClient.init()',
        );
 
+  /// Set of all assets including non-media
   final Set<String> allAssets;
+
+  /// List of assets marked for compression (media + non-skipped + non-ignored)
   final List<String> assetsToCompress;
+
+  /// List of previously compressed assets from the changelog file that should be skipped
   final List<String> skippedAssets;
-  final FileSystemClient fs;
+
+  /// Core compression engine that supports images, video, and audio across formats and platforms
   final CompressionClient client;
+
+  final FileSystemClient fs;
   final Console console;
 
   CompressionResult? _result;
+
+  /// The [CompressionResult] for the current session
+  ///
+  /// Its properties are updated incrementally as more app operations are completed
   CompressionResult? get result => _result;
 
+  /// The list of successfully compressed assets during the session. Updated incrementally
+  ///
+  /// It is assigned to the [CompressionResult] after a complete session
   final List<ChangedAsset> assetsCompressedSuccessfully = [];
 
+  /// Performs initial analysis of discovered assets before compression.
+  /// This includes file content verification, calculation of size before compression, and file tree building.
   CompressionResult analyze() {
     final List<String> verifiedAssetsToCompress = [];
     double spaceofMediaAssetsBeforeCompress = 0;
@@ -196,6 +224,10 @@ class AssetCompressor {
     return p.relative(absolutePath, from: fs.projectRoot);
   }
 
+  /// Compress multiple assets. Used in the [compressAll] and [compressSome] Cli Modes.
+  ///
+  /// It is an interactive process that requires user input before proceeding with compression.
+  /// During [compressSome] mode, it prompts the user to select which assets to skip
   Future<CompressionResult?> compressMultiple({
     bool selectAssetsToIgnore = false,
   }) async {

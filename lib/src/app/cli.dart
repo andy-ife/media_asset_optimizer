@@ -2,6 +2,9 @@ import 'package:args/args.dart';
 import 'package:media_asset_optimizer/src/io/tui/console.dart';
 import 'package:path/path.dart' as p;
 
+/// The different execution modes for the session.
+///
+/// Used as Cli args that don't take a value (act as boolean)
 enum CliMode {
   compressAll('all', 'a'),
   compressSome('select', 's'),
@@ -15,6 +18,7 @@ enum CliMode {
   final String abbr;
 }
 
+/// Args that do not take a value
 enum CliFlags {
   force('force');
 
@@ -22,6 +26,7 @@ enum CliFlags {
   final String name;
 }
 
+/// Args that take a value
 enum CliArgs {
   quality('quality', 'q'),
   singleFile('single-file', 'f'),
@@ -34,9 +39,14 @@ enum CliArgs {
   final String abbr;
 }
 
+/// Help text padding
 const defaultPadding = 32;
 
+/// Initiates the Cli in the terminal.
+///
+/// It describes the different execution modes with their help text. The user usually selects one of these modes which is returned and used by the app.
 class Cli {
+  /// Creates a [Cli] with a [Console] for terminal output
   Cli({Console? console})
     : console = console ?? Console(),
       assert(
@@ -53,13 +63,20 @@ class Cli {
 
   /// Path to a single asset to compress instead of scanning the project.
   String? singleFile;
+
+  /// Output path for compressed files, to avoid touching originals
   String? outputPath;
+
+  /// **Linux only:** The path to the installed ffmpeg binary if it is not already on the system PATH
   String? ffmpegPath;
 
+  /// Whether the `--force` flag was used
   bool force = false;
 
+  /// Command used to start the Cli. Never changes, although the args used may change.
   final command = '`dart run media_asset_optimizer`';
 
+  /// Starts the interactive Cli, processes user [arguments], and returns the selected [CliMode]
   CliMode start(List<String> arguments) {
     final parser =
         ArgParser()
@@ -211,6 +228,7 @@ class Cli {
     return CliMode.none;
   }
 
+  /// Prints Cli help text
   void showHelp() {
     console.printHeader("Help");
     console.printInfo('Optimize your project\'s assets');
@@ -275,6 +293,7 @@ class Cli {
     console.printInfo('${flag.padRight(defaultPadding)}$description');
   }
 
+  /// Shows tutorial. This is the default when the Cli is started without arguments
   int showTutorial() {
     return console.printSelect(
           message: 'Options',

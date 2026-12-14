@@ -4,10 +4,16 @@ import 'package:media_asset_optimizer/src/io/tui/console.dart';
 import 'package:media_asset_optimizer/src/utils/asset_utils.dart';
 import 'package:path/path.dart' as p;
 
+/// Base Flutter assets dir
 const assetsDir = 'assets';
+
+/// Android resources dir
 const androidAssetsDir = 'android/app/src/main/res';
+
+/// iOS assets dir
 const iosAssetsDir = 'ios/Runner/Assets/Assets.xcassets';
 
+/// All assets
 List<String> get allAssetsDirs => [assetsDir, androidAssetsDir, iosAssetsDir];
 
 final pubspecNameRegex = RegExp(r'^\s*name:\s*([a-z0-9_]+)', multiLine: true);
@@ -31,6 +37,7 @@ class AssetUsageScanner {
   final FileSystemClient fs;
   final Console console;
 
+  /// Scans the entire project for all assets, including non-media. Excludes hidden and ignored dirs.
   Future<Set<String>> getAllAssets() {
     return console.printLoading<Set<String>>(
       message: 'Finding project assets (Excluding hidden and ignored dirs)',
@@ -45,18 +52,22 @@ class AssetUsageScanner {
     );
   }
 
+  /// Scans the Flutter assets folder
   Set<String> getFlutterAssets() {
     return findAllFilesInDirectory(p.join(fs.projectRoot, assetsDir));
   }
 
+  /// Scans the Android resources folder
   Set<String> getAndroidAssets() {
     return findAllFilesInDirectory(p.join(fs.projectRoot, androidAssetsDir));
   }
 
+  /// Scans the iOS assets folder
   Set<String> getIosAssets() {
     return findAllFilesInDirectory(p.join(fs.projectRoot, iosAssetsDir));
   }
 
+  /// Retrieves assets declared in the pubspec.yaml file
   Set<String> getPubspecAssets() {
     return extractPubspecAssets();
   }

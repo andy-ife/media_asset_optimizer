@@ -4,7 +4,11 @@ import 'package:media_asset_optimizer/src/app/asset_compressor.dart';
 import 'package:media_asset_optimizer/src/app/cli.dart';
 import 'package:media_asset_optimizer/src/models/compression_result.dart';
 
+/// Orchestrates the workflow between different app components
 class Runner {
+  /// Creates a [Runner] with a [CliMode], [AssetCompressor], [AnalysisPrinter], and [AssetChangelogManager]
+  ///
+  /// [Runner] acts as an orchestrator directing the interactions between these different components
   const Runner({
     required this.cliMode,
     required this.compressor,
@@ -13,15 +17,24 @@ class Runner {
     this.singleFile,
   });
 
+  /// The [CliMode] for the current session
   final CliMode cliMode;
 
   /// Asset to compress when [cliMode] is [CliMode.compressFile].
   final String? singleFile;
 
+  /// The [AssetCompressor] that handles the actual file compression
   final AssetCompressor compressor;
+
+  /// [AnalysisPrinter] handles dry run and compression analysis terminal output
   final AnalysisPrinter printer;
+
+  /// Handles changelog file tracking and skipping previously compressed assets
   final AssetChangelogManager changelogManager;
 
+  /// Begins the execution of the different components
+  ///
+  /// After the initial setup in [App], this is where the rest of the application's operations resides
   Future<void> run() async {
     switch (cliMode) {
       case CliMode.compressAll || CliMode.compressSome:
@@ -62,12 +75,14 @@ class Runner {
     }
   }
 
+  /// Dry run mode helper
   void dryRun() {
     final compressResult = compressor.analyze();
 
     printer.printDryRunAnalysis(compressResult);
   }
 
+  /// Compression helper
   Future<CompressionResult?> compress({
     required bool selectAssetsToIgnore,
   }) async {

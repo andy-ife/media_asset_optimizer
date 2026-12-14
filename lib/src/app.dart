@@ -30,8 +30,19 @@ class App {
     );
   }
 
+  /// The [FileSystemClient] to be used for this session
+  ///
+  /// Handles io file operations
   late final FileSystemClient fs;
+
+  /// The [Console] to be used for this session.
+  ///
+  /// Handles printing output to the terminal and reading user input
   late final Console console;
+
+  /// The [Cli] to be used for this session
+  ///
+  /// Initiates basic Cli operations
   late final Cli cli;
 
   /// Starts the app
