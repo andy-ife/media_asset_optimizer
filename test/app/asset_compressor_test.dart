@@ -79,6 +79,32 @@ void main() {
       expect(result.spaceOfMediaAssetsBeforeCompress, 10 * assets.length);
     });
 
+    group('analyzeFile', () {
+      final assetPath = p.join('assets', 'logo.png');
+
+      test('analyzes one file without compressing it', () {
+        final client = MockCompressionClient();
+        final compressor = AssetCompressor(
+          allAssets: {},
+          assetsToCompress: [],
+          skippedAssets: [],
+          fs: MockFileSystemClient(),
+          console: mockConsole,
+          client: client,
+        );
+
+        final result = compressor.analyzeFile(assetPath);
+
+        expect(result, isNotNull);
+        expect(result!.assetsForCompression, [assetPath]);
+        expect(result.spaceOfMediaAssetsBeforeCompress, 20);
+        expect(result.hasCompressed, isFalse);
+        verifyNever(() => client.compressMedia(any()));
+        verifyNever(() => client.compressImage(any()));
+        verifyNever(() => client.compressVideoOrAudio(any()));
+      });
+    });
+
     group('compressFile', () {
       final assetPath = p.join('assets', 'logo.png');
 

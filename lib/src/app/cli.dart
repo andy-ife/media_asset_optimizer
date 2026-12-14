@@ -176,10 +176,18 @@ class Cli {
     final singleFile = rawSingleFile?.trim();
     if (singleFile != null && singleFile.isNotEmpty) {
       this.singleFile = singleFile;
+    }
+
+    // Dry run takes precedence over every mode that can modify files.
+    if (dryRun) {
+      return CliMode.dryRun;
+    }
+
+    if (singleFile != null) {
       return CliMode.compressFile;
     }
 
-    final noModeSpecified = !compressAll && !compressSome && !dryRun;
+    final noModeSpecified = !compressAll && !compressSome;
 
     if (noModeSpecified) {
       console.printHeader('Media Asset Optimizer');
@@ -219,10 +227,6 @@ class Cli {
 
     if (compressSome) {
       return CliMode.compressSome;
-    }
-
-    if (dryRun) {
-      return CliMode.dryRun;
     }
 
     return CliMode.none;

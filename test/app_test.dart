@@ -103,6 +103,23 @@ void main() {
       ).called(1);
     });
 
+    test(
+      'rejects output paths outside the project before creating them',
+      () async {
+        final fs = MockFileSystemClient();
+        when(() => fs.isDirectory(any())).thenAnswer((_) => true);
+        await App(fs: fs, console: console).start(['-o', '../outside', '-a']);
+        verifyNever(() => fs.createDir(any()));
+        verify(
+          () => console.printError(
+            NotRelativeToProjectRootException(
+              p.normalize('../outside'),
+            ).toString(),
+          ),
+        ).called(1);
+      },
+    );
+
     test('if ffmpegPath is valid, it is used normally', () async {
       final fs = MockFileSystemClient();
       final cli = Cli(console: console);

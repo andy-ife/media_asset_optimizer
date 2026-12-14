@@ -101,5 +101,22 @@ void main() {
       );
       expect(cli.start(['-a', '-p', folder]), CliMode.compressAll);
     });
+
+    test('dry run keeps parsed single file settings', () {
+      final cli = Cli(console: mockConsole);
+      expect(
+        cli.start(['-f', 'assets/logo.png', '-d', '-q', '55', '-o', 'out']),
+        CliMode.dryRun,
+      );
+      expect(cli.singleFile, 'assets/logo.png');
+      expect(cli.quality, 55);
+      expect(cli.outputPath, p.normalize('out'));
+    });
+
+    test('dry run takes precedence over compressing modes', () {
+      final cli = Cli(console: mockConsole);
+      expect(cli.start(['-a', '-d']), CliMode.dryRun);
+      expect(cli.start(['-s', '-d']), CliMode.dryRun);
+    });
   });
 }

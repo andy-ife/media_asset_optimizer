@@ -77,7 +77,11 @@ class Runner {
 
   /// Dry run mode helper
   void dryRun() {
-    final compressResult = compressor.analyze();
+    final compressResult =
+        singleFile != null
+            ? compressor.analyzeFile(singleFile!)
+            : compressor.analyze();
+    if (compressResult == null) return;
 
     printer.printDryRunAnalysis(compressResult);
   }

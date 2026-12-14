@@ -137,65 +137,23 @@ class AssetCompressor {
     return _result!;
   }
 
+  /// Analyzes one asset without modifying it, for dry-run mode.
+  ///
+  /// [assetPath] may be absolute or relative to the project root.
+  CompressionResult? analyzeFile(String assetPath) {
+    return _prepareFile(assetPath, trackSuccess: false)?.result;
+  }
+
   /// Compress one asset instead of the whole project.
   ///
   /// [assetPath] may be absolute or relative to the project root.
   Future<CompressionResult?> compressFile(String assetPath) async {
-    final relativePath = _normalizeAssetPath(assetPath);
-    final absolutePath = p.join(fs.projectRoot, relativePath);
+    final prepared = _prepareFile(assetPath, trackSuccess: true);
+    if (prepared == null) return null;
 
-    if (!fs.fileExists(absolutePath)) {
-      console.printError('File not found: "$assetPath"');
-      return null;
-    }
-
-    if (!AssetUtils.isMedia(relativePath)) {
-      console.printError('Unsupported media file: "$assetPath"');
-      return null;
-    }
-
-    final size = fs.lengthSync(absolutePath);
-    if (size <= 0) {
-      console.printWarning('File is empty, skipping compression: "$assetPath"');
-      return null;
-    }
-    // update changedAssets with the info we know for now. other info added later
-    assetsCompressedSuccessfully.add(
-      ChangedAsset(
-        name: p.basename(relativePath), // relative
-        path: relativePath,
-        outputPath: AssetUtils.getResolvedOutputPath(
-          fs.projectRoot,
-          client.outputPath,
-          relativePath,
-          relative: true,
-        ),
-        // hashing takes time so save it till we're sure of success
-        fileHashChanged: ChangedHash(before: '', after: null),
-        fileSizeChanged: ChangedSize(before: size, after: null),
-        modifiedAt: DateTime.fromMicrosecondsSinceEpoch(0),
-        compressionQuality: client.quality,
-      ),
-    );
-
-    final quality = client.quality ?? defaultQuality;
-
-    final result = CompressionResult(
-      allMediaAssets: {relativePath},
-      assetsForCompression: [relativePath],
-      assetsCompressedSuccessfully: [],
-      assetsToIgnore: null,
-      skippedAssets: null,
-      assetsForCompressionTree: console.buildTree([relativePath]),
-      spaceOfMediaAssetsBeforeCompress: size.toDouble(),
-      potentiallySavedSpace: (size.toDouble() * (1 - quality / 100)) / 2,
-      spaceOfMediaAssetsAfterCompress: null,
-      quality: client.quality ?? defaultQuality,
-      outputPath: client.outputPath,
-      hasAnalyzed: true,
-      hasCompressed: false,
-    );
-    _result = result;
+    final relativePath = prepared.relativePath;
+    final size = prepared.size;
+    final result = prepared.result;
 
     console.printInfo('\nCompressing single asset: $relativePath');
     final freedSpace = _compress([relativePath]);
@@ -216,6 +174,73 @@ class AssetCompressor {
     }
 
     return _result;
+  }
+
+  /// Validates a single asset and builds the result used by both
+  /// [compressFile] and [analyzeFile].
+  ({String relativePath, int size, CompressionResult result})? _prepareFile(
+    String assetPath, {
+    required bool trackSuccess,
+  }) {
+    final relativePath = _normalizeAssetPath(assetPath);
+    final absolutePath = p.join(fs.projectRoot, relativePath);
+
+    if (!fs.fileExists(absolutePath)) {
+      console.printError('File not found: "$assetPath"');
+      return null;
+    }
+
+    if (!AssetUtils.isMedia(relativePath)) {
+      console.printError('Unsupported media file: "$assetPath"');
+      return null;
+    }
+
+    final size = fs.lengthSync(absolutePath);
+    if (size <= 0) {
+      console.printWarning('File is empty, skipping compression: "$assetPath"');
+      return null;
+    }
+
+    if (trackSuccess) {
+      // update changedAssets with the info we know for now. other info added later
+      assetsCompressedSuccessfully.add(
+        ChangedAsset(
+          name: p.basename(relativePath), // relative
+          path: relativePath,
+          outputPath: AssetUtils.getResolvedOutputPath(
+            fs.projectRoot,
+            client.outputPath,
+            relativePath,
+            relative: true,
+          ),
+          // hashing takes time so save it till we're sure of success
+          fileHashChanged: ChangedHash(before: '', after: null),
+          fileSizeChanged: ChangedSize(before: size, after: null),
+          modifiedAt: DateTime.fromMicrosecondsSinceEpoch(0),
+          compressionQuality: client.quality,
+        ),
+      );
+    }
+
+    final quality = client.quality ?? defaultQuality;
+
+    final result = CompressionResult(
+      allMediaAssets: {relativePath},
+      assetsForCompression: [relativePath],
+      assetsCompressedSuccessfully: [],
+      assetsToIgnore: null,
+      skippedAssets: null,
+      assetsForCompressionTree: console.buildTree([relativePath]),
+      spaceOfMediaAssetsBeforeCompress: size.toDouble(),
+      potentiallySavedSpace: (size.toDouble() * (1 - quality / 100)) / 2,
+      spaceOfMediaAssetsAfterCompress: null,
+      quality: quality,
+      outputPath: client.outputPath,
+      hasAnalyzed: true,
+      hasCompressed: false,
+    );
+    _result = result;
+    return (relativePath: relativePath, size: size, result: result);
   }
 
   String _normalizeAssetPath(String assetPath) {

@@ -1,5 +1,6 @@
 import 'dart:io';
 import 'dart:typed_data';
+import 'package:media_asset_optimizer/src/exception/file_exception.dart';
 import 'package:media_asset_optimizer/src/io/file/compression_client.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:path/path.dart' as p;
@@ -85,6 +86,22 @@ void main() {
           any(that: isA<Uint8List>()),
         ),
       ).called(1);
+    });
+
+    test('rejects output paths that escape the output directory', () {
+      final client = getClient(outputPath: p.join('out', 'compressed'));
+      expect(
+        () => client.compressVideoOrAudio('../../outside/track.mp3'),
+        throwsA(isA<UnexpectedFileException>()),
+      );
+    });
+
+    test('rejects an output path that is the input path', () {
+      final client = getClient(outputPath: '.');
+      expect(
+        () => client.compressVideoOrAudio('assets/track.mp3'),
+        throwsA(isA<UnexpectedFileException>()),
+      );
     });
 
     test('transcodes into the output folder without touching the original', () {

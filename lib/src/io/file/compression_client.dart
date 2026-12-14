@@ -115,7 +115,36 @@ class CompressionClient {
 
   int get _videoQuality => (quality ?? defaultQuality).clamp(1, 100).toInt();
 
+  /// Resolves the output path for [path], rejecting outputs that escape the
+  /// output directory or point back at the input file.
+  String _outputPathFor(String path) {
+    final resolved = AssetUtils.getResolvedOutputPath(
+      fs.projectRoot,
+      outputPath,
+      path,
+    );
+    if (outputPath == null) return resolved;
+
+    final outputRoot = p.normalize(p.join(fs.projectRoot, outputPath!));
+    final normalizedOutput = p.normalize(p.join(fs.projectRoot, resolved));
+    final normalizedInput = p.normalize(p.join(fs.projectRoot, path));
+
+    if (!p.isWithin(outputRoot, normalizedOutput)) {
+      throw UnexpectedFileException(
+        message:
+            'Resolved output path "$resolved" is outside the output directory "$outputPath"',
+      );
+    }
+    if (normalizedOutput == normalizedInput) {
+      throw UnexpectedFileException(
+        message: 'Output path must be different from the input path: "$path"',
+      );
+    }
+    return resolved;
+  }
+
   double compressImage(String path) {
+    final resolvedOutputPath = _outputPathFor(path);
     final inputBytes = fs.readAsBytes(path);
     final inputLength = inputBytes.lengthInBytes;
 
@@ -130,11 +159,6 @@ class CompressionClient {
       if (outputPath == null) {
         fs.writeAsBytes(path, outputBytes);
       } else {
-        final resolvedOutputPath = AssetUtils.getResolvedOutputPath(
-          fs.projectRoot,
-          outputPath,
-          path,
-        );
         if (!fs.fileExists(outputPath!)) fs.createFile(resolvedOutputPath);
         fs.writeAsBytes(resolvedOutputPath, outputBytes);
       }
@@ -148,11 +172,7 @@ class CompressionClient {
     final tempPath =
         outputPath == null
             ? p.join(fs.projectRoot, '.dart_tool', '.temp', p.basename(path))
-            : AssetUtils.getResolvedOutputPath(
-              fs.projectRoot,
-              outputPath,
-              path,
-            );
+            : _outputPathFor(path);
 
     try {
       if (!fs.fileExists(tempPath)) fs.createFile(tempPath);

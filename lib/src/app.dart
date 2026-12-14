@@ -67,22 +67,25 @@ class App {
 
       String? outputPath = cli.outputPath;
       if (outputPath != null) {
+        if (fs.isFile(outputPath)) {
+          throw IsAFileException(outputPath);
+        }
+
+        final normalizedRoot = p.normalize(fs.projectRoot);
+        final resolvedOutput =
+            p.isAbsolute(outputPath)
+                ? p.normalize(outputPath)
+                : p.normalize(p.join(normalizedRoot, outputPath));
+        if (!p.isWithin(normalizedRoot, resolvedOutput)) {
+          throw NotRelativeToProjectRootException(outputPath);
+        }
+
         if (!fs.directoryExists(outputPath)) {
           fs.createDir(outputPath);
         }
-        if (!fs.isDirectory(outputPath)) {
-          throw IsAFileException(outputPath);
-        }
-        final root = p.rootPrefix(outputPath);
-        if (root.isEmpty) {
-          // relative
-          final relative = p.relative(outputPath);
-          outputPath = relative;
-          fs.createDir(outputPath);
-          cli.outputPath = outputPath;
-        } else {
-          throw NotRelativeToProjectRootException(outputPath);
-        }
+        outputPath = p.relative(resolvedOutput, from: normalizedRoot);
+        fs.createDir(outputPath);
+        cli.outputPath = outputPath;
       }
 
       String? ffmpegPath = cli.ffmpegPath;
@@ -105,8 +108,11 @@ class App {
         cli.ffmpegPath = ffmpeg;
       }
 
+      final bool isSingleFileRun =
+          cliMode == CliMode.compressFile ||
+          (cliMode == CliMode.dryRun && cli.singleFile != null);
       final Set<String> allAssets;
-      if (cliMode == CliMode.compressFile) {
+      if (isSingleFileRun) {
         // A single file does not need the whole project scanned.
         allAssets = {};
       } else {
@@ -114,7 +120,7 @@ class App {
         allAssets = await scanner.getAllAssets();
       }
 
-      if (allAssets.isEmpty && cliMode != CliMode.compressFile) {
+      if (allAssets.isEmpty && !isSingleFileRun) {
         console.printInfo('\nNo assets found in the project. Exiting.');
         fs.exitApp(0);
       }
