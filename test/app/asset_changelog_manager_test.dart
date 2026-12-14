@@ -5,6 +5,8 @@ void main() {
     test('skips assets in previous output directories', () {});
     test('reads valid media_log.json content', () {});
 
+    test('fails graciously if media_log.json contents are invalid json', () {});
+
     test('returns nothing if all media_log assets were unchanged', () {});
 
     test('returns project assets that are missing from media_log.json', () {});
