@@ -33,6 +33,7 @@ class AnalysisPrinter {
     final totalNotSelected =
         result.allMediaAssets.difference(selectedAssets).length;
     final spaceBefore = result.spaceOfMediaAssetsBeforeCompress;
+    final totalSkippedAssets = result.skippedAssets?.length;
 
     console.printSubHeader('Pre-compression Summary:');
     console.printInfo(
@@ -46,6 +47,12 @@ class AnalysisPrinter {
     console.printInfo(
       '• Total media assets size: ${spaceBefore.toStorageString()}',
     );
+
+    if (totalSkippedAssets != null) {
+      console.printInfo(
+        '• Skipped assets (previously compressed): $totalSkippedAssets',
+      );
+    }
 
     console.printInfo(
       '• Assets not selected for compression: ${totalNotSelected.toString()}',
@@ -67,18 +74,19 @@ class AnalysisPrinter {
     }
 
     console.printSuccess(
-      '\n• Potential space to be saved (Estimated): ~${result.potentiallySavedSpace.toStorageString()}',
+      '\n• Potential space to be saved (Rough estimate): ~${result.potentiallySavedSpace.toStorageString()}',
     );
   }
 
   /// Summarize what cleaning and compression would free up without
   /// changing any files. Meant to be more concise than the full
   /// [printCompressAnalysis] breakdown.
-  void printDryRunAnalysis(CompressionResult compressResult) {
+  void printDryRunAnalysis(CompressionResult result) {
     console.printHeader('Dry Run Analysis');
     console.printInfo('No files were changed. Here is what could be freed up:');
 
-    final totalForCompression = compressResult.assetsForCompression.length;
+    final totalForCompression = result.assetsForCompression.length;
+    final totalSkippedAssets = result.skippedAssets?.length;
 
     if (totalForCompression == 0) {
       console.printSuccess(
@@ -93,14 +101,19 @@ class AnalysisPrinter {
       console.printInfo(
         '• Assets marked for compression: ${totalForCompression.toString()}',
       );
+      if (totalSkippedAssets != null) {
+        console.printInfo(
+          '• Skipped assets (previously compressed): $totalSkippedAssets',
+        );
+      }
       console.printInfo(
-        '• Total media assets size: ${compressResult.spaceOfMediaAssetsBeforeCompress.toStorageString()}',
+        '• Total media assets size: ${result.spaceOfMediaAssetsBeforeCompress.toStorageString()}',
       );
     }
 
-    final totalPotentialSavings = compressResult.potentiallySavedSpace;
+    final totalPotentialSavings = result.potentiallySavedSpace;
     console.printSuccess(
-      '\n• Potential space to be saved (Estimated): ~${totalPotentialSavings.toStorageString()}',
+      '\n• Potential space to be saved (Rough estimate): ~${totalPotentialSavings.toStorageString()}',
     );
     console.printInfo(
       '\nRun again without --dry-run to view detailed file trees and apply these changes.\nNote: Your final confirmation is required before any file is modified\n',

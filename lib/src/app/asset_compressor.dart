@@ -206,13 +206,6 @@ class AssetCompressor {
 
     var curResult = _result!;
 
-    if (curResult.skippedAssets != null &&
-        curResult.skippedAssets!.isNotEmpty) {
-      console.printInfo(
-        '\nSkipping ${curResult.skippedAssets!.length} previously compressed assets (Check media_log.json for details). You can override this behaviour and force the tool to compress all assets using --force',
-      );
-    }
-
     if (selectAssetsToIgnore) {
       List<String> totalAssets = [];
       console.printInfo(
