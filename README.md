@@ -81,17 +81,17 @@ dart run media_asset_optimizer
 When run without a flag, an interactive CLI is shown. Alternatively, you can run it with flags:
 
 ```sh
+dart run media_asset_optimizer --dry-run  # shows which files will be affected without modifying any
 dart run media_asset_optimizer --all      # compress every media asset
 dart run media_asset_optimizer --select   # choose which assets to skip. Compress others
-dart run media_asset_optimizer --dry-run  # shows which files will be affected
 ```
 
 Some useful extras:
 
 ```sh
+dart run media_asset_optimizer -o build/optimized             # save results to a folder inside your project. Originals are untouched
+dart run media_asset_optimizer -f assets/audio/alarm.mp3      # compress one file only
 dart run media_asset_optimizer -q 80                          # quality: 1 = smallest, 100 = best, 80 = default
-dart run media_asset_optimizer -f assets/audio/alarm.mp3      # compress one file
-dart run media_asset_optimizer -o build/optimized             # save to a folder inside your project
 dart run media_asset_optimizer -p /usr/bin/ffmpeg             # Linux: point to ffmpeg if it isn't on PATH
 dart run media_asset_optimizer --force                        # Compress every file in the project including previously compressed ones. Ignores media_log.json
 ```
