@@ -36,18 +36,20 @@ class FfmpegTranscoder {
     final isAac = extension == '.aac';
     final isOgg = extension == '.ogg';
 
-    final audioCodec = isWebm
-        ? 'libopus'
-        : isAac
-        ? 'aac'
-        : isOgg
-        ? 'libvorbis'
-        : 'libmp3lame';
-    final sampleFormat = isWebm
-        ? 's16'
-        : (isAac || isOgg)
-        ? 'fltp'
-        : 's16p';
+    final audioCodec =
+        isWebm
+            ? 'libopus'
+            : isAac
+            ? 'aac'
+            : isOgg
+            ? 'libvorbis'
+            : 'libmp3lame';
+    final sampleFormat =
+        isWebm
+            ? 's16'
+            : (isAac || isOgg)
+            ? 'fltp'
+            : 's16p';
 
     final command = ffmpegPath ?? 'ffmpeg';
     final args = [
