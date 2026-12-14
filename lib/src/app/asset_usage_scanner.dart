@@ -144,7 +144,9 @@ class AssetUsageScanner {
       );
       final nonMedia = files.where((e) => !AssetUtils.isMedia(e));
       if (nonMedia.isNotEmpty) {
-        console.printInfo('${nonMedia.length} are non-media files');
+        console.printInfo(
+          '${nonMedia.length} are non-media files or unsupported',
+        );
       }
     }
     return files;
