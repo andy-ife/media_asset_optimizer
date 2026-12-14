@@ -10,6 +10,7 @@ import 'package:media_asset_optimizer/src/runner.dart';
 import 'package:media_asset_optimizer/src/io/file/file_system_client.dart';
 import 'package:media_asset_optimizer/src/app/cli.dart';
 import 'package:media_asset_optimizer/src/io/tui/console.dart';
+import 'package:media_asset_optimizer/src/utils/asset_utils.dart';
 import 'package:path/path.dart' as p;
 
 /// Starts the application process.
@@ -107,16 +108,29 @@ class App {
         fs.exitApp(0);
       }
 
-      final session =
-          await Session(
-            command: cli.command,
-            args: args,
-            bundleSize: null,
-            startedAt: DateTime.now(),
-            endedAt: null,
-            totalFilesCompressed: 0,
-            outputPaths: [],
-          ).init();
+      final changelogManager = AssetChangelogManager(
+        fs: fs,
+        console: console,
+        session:
+            await Session(
+              command: cli.command,
+              args: args,
+              bundleSize: null,
+              startedAt: DateTime.now(),
+              endedAt: null,
+              totalFilesCompressed: 0,
+              outputPaths: [],
+              force: cli.force,
+              mode: cliMode,
+            ).init(),
+      );
+
+      final mediaAssets = allAssets.where(AssetUtils.isMedia).toSet();
+      final assetsToCompress =
+          cli.force
+              ? mediaAssets
+              : changelogManager.getUntrackedAssetsForCompression(mediaAssets);
+      final skippedAssets = mediaAssets.difference(assetsToCompress).toList();
 
       // Start
       final runner = Runner(
@@ -124,8 +138,9 @@ class App {
         singleFile: cli.singleFile,
         compressor: AssetCompressor(
           allAssets: allAssets,
+          assetsToCompress: assetsToCompress.toList(),
+          skippedAssets: skippedAssets,
           fs: fs,
-          force: cli.force,
           console: console,
           client:
               await CompressionClient(
@@ -134,13 +149,9 @@ class App {
                 outputPath: cli.outputPath,
                 ffmpegPath: cli.ffmpegPath,
               ).init(),
-          changelogManager: AssetChangelogManager(
-            fs: fs,
-            console: console,
-            session: session,
-          ),
         ),
         printer: AnalysisPrinter(fs: fs, console: console),
+        changelogManager: changelogManager,
       );
 
       await runner.run();

@@ -14,7 +14,6 @@ class ChangedAsset {
   final ChangedSize fileSizeChanged;
   final DateTime modifiedAt;
   final int? compressionQuality;
-  final bool isCompressed;
 
   const ChangedAsset({
     required this.name,
@@ -24,7 +23,6 @@ class ChangedAsset {
     required this.fileSizeChanged,
     required this.modifiedAt,
     required this.compressionQuality,
-    required this.isCompressed,
   });
 
   Map<String, dynamic> toJson() {
@@ -32,11 +30,10 @@ class ChangedAsset {
       'name': name,
       'path': path,
       if (outputPath != null) 'output_path': outputPath,
-      'file_hash_changed': fileHashChanged.toJson(),
-      'file_size_changed': fileSizeChanged.toJson(),
+      'file_hash': fileHashChanged.toJson(),
+      'file_size': fileSizeChanged.toJson(),
       'modified_at': modifiedAt.toIso8601String(),
       'compression_quality': compressionQuality ?? 80,
-      'is_compressed': isCompressed,
     };
   }
 
@@ -45,11 +42,10 @@ class ChangedAsset {
       name: json['name'],
       path: json['path'],
       outputPath: json['output_path'],
-      fileHashChanged: ChangedHash.fromJson(json['file_hash_changed']),
-      fileSizeChanged: ChangedSize.fromJson(json['file_size_changed']),
+      fileHashChanged: ChangedHash.fromJson(json['file_hash']),
+      fileSizeChanged: ChangedSize.fromJson(json['file_size']),
       modifiedAt: DateTime.parse(json['modified_at']),
       compressionQuality: json['compression_quality'],
-      isCompressed: json['is_compressed'],
     );
   }
 
@@ -61,7 +57,6 @@ class ChangedAsset {
     fileSizeChanged: const ChangedSize(before: 0, after: 0),
     modifiedAt: DateTime.fromMillisecondsSinceEpoch(0),
     compressionQuality: null,
-    isCompressed: false,
   );
 
   /// Creates a copy with the provided values replacing the current values.
@@ -76,7 +71,6 @@ class ChangedAsset {
     ChangedSize? fileSizeChanged,
     DateTime? modifiedAt,
     int? Function()? compressionQuality,
-    bool? isCompressed,
   }) {
     return ChangedAsset(
       name: name ?? this.name,
@@ -89,7 +83,6 @@ class ChangedAsset {
           compressionQuality == null
               ? this.compressionQuality
               : compressionQuality(),
-      isCompressed: isCompressed ?? this.isCompressed,
     );
   }
 
@@ -103,8 +96,7 @@ class ChangedAsset {
             fileHashChanged == other.fileHashChanged &&
             fileSizeChanged == other.fileSizeChanged &&
             modifiedAt == other.modifiedAt &&
-            compressionQuality == other.compressionQuality &&
-            isCompressed == other.isCompressed;
+            compressionQuality == other.compressionQuality;
   }
 
   @override
@@ -116,6 +108,5 @@ class ChangedAsset {
     fileSizeChanged,
     modifiedAt,
     compressionQuality,
-    isCompressed,
   );
 }

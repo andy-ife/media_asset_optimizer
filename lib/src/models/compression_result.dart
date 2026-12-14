@@ -1,4 +1,3 @@
-import 'package:media_asset_optimizer/src/app/cli.dart';
 import 'package:media_asset_optimizer/src/models/changed_asset.dart';
 
 /// Represents the result of a compression session by the application
@@ -17,8 +16,6 @@ class CompressionResult {
     required this.outputPath,
     required this.hasAnalyzed,
     required this.hasCompressed,
-    required this.force,
-    required this.cliMode,
   });
 
   /// All assets in the project including non-media assets
@@ -61,12 +58,4 @@ class CompressionResult {
 
   /// Whether compression has been performed
   bool hasCompressed;
-
-  /// Whether the app was run in `force` mode
-  ///
-  /// Force mode makes the app ignore media_log.json, and compress everything
-  bool force;
-
-  /// The [CliMode] that the session was run in
-  CliMode cliMode;
 }

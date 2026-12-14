@@ -17,6 +17,8 @@ void main() {
     test('analysis result is empty when assets are empty', () {
       final compressor = AssetCompressor(
         allAssets: {},
+        assetsToCompress: [],
+        skippedAssets: [],
         fs: mockFs,
         console: mockConsole,
         client: mockClient,
@@ -36,6 +38,8 @@ void main() {
 
       final compressor = AssetCompressor(
         allAssets: assets,
+        assetsToCompress: assets.toList(),
+        skippedAssets: [],
         fs: mockFs,
         console: console,
         client: mockClient,
@@ -58,6 +62,8 @@ void main() {
 
       final compressor = AssetCompressor(
         allAssets: assets,
+        assetsToCompress: assets.toList(),
+        skippedAssets: [],
         fs: fs,
         console: mockConsole,
         client: mockClient,
@@ -80,6 +86,8 @@ void main() {
 
         final compressor = AssetCompressor(
           allAssets: {},
+          assetsToCompress: [],
+          skippedAssets: [],
           fs: fs,
           console: console,
           client: client,
@@ -113,6 +121,8 @@ void main() {
 
         final compressor = AssetCompressor(
           allAssets: {},
+          assetsToCompress: [],
+          skippedAssets: [],
           fs: fs,
           console: console,
           client: client,
@@ -146,6 +156,8 @@ void main() {
         final client = MockCompressionClient();
         final compressor = AssetCompressor(
           allAssets: {},
+          assetsToCompress: [],
+          skippedAssets: [],
           fs: MockFileSystemClient(),
           console: console,
           client: client,
@@ -176,6 +188,8 @@ void main() {
 
         final compressor = AssetCompressor(
           allAssets: assets,
+          assetsToCompress: assets.toList(),
+          skippedAssets: [],
           fs: fs,
           console: console,
           client: client,
@@ -202,6 +216,8 @@ void main() {
 
         final compressor = AssetCompressor(
           allAssets: assets,
+          assetsToCompress: assets.toList(),
+          skippedAssets: [],
           fs: MockFileSystemClient(),
           console: console,
           client: client,
@@ -235,6 +251,8 @@ void main() {
 
         final compressor = AssetCompressor(
           allAssets: assets,
+          assetsToCompress: assets.toList(),
+          skippedAssets: [],
           fs: MockFileSystemClient(),
           console: console,
           client: client,
@@ -272,6 +290,8 @@ void main() {
 
           final compressor = AssetCompressor(
             allAssets: assets,
+            assetsToCompress: assets.toList(),
+            skippedAssets: [],
             fs: MockFileSystemClient(),
             console: console,
             client: client,
@@ -309,6 +329,8 @@ void main() {
 
         final compressor = AssetCompressor(
           allAssets: assets,
+          assetsToCompress: assets.toList(),
+          skippedAssets: [],
           fs: fs,
           console: console,
           client: client,

@@ -1,6 +1,7 @@
 import 'dart:io';
 import 'dart:isolate';
 
+import 'package:media_asset_optimizer/src/app/cli.dart';
 import 'package:media_asset_optimizer/src/models/changed_size.dart';
 import 'package:path/path.dart' as p;
 
@@ -18,6 +19,12 @@ class Session {
   final DateTime startedAt;
   final DateTime? endedAt;
   final int totalFilesCompressed;
+
+  /// Whether the app was run in `force` mode
+  ///
+  /// Force mode makes the app ignore media_log.json, and compress everything
+  final bool force;
+  final CliMode mode;
   List<String> outputPaths;
   late final String projectVersion;
   late final String mediaAssetOptimizerVersion;
@@ -30,6 +37,8 @@ class Session {
     required this.endedAt,
     required this.outputPaths,
     required this.totalFilesCompressed,
+    required this.force,
+    required this.mode,
   });
 
   /// Use this to initialize the Session
@@ -52,6 +61,8 @@ class Session {
       'started_at': startedAt.toIso8601String(),
       if (endedAt != null) 'ended_at': endedAt?.toIso8601String(),
       'output_paths': outputPaths,
+      'force': force,
+      'mode': mode.name,
       'total_files_compressed': totalFilesCompressed,
       'project_version': projectVersion,
     };
@@ -71,6 +82,8 @@ class Session {
       totalFilesCompressed: json['total_files_compressed'],
       outputPaths:
           json['output_paths'].map<String>((e) => e.toString()).toList(),
+      force: json['force'] as bool,
+      mode: CliMode.values.firstWhere((e) => e.name == json['mode'].toString()),
     );
     session.projectVersion = json['project_version'];
     session.mediaAssetOptimizerVersion = json['media_asset_optimizer_version'];
@@ -91,6 +104,8 @@ class Session {
     String? projectVersion,
     String? mediaAssetOptimizerVersion,
     List<String>? outputPaths,
+    bool? force,
+    CliMode? mode,
   }) {
     final copy = Session(
       command: command ?? this.command,
@@ -100,6 +115,8 @@ class Session {
       endedAt: endedAt == null ? this.endedAt : endedAt(),
       totalFilesCompressed: totalFilesCompressed ?? this.totalFilesCompressed,
       outputPaths: outputPaths ?? this.outputPaths,
+      force: force ?? this.force,
+      mode: mode ?? this.mode,
     );
     copy.projectVersion = projectVersion ?? this.projectVersion;
     copy.mediaAssetOptimizerVersion =
@@ -119,6 +136,8 @@ class Session {
             endedAt == other.endedAt &&
             totalFilesCompressed == other.totalFilesCompressed &&
             _listEquals(outputPaths, other.outputPaths) &&
+            force == other.force &&
+            mode == other.mode &&
             projectVersion == other.projectVersion &&
             mediaAssetOptimizerVersion == other.mediaAssetOptimizerVersion;
   }
@@ -134,6 +153,8 @@ class Session {
     endedAt,
     totalFilesCompressed,
     outputPaths,
+    force,
+    mode,
     projectVersion,
     mediaAssetOptimizerVersion,
   );

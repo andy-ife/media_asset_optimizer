@@ -1,5 +1,3 @@
-import 'package:media_asset_optimizer/src/app/asset_changelog_manager.dart';
-import 'package:media_asset_optimizer/src/app/cli.dart';
 import 'package:media_asset_optimizer/src/io/file/compression_client.dart';
 import 'package:media_asset_optimizer/src/io/file/file_system_client.dart';
 import 'package:media_asset_optimizer/src/models/changed_asset.dart';
@@ -12,14 +10,13 @@ import 'package:path/path.dart' as p;
 
 class AssetCompressor {
   AssetCompressor({
-    required this.allAssets,
+    required this.allAssets, // including non-media
+    required this.assetsToCompress, // media + non-skipped + non-ignored
+    required this.skippedAssets,
     required this.fs,
     required this.client,
-    required this.changelogManager,
-    bool? force,
     Console? console,
-  }) : force = force ?? false,
-       console = console ?? Console(),
+  }) : console = console ?? Console(),
        assert(
          console != null && console.initialized,
          'Console() must be initialized asynchronously using Console.init()',
@@ -30,27 +27,20 @@ class AssetCompressor {
        );
 
   final Set<String> allAssets;
+  final List<String> assetsToCompress;
+  final List<String> skippedAssets;
   final FileSystemClient fs;
   final CompressionClient client;
-  final AssetChangelogManager changelogManager;
   final Console console;
-  final bool force;
 
   CompressionResult? _result;
   CompressionResult? get result => _result;
 
   final List<ChangedAsset> assetsCompressedSuccessfully = [];
 
-  CompressionResult analyze(CliMode mode) {
-    final List<String> assetsForCompression = [];
+  CompressionResult analyze() {
+    final List<String> verifiedAssetsToCompress = [];
     double spaceofMediaAssetsBeforeCompress = 0;
-
-    final mediaAssets = allAssets.where(AssetUtils.isMedia).toSet();
-    final assetsToCompress =
-        force
-            ? mediaAssets
-            : changelogManager.getUntrackedAssetsForCompression(mediaAssets);
-    final skippedAssets = mediaAssets.difference(assetsToCompress).toList();
 
     if (skippedAssets.isNotEmpty) {
       console.printInfo(
@@ -83,7 +73,6 @@ class AssetCompressor {
               fileSizeChanged: ChangedSize(before: size, after: null),
               modifiedAt: DateTime.fromMicrosecondsSinceEpoch(0),
               compressionQuality: client.quality,
-              isCompressed: false,
             ),
           );
         }
@@ -94,16 +83,16 @@ class AssetCompressor {
       }
 
       if (isNonEmpty) {
-        assetsForCompression.add(assetRelativePath);
+        verifiedAssetsToCompress.add(assetRelativePath);
       }
     }
 
-    final compressTree = console.buildTree(assetsForCompression.toList());
+    final compressTree = console.buildTree(verifiedAssetsToCompress);
     final quality = client.quality ?? defaultQuality;
 
     _result = CompressionResult(
-      allMediaAssets: mediaAssets,
-      assetsForCompression: assetsForCompression,
+      allMediaAssets: allAssets.where(AssetUtils.isMedia).toSet(),
+      assetsForCompression: verifiedAssetsToCompress,
       assetsCompressedSuccessfully: [],
       skippedAssets: skippedAssets,
       assetsToIgnore: null,
@@ -116,8 +105,6 @@ class AssetCompressor {
           (spaceofMediaAssetsBeforeCompress * (1 - quality / 100)) / 2,
       hasAnalyzed: true,
       hasCompressed: false,
-      force: force,
-      cliMode: mode,
     );
     return _result!;
   }
@@ -155,11 +142,11 @@ class AssetCompressor {
           relativePath,
           relative: true,
         ),
+        // hashing takes time so save it till we're sure of success
         fileHashChanged: ChangedHash(before: '', after: null),
         fileSizeChanged: ChangedSize(before: size, after: null),
         modifiedAt: DateTime.fromMicrosecondsSinceEpoch(0),
         compressionQuality: client.quality,
-        isCompressed: false,
       ),
     );
 
@@ -179,8 +166,6 @@ class AssetCompressor {
       outputPath: client.outputPath,
       hasAnalyzed: true,
       hasCompressed: false,
-      force: force,
-      cliMode: CliMode.compressFile,
     );
     _result = result;
 
@@ -287,8 +272,6 @@ class AssetCompressor {
             } else {
               console.printError('Unable to compress some assets');
             }
-            // [work] runs in a separate isolate, so the updated assets must be
-            // returned to (and applied in) the main isolate
             return (
               freedSpace: freed.clamp(0, double.infinity), // no negative nums
               changedAssets: List.of(assetsCompressedSuccessfully),
@@ -402,7 +385,6 @@ class AssetCompressor {
       ),
       modifiedAt: fs.lastModified(originalFullPath),
       compressionQuality: () => client.quality,
-      isCompressed: true,
     );
 
     assetsCompressedSuccessfully[index] = changedAsset;

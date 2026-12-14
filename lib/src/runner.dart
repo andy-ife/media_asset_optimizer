@@ -1,4 +1,5 @@
 import 'package:media_asset_optimizer/src/app/analysis_printer.dart';
+import 'package:media_asset_optimizer/src/app/asset_changelog_manager.dart';
 import 'package:media_asset_optimizer/src/app/asset_compressor.dart';
 import 'package:media_asset_optimizer/src/app/cli.dart';
 import 'package:media_asset_optimizer/src/models/compression_result.dart';
@@ -8,6 +9,7 @@ class Runner {
     required this.cliMode,
     required this.compressor,
     required this.printer,
+    required this.changelogManager,
     this.singleFile,
   });
 
@@ -18,6 +20,7 @@ class Runner {
 
   final AssetCompressor compressor;
   final AnalysisPrinter printer;
+  final AssetChangelogManager changelogManager;
 
   Future<void> run() async {
     switch (cliMode) {
@@ -29,7 +32,7 @@ class Runner {
           if (result == null) return;
 
           if (result.hasCompressed) {
-            compressor.changelogManager.updateChangelog(result);
+            changelogManager.updateChangelog(result);
             printer.printWorkSummary(result);
           }
           break;
@@ -42,7 +45,7 @@ class Runner {
           }
           final result = await compressor.compressFile(assetPath);
           if (result != null && result.hasCompressed) {
-            compressor.changelogManager.updateChangelog(result);
+            changelogManager.updateChangelog(result);
             printer.printWorkSummary(result);
           }
           break;
@@ -60,7 +63,7 @@ class Runner {
   }
 
   void dryRun() {
-    final compressResult = compressor.analyze(cliMode);
+    final compressResult = compressor.analyze();
 
     printer.printDryRunAnalysis(compressResult);
   }
@@ -68,7 +71,7 @@ class Runner {
   Future<CompressionResult?> compress({
     required bool selectAssetsToIgnore,
   }) async {
-    final compress0 = compressor.analyze(cliMode);
+    final compress0 = compressor.analyze();
     printer.printCompressAnalysis(compress0);
 
     final compress1 = await compressor.compressMultiple(

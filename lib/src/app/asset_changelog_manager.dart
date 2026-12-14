@@ -22,10 +22,10 @@ class AssetChangelogManager {
   Session session;
 
   /// List of files/assets from the [logFile]
-  List<ChangedAsset> changelogAssets = [];
+  List<ChangedAsset> _changelogAssets = [];
 
   /// Full changelog file path
-  String get logPath => p.join(fs.projectRoot, logFile);
+  String get _logPath => p.join(fs.projectRoot, logFile);
 
   /// Creates an AssetChangelogManager with a [FileSystemClient], [Console], and [Session]
   AssetChangelogManager({
@@ -34,10 +34,10 @@ class AssetChangelogManager {
     required this.session,
   }) {
     try {
-      if (fs.fileExists(logPath)) {
-        final json = fs.readAsString(logPath);
+      if (fs.fileExists(_logPath)) {
+        final json = fs.readAsString(_logPath);
         final jsonMap = jsonDecode(json);
-        changelogAssets =
+        _changelogAssets =
             jsonMap['files']
                 .map<ChangedAsset>((e) => ChangedAsset.fromJson(e))
                 .toList();
@@ -54,12 +54,12 @@ class AssetChangelogManager {
       return;
     }
     final newlyChangedAssets = result.assetsCompressedSuccessfully;
-    if (changelogAssets.isEmpty ||
-        (result.force && result.cliMode == CliMode.compressAll)) {
-      changelogAssets = newlyChangedAssets;
+    if (_changelogAssets.isEmpty ||
+        (session.force && session.mode == CliMode.compressAll)) {
+      _changelogAssets = newlyChangedAssets;
     } else {
-      changelogAssets =
-          changelogAssets.map((changelogAsset) {
+      _changelogAssets =
+          _changelogAssets.map((changelogAsset) {
             final newlyChanged = newlyChangedAssets.firstWhere(
               (e) => e.path == changelogAsset.path,
               orElse: () => ChangedAsset.empty(),
@@ -72,7 +72,7 @@ class AssetChangelogManager {
             }
           }).toList();
       // append the rest (these are new files)
-      changelogAssets.addAll(newlyChangedAssets);
+      _changelogAssets.addAll(newlyChangedAssets);
     }
 
     session = session.copyWith(
@@ -90,7 +90,7 @@ class AssetChangelogManager {
           'description':
               'Created to track previously compressed assets so that they are not re-compressed on subsequent runs. Ignore this file with `--force`',
           'session': session.toJson(),
-          'files': changelogAssets.map((e) => e.toJson()).toList(),
+          'files': _changelogAssets.map((e) => e.toJson()).toList(),
         }).formatJson();
 
     _saveToLogFile(changelogJson);
@@ -101,7 +101,7 @@ class AssetChangelogManager {
   /// Returns a set of assets that are cleared for compression
   /// (i.e they haven't been compressed before, or some metadata about them changed and now allows recompression)
   Set<String> getUntrackedAssetsForCompression(Set<String> allAssets) {
-    if (changelogAssets.isEmpty) {
+    if (_changelogAssets.isEmpty) {
       return allAssets;
     }
 
@@ -120,11 +120,6 @@ class AssetChangelogManager {
           }
           continue;
         } else {
-          // check was compressed
-          if (!changedAssetByPath.isCompressed) {
-            result.add(asset);
-            continue;
-          }
           // check for size and modified_at
           if (_assetSizeAndModifiedAtAreUnchanged(changedAssetByPath, asset)) {
             continue;
@@ -161,7 +156,7 @@ class AssetChangelogManager {
   }
 
   ChangedAsset? _getChangedAssetOfMatchingNameAndPath(String file) {
-    final changedAsset = changelogAssets.firstWhere(
+    final changedAsset = _changelogAssets.firstWhere(
       (asset) =>
           asset.name == p.basename(file) &&
           (asset.path == file || asset.outputPath == file),
@@ -187,7 +182,7 @@ class AssetChangelogManager {
   ChangedAsset? _getChangedAssetOfMatchingHash(String file) {
     final curHash = fs.hash(file);
 
-    final changedAsset = changelogAssets.firstWhere(
+    final changedAsset = _changelogAssets.firstWhere(
       (asset) =>
           asset.fileHashChanged.before == curHash ||
           asset.fileHashChanged.after == curHash,
@@ -199,6 +194,6 @@ class AssetChangelogManager {
   }
 
   void _saveToLogFile(String content) {
-    fs.writeAsString(logPath, content.formatJson());
+    fs.writeAsString(_logPath, content.formatJson());
   }
 }
