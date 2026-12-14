@@ -66,9 +66,7 @@ void main() {
       final fs = MockFileSystemClient();
       when(() => fs.isDirectory(any())).thenAnswer((_) => true);
       await App(fs: fs, console: console).start(['-o', singleFile]);
-      verify(
-        () => fs.createDir(p.normalize('$sampleProjectRoot/$singleFile')),
-      ).called(1);
+      verify(() => fs.createDir(p.normalize(singleFile))).called(1);
     });
 
     test(

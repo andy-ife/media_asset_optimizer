@@ -24,9 +24,10 @@ void main() {
       transcoder = MockFfmpegTranscoder();
       transcodedTo.clear();
       smallerFile = '';
-      imageBytes = File(
-        p.join(Directory.current.path, 'example/web/icons/Icon-192.png'),
-      ).readAsBytesSync();
+      imageBytes =
+          File(
+            p.join(Directory.current.path, 'example/web/icons/Icon-192.png'),
+          ).readAsBytesSync();
 
       when(() => defaultFs.readAsBytes(any())).thenReturn(imageBytes);
       when(() => defaultFs.lengthSync(any())).thenAnswer((invocation) {
@@ -80,7 +81,7 @@ void main() {
 
       verify(
         () => defaultFs.writeAsBytes(
-          p.normalize('out/compressed/logo.png'),
+          p.normalize('out/compressed/assets/logo.png'),
           any(that: isA<Uint8List>()),
         ),
       ).called(1);
@@ -88,7 +89,7 @@ void main() {
 
     test('transcodes into the output folder without touching the original', () {
       final outputDir = p.join('out', 'compressed');
-      final target = p.join(outputDir, 'intro.mp4');
+      final target = p.join(outputDir, 'videos', 'intro.mp4');
       smallerFile = target;
 
       final saved = getClient(
@@ -143,7 +144,7 @@ void main() {
       });
 
       final outputDir = p.join('out', 'compressed');
-      final target = p.join(outputDir, 'intro.webm');
+      final target = p.join(outputDir, 'videos', 'intro.webm');
       smallerFile = target;
 
       final client = getClient(outputPath: outputDir)..mct = mct;
@@ -175,7 +176,7 @@ void main() {
       });
 
       final outputDir = p.join('out', 'compressed');
-      final target = p.join(outputDir, 'track.ogg');
+      final target = p.join(outputDir, 'audio', 'track.ogg');
       smallerFile = target;
 
       final client = getClient(outputPath: outputDir)..mct = mct;
@@ -216,7 +217,7 @@ void main() {
       final client = getClient(outputPath: outputDir)..avt = avt;
 
       for (final name in ['track.mp3', 'track.aac', 'track.wav']) {
-        final target = p.join(outputDir, name);
+        final target = p.join(outputDir, 'audio', name);
         smallerFile = target;
 
         final saved = client.compressVideoOrAudio('audio/$name');
@@ -258,12 +259,13 @@ void main() {
         ).thenAnswer((_) => (status: 0, hresult: 0));
 
         final outputDir = p.join('out', 'compressed');
-        final client = getClient(outputPath: outputDir)
-          ..mft = mft
-          ..mct = mct;
+        final client =
+            getClient(outputPath: outputDir)
+              ..mft = mft
+              ..mct = mct;
 
         for (final name in ['track.mp3', 'track.aac', 'track.wav']) {
-          final target = p.join(outputDir, name);
+          final target = p.join(outputDir, 'audio', name);
           smallerFile = target;
 
           final saved = client.compressVideoOrAudio('audio/$name');
@@ -305,10 +307,11 @@ void main() {
 
     test('fft uses the ffmpegPath if passed', () async {
       // don't use getClient() here
-      final client = await CompressionClient(
-        fs: defaultFs,
-        ffmpegPath: '/usr/bin/ffmpeg',
-      ).init();
+      final client =
+          await CompressionClient(
+            fs: defaultFs,
+            ffmpegPath: '/usr/bin/ffmpeg',
+          ).init();
       client.compressVideoOrAudio('assets/logo.png');
 
       expect(client.fft, isNotNull);

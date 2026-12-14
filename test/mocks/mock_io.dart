@@ -64,6 +64,10 @@ void _registerDefaultFsStubs(MockFileSystemClient fs) {
   ).thenAnswer((_) {});
   when(() => fs.createDir(any())).thenAnswer((_) {});
   when(() => fs.runProcess(any(), any())).thenAnswer((_) => FsProcessResult(0));
+  when(() => fs.hash(any())).thenAnswer((_) => '');
+  when(
+    () => fs.lastModified(any()),
+  ).thenAnswer((_) => DateTime.fromMicrosecondsSinceEpoch(0));
 }
 
 void _registerDefaultCompressionClientStubs(MockCompressionClient client) {

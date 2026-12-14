@@ -2,12 +2,17 @@ import 'dart:collection';
 
 import 'package:media_asset_optimizer/src/app/asset_compressor.dart';
 import 'package:media_asset_optimizer/src/io/tui/console.dart';
+import 'package:media_asset_optimizer/src/models/changed_asset.dart';
 import 'package:path/path.dart' as p;
 import 'package:mocktail/mocktail.dart';
 import 'package:test/test.dart';
 
 import '../mocks/mock_io.dart';
 import '../mocks/sample_data.dart';
+
+/// The result returned by [Console.printLoading] while compressing assets
+typedef CompressionWorkResult =
+    ({double freedSpace, List<ChangedAsset> changedAssets});
 
 void main() {
   group('Asset compressor', () {
@@ -148,7 +153,9 @@ void main() {
       };
 
       setUp(() {
-        registerFallbackValue(() => 0.0);
+        registerFallbackValue(
+          () => (freedSpace: 0.0, changedAssets: <ChangedAsset>[]),
+        );
       });
 
       test('does nothing when analysis found no assets', () async {
@@ -170,9 +177,8 @@ void main() {
         expect(result!.hasCompressed, isFalse);
         expect(result.assetsForCompression, isEmpty);
         verify(
-          () => console.printSuccess(
-            any(that: contains('No assets to compress')),
-          ),
+          () =>
+              console.printSuccess(any(that: contains('Nothing to compress'))),
         ).called(1);
         verifyNever(() => client.compressMedia(any()));
       });
@@ -184,7 +190,7 @@ void main() {
         when(() => fs.lengthSync(any())).thenReturn(100);
         when(() => client.compressMedia(any())).thenReturn(10);
         when(() => console.read()).thenReturn('y');
-        stubPrintLoading<double>(console);
+        stubPrintLoading<CompressionWorkResult>(console);
 
         final compressor = AssetCompressor(
           allAssets: assets,
@@ -247,7 +253,7 @@ void main() {
           ),
         ).thenReturn([0, 2]);
         when(() => console.read()).thenReturn('y');
-        stubPrintLoading<double>(console);
+        stubPrintLoading<CompressionWorkResult>(console);
 
         final compressor = AssetCompressor(
           allAssets: assets,
@@ -325,7 +331,7 @@ void main() {
           () => client.compressMedia(any(that: contains('theme.mp3'))),
         ).thenThrow(Exception('transcoder failed'));
         when(() => console.read()).thenReturn('y');
-        stubPrintLoading<double>(console);
+        stubPrintLoading<CompressionWorkResult>(console);
 
         final compressor = AssetCompressor(
           allAssets: assets,
