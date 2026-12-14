@@ -356,6 +356,86 @@ void main() {
           ).called(1);
         }
       });
+
+      test('does not touch skipped assets', () async {
+        final fs = MockFileSystemClient();
+        final console = MockConsole();
+        final client = MockCompressionClient();
+        const skippedAsset = 'assets/theme.mp3';
+        final assetsToCompress =
+            assets.where((e) => e != skippedAsset).toList();
+        when(() => fs.lengthSync(any())).thenReturn(100);
+        when(() => client.compressMedia(any())).thenReturn(10);
+        when(() => console.read()).thenReturn('y');
+        stubPrintLoading<CompressionWorkResult>(console);
+
+        final compressor = AssetCompressor(
+          allAssets: assets,
+          assetsToCompress: assetsToCompress,
+          skippedAssets: [skippedAsset],
+          fs: fs,
+          console: console,
+          client: client,
+        );
+        final analyzed = compressor.analyze();
+
+        final result = await compressor.compressMultiple();
+
+        expect(analyzed.skippedAssets, [skippedAsset]);
+        expect(analyzed.assetsForCompression, assetsToCompress);
+        expect(
+          result!.assetsCompressedSuccessfully.map((e) => e.path),
+          assetsToCompress,
+        );
+        verifyNever(
+          () => client.compressMedia(p.join('rootProj', skippedAsset)),
+        );
+        for (final asset in assetsToCompress) {
+          verify(
+            () => client.compressMedia(p.join('rootProj', asset)),
+          ).called(1);
+        }
+      });
+
+      test('only compresses assetsToCompress', () async {
+        final fs = MockFileSystemClient();
+        final console = MockConsole();
+        final client = MockCompressionClient();
+        const ignoredAsset = 'ignored/unused.mp4';
+        final allAssets = {...assets, ignoredAsset};
+        final assetsToCompress = assets.toList();
+        when(() => fs.lengthSync(any())).thenReturn(100);
+        when(() => client.compressMedia(any())).thenReturn(10);
+        when(() => console.read()).thenReturn('y');
+        stubPrintLoading<CompressionWorkResult>(console);
+
+        final compressor = AssetCompressor(
+          allAssets: allAssets,
+          assetsToCompress: assetsToCompress,
+          skippedAssets: [],
+          fs: fs,
+          console: console,
+          client: client,
+        );
+        final analyzed = compressor.analyze();
+
+        final result = await compressor.compressMultiple();
+
+        expect(analyzed.allMediaAssets, allAssets);
+        expect(result!.assetsForCompression, assetsToCompress);
+        expect(
+          result.assetsCompressedSuccessfully.map((e) => e.path),
+          assetsToCompress,
+        );
+        verifyNever(
+          () => client.compressMedia(p.join('rootProj', ignoredAsset)),
+        );
+        for (final asset in assetsToCompress) {
+          verify(
+            () => client.compressMedia(p.join('rootProj', asset)),
+          ).called(1);
+        }
+      });
     });
   });
 }
