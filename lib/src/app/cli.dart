@@ -238,6 +238,10 @@ class Cli {
       'Choose an output path to store the compressed assets',
       valueHelp: '<outputPath>',
     );
+    _printFlagHelp(
+      CliFlags.force,
+      'Compress every file in the project including previously compressed ones. Ignores media_log.json',
+    );
     _printModeHelp(CliMode.none, 'Help');
   }
 
@@ -247,6 +251,10 @@ class Cli {
 
   void _printArgHelp(CliArgs arg, String description, {String? valueHelp}) {
     _printHelpEntry(arg.name, arg.abbr, description, valueHelp: valueHelp);
+  }
+
+  void _printFlagHelp(CliFlags flag, String description) {
+    _printHelpEntry(flag.name, '', description);
   }
 
   void _printHelpEntry(

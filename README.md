@@ -8,6 +8,7 @@ A simple package that goes through every asset in your project's assets folders 
 - Compress all assets, choose what to skip, or preview savings with a dry run
 - Tune quality (`--quality`) or optimize just one file (`--single-file`)
 - Optional output folder keeps your originals untouched
+- Subsequent runs skip what was previously compressed
 - Keeps each file in its original format
 - Includes Android and iOS resources and assets
 - No extra setup on Windows/macOS; Linux uses your installed ffmpeg
@@ -92,6 +93,7 @@ dart run media_asset_optimizer -q 80                          # quality: 1 = sma
 dart run media_asset_optimizer -f assets/audio/alarm.mp3      # compress one file
 dart run media_asset_optimizer -o build/optimized             # save to a folder inside your project
 dart run media_asset_optimizer -p /usr/bin/ffmpeg             # Linux: point to ffmpeg if it isn't on PATH
+dart run media_asset_optimizer --force                        # Compress every file in the project including previously compressed ones. Ignores media_log.json
 ```
 
 Run `dart run media_asset_optimizer --help` for the full list of flags.
