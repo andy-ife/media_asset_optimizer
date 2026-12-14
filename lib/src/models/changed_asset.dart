@@ -7,14 +7,28 @@ import 'package:media_asset_optimizer/src/models/changed_size.dart';
 ///
 /// The `media_log.json` changelog file contains a list of [ChangedAsset.toJson]
 class ChangedAsset {
+  /// The basename of the asset
   final String name;
+
+  /// The relative path of the asset
   final String path;
+
+  /// The relative output path of the asset
   final String? outputPath;
+
+  /// File hash before and after compression
   final ChangedHash fileHashChanged;
+
+  /// File size before and after compression
   final ChangedSize fileSizeChanged;
+
+  /// Last modified
   final DateTime modifiedAt;
+
+  /// Compression quality
   final int? compressionQuality;
 
+  /// Create a [ChangedAsset]
   const ChangedAsset({
     required this.name,
     required this.path,

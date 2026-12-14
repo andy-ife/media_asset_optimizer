@@ -2,6 +2,7 @@ import 'package:media_asset_optimizer/src/models/changed_asset.dart';
 
 /// Represents the result of a compression session by the application
 class CompressionResult {
+  /// Create a [CompressionResult]
   CompressionResult({
     required this.allMediaAssets,
     required this.assetsForCompression,

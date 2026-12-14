@@ -1,3 +1,4 @@
+/// Holds the size of an asset before and after compression
 class ChangedSize {
   final int before;
   final int? after;
@@ -30,6 +31,7 @@ class ChangedSize {
   int get hashCode => Object.hash(before, after);
 }
 
+/// Holds the file hash of an asset before and after compression
 class ChangedHash {
   final String before;
   final String? after;

@@ -13,22 +13,44 @@ final _pubspecVersionRegex = RegExp(
 
 /// Represents a complete or running session of the application where at least one file is modified
 class Session {
+  /// The command that started the session
   final String command;
+
+  /// Cli args list
   final List<String> args;
+
+  /// Release bundle size before and after compression
   final ChangedSize? bundleSize;
+
+  /// Session start
   final DateTime startedAt;
+
+  /// Session end
   final DateTime? endedAt;
+
+  /// How many files were compressed in the session
   final int totalFilesCompressed;
 
   /// Whether the app was run in `force` mode
   ///
   /// Force mode makes the app ignore media_log.json, and compress everything
   final bool force;
+
+  /// Cli mode for the session
   final CliMode mode;
+
+  /// List of output paths for past and current sessions
+  ///
+  /// Contents of these folders are ignored unless the --force flag is used
   List<String> outputPaths;
+
+  /// Project version where the package was used
   late final String projectVersion;
+
+  /// Package version
   late final String mediaAssetOptimizerVersion;
 
+  /// Create a session
   Session({
     required this.command,
     required this.args,
