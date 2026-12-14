@@ -44,7 +44,12 @@ class AssetChangelogManager {
         session.outputPaths = Session.fromJson(jsonMap['session']).outputPaths;
       }
     } catch (e) {
-      console.printError(e.toString());
+      console.printWarning(
+        'Invalid $logFile contents: $e\n'
+        'Defaulting to --force. All assets will be compressed.',
+      );
+      _changelogAssets = [];
+      session = session.copyWith(force: true);
     }
   }
 
@@ -101,7 +106,7 @@ class AssetChangelogManager {
   /// Returns a set of assets that are cleared for compression
   /// (i.e they haven't been compressed before, or some metadata about them changed and now allows recompression)
   Set<String> getUntrackedAssetsForCompression(Set<String> allAssets) {
-    if (_changelogAssets.isEmpty) {
+    if (session.force || _changelogAssets.isEmpty) {
       return allAssets;
     }
 
