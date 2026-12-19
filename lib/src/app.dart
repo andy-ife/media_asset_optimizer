@@ -42,7 +42,7 @@ class App {
 
   /// The [Cli] to be used for this session
   ///
-  /// Initiates basic Cli operations
+  /// Starts the interactive Cli and records user flags and inputs
   late final Cli cli;
 
   /// Starts the app

@@ -1,3 +1,4 @@
+import 'package:media_asset_optimizer/src/models/asset_path.dart';
 import 'package:path/path.dart' as p;
 
 enum AssetType { image, video, audio, unkown }
@@ -72,5 +73,21 @@ class AssetUtils {
     return !relative
         ? fullAssetPath
         : p.relative(fullAssetPath, from: projectRoot);
+  }
+
+  static AssetPath getResolvedOutputPath2(
+    String projectRoot,
+    AssetPath? outputDir,
+    AssetPath assetPath,
+  ) {
+    if (outputDir == null) {
+      return assetPath;
+    }
+    final fullAssetPath = p.join(outputDir.absolute, assetPath.relative);
+    return AssetPath(
+      absolute: fullAssetPath,
+      relative: p.relative(fullAssetPath, from: projectRoot),
+      projectRoot: projectRoot,
+    );
   }
 }
