@@ -19,24 +19,29 @@ class AssetPath {
 
   /// Create an [AssetPath] with [absolute], [relative], and [projectRoot].
   ///
+  ///
   /// This constructor performs standard operations for every path:
   /// - Normalizes separators
   /// - Handles same path passed as [absolute] and [relative]
+  /// - If an absolute path is mistakenly passed as [relative], it is reassigned to [absolute] and vice-versa
   /// - Ensures that [absolute] and [relative] live within [projectRoot]
   /// - Lowercases extensions
   /// - Trims whitespace
   ///
   /// Note:
-  /// [projectRoot] must be an absolute path
+  /// [projectRoot] MUST be an absolute path
   /// [relative] is relative to [projectRoot]
   ///
   /// [skipRelativeCheck] is for special paths that may not be relative to [projectRoot] e.g ffmpeg binary
   AssetPath({
     required String projectRoot,
-    required String absolute,
     required String relative,
+    String? absolute,
     bool skipRelativeCheck = false,
   }) {
+    absolute = absolute ?? p.join(projectRoot, relative);
+
+    // lowercase ext
     final lowercasedAbsolute =
         '${p.withoutExtension(absolute.trim())}${p.extension(absolute.trim()).toLowerCase()}';
     final lowercasedRelative =
@@ -44,6 +49,7 @@ class AssetPath {
     final lowercasedProjectRoot =
         '${p.withoutExtension(projectRoot.trim())}${p.extension(projectRoot.trim().toLowerCase())}';
 
+    // normalize
     var normalizedAbsolute = p.normalize(lowercasedAbsolute);
     var normalizedRelative = p.normalize(lowercasedRelative);
     var normalizedProjectRoot = p.normalize(lowercasedProjectRoot);
@@ -59,7 +65,25 @@ class AssetPath {
     }
 
     if (normalizedRelative == normalizedAbsolute) {
-      var (rel, abs) = _handleDuplicatePaths(
+      final (rel, abs) = _handleDuplicatePaths(
+        normalizedRelative,
+        normalizedAbsolute,
+      );
+      normalizedRelative = rel;
+      normalizedAbsolute = abs;
+    }
+
+    if (p.isAbsolute(normalizedRelative)) {
+      final (rel, abs) = _handleAbsPassedAsRelative(
+        normalizedRelative,
+        normalizedAbsolute,
+      );
+      normalizedRelative = rel;
+      normalizedAbsolute = abs;
+    }
+
+    if (p.isRelative(normalizedAbsolute)) {
+      final (rel, abs) = _handleRelativePassedAsAbs(
         normalizedRelative,
         normalizedAbsolute,
       );
@@ -69,6 +93,10 @@ class AssetPath {
 
     if (!p.isAbsolute(normalizedAbsolute)) {
       throw NotAbsoluteException(absolute);
+    }
+
+    if (!p.isRelative(normalizedRelative)) {
+      throw NotRelativeToProjectRootException(normalizedRelative);
     }
 
     if (!skipRelativeCheck) {
@@ -112,6 +140,7 @@ class AssetPath {
     return fs.isDirectory(absolute);
   }
 
+  /// Input (relative, absolute)
   /// Returns (relative, absolute)
   (String, String) _handleDuplicatePaths(String path1, String path2) {
     assert(path1 == path2, 'paths are not duplicate');
@@ -120,5 +149,43 @@ class AssetPath {
     } else {
       return (path1, p.join(_projectRoot, path1));
     }
+  }
+
+  (String, String) _handleAbsPassedAsRelative(String path1, String path2) {
+    // relative mistakenly holds an absolute path
+    assert(
+      p.isAbsolute(path1) || p.isAbsolute(path2),
+      'at least one path should be absolute',
+    );
+    final abs = [path1, path2].firstWhere(
+      (e) => p.isAbsolute(e) && p.isWithin(_projectRoot, e),
+      orElse: () => '',
+    );
+    if (abs.isEmpty) {
+      throw NotRelativeToProjectRootException('paths: $path1, $path2');
+    }
+
+    final rel = p.relative(abs, from: _projectRoot);
+
+    return (abs, rel);
+  }
+
+  (String, String) _handleRelativePassedAsAbs(String path1, String path2) {
+    // absolute mistakenly holds a relative path
+    assert(
+      p.isRelative(path1) || p.isRelative(path2),
+      'at least one path should be relative',
+    );
+    final rel = [
+      path1,
+      path2,
+    ].firstWhere((e) => p.isRelative(e), orElse: () => '');
+    if (rel.isEmpty) {
+      throw NotRelativeToProjectRootException('paths: $path1, $path2');
+    }
+
+    final abs = p.join(_projectRoot, rel);
+
+    return (abs, rel);
   }
 }
