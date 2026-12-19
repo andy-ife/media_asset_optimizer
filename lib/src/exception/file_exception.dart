@@ -62,7 +62,7 @@ class NotRelativeToProjectRootException extends FileException {
   final String path;
   @override
   String toString() =>
-      'Error processing $path. Please provide an output path that is relative to the project root';
+      '$path: Please provide a path that is relative to the project root';
 }
 
 class NotAbsoluteException extends FileException {

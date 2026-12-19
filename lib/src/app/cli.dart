@@ -1,6 +1,6 @@
 import 'package:args/args.dart';
 import 'package:media_asset_optimizer/src/io/tui/console.dart';
-import 'package:path/path.dart' as p;
+import 'package:media_asset_optimizer/src/models/asset_path.dart';
 
 /// The different execution modes for the session.
 ///
@@ -47,13 +47,14 @@ const defaultPadding = 32;
 /// It describes the different execution modes with their help text. The user usually selects one of these modes which is returned and used by the app.
 class Cli {
   /// Creates a [Cli] with a [Console] for terminal output
-  Cli({Console? console})
+  Cli({required this.projectRoot, Console? console})
     : console = console ?? Console(),
       assert(
         console != null && console.initialized,
         'Console() must be initialized asynchronously using Console.init()',
       );
 
+  final String projectRoot;
   final Console console;
 
   /// File quality from 1 (smallest file) to 100 (best quality).
@@ -62,13 +63,13 @@ class Cli {
   int? quality;
 
   /// Path to a single asset to compress instead of scanning the project.
-  String? singleFile;
+  AssetPath? singleFile;
 
   /// Output path for compressed files, to avoid touching originals
-  String? outputPath;
+  AssetPath? outputPath;
 
-  /// **Linux only:** The path to the installed ffmpeg binary if it is not already on the system PATH
-  String? ffmpegPath;
+  /// **Linux only:** The path to the installed ffmpeg binary if it is not already on the system PATH.
+  AssetPath? ffmpegPath;
 
   /// Whether the `--force` flag was used
   bool force = false;
@@ -163,19 +164,32 @@ class Cli {
     final rawOutputPath = argResults[CliArgs.outputPath.name] as String?;
     final outputPath = rawOutputPath?.trim();
     if (outputPath != null && outputPath.isNotEmpty) {
-      this.outputPath = p.normalize(outputPath);
+      this.outputPath = AssetPath(
+        absolute: outputPath,
+        relative: outputPath,
+        projectRoot: projectRoot,
+      );
     }
 
     final rawFfmpegPath = argResults[CliArgs.ffmpegPath.name] as String?;
     final ffmpegPath = rawFfmpegPath?.trim();
     if (ffmpegPath != null && ffmpegPath.isNotEmpty) {
-      this.ffmpegPath = p.normalize(ffmpegPath);
+      this.ffmpegPath = AssetPath(
+        absolute: ffmpegPath,
+        relative: ffmpegPath,
+        projectRoot: projectRoot,
+        skipRelativeCheck: true,
+      );
     }
 
     final rawSingleFile = argResults[CliArgs.singleFile.name] as String?;
     final singleFile = rawSingleFile?.trim();
     if (singleFile != null && singleFile.isNotEmpty) {
-      this.singleFile = singleFile;
+      this.singleFile = AssetPath(
+        absolute: singleFile,
+        relative: singleFile,
+        projectRoot: projectRoot,
+      );
     }
 
     // Dry run takes precedence over every mode that can modify files.

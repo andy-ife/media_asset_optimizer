@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:media_asset_optimizer/src/exception/file_exception.dart';
 import 'package:media_asset_optimizer/src/io/file/file_system_client.dart';
 import 'package:path/path.dart' as p;
@@ -19,13 +21,21 @@ class AssetPath {
   ///
   /// This constructor performs standard operations for every path:
   /// - Normalizes separators
+  /// - Handles same path passed as [absolute] and [relative]
   /// - Ensures that [absolute] and [relative] live within [projectRoot]
   /// - Lowercases extensions
   /// - Trims whitespace
+  ///
+  /// Note:
+  /// [projectRoot] must be an absolute path
+  /// [relative] is relative to [projectRoot]
+  ///
+  /// [skipRelativeCheck] is for special paths that may not be relative to [projectRoot] e.g ffmpeg binary
   AssetPath({
+    required String projectRoot,
     required String absolute,
     required String relative,
-    required String projectRoot,
+    bool skipRelativeCheck = false,
   }) {
     final lowercasedAbsolute =
         '${p.withoutExtension(absolute.trim())}${p.extension(absolute.trim()).toLowerCase()}';
@@ -34,23 +44,43 @@ class AssetPath {
     final lowercasedProjectRoot =
         '${p.withoutExtension(projectRoot.trim())}${p.extension(projectRoot.trim().toLowerCase())}';
 
-    final normalizedAbsolute = p.normalize(lowercasedAbsolute);
-    final normalizedRelative = p.normalize(lowercasedRelative);
-    final normalizedProjectRoot = p.normalize(lowercasedProjectRoot);
+    var normalizedAbsolute = p.normalize(lowercasedAbsolute);
+    var normalizedRelative = p.normalize(lowercasedRelative);
+    var normalizedProjectRoot = p.normalize(lowercasedProjectRoot);
+
+    _projectRoot = normalizedProjectRoot;
+
+    if (!p.isAbsolute(projectRoot)) {
+      throw FileSystemException('$projectRoot must be an absolute path');
+    }
+
+    if (!normalizedAbsolute.contains(normalizedRelative)) {
+      throw FileSystemException('$absolute and $relative are different files');
+    }
+
+    if (normalizedRelative == normalizedAbsolute) {
+      var (rel, abs) = _handleDuplicatePaths(
+        normalizedRelative,
+        normalizedAbsolute,
+      );
+      normalizedRelative = rel;
+      normalizedAbsolute = abs;
+    }
 
     if (!p.isAbsolute(normalizedAbsolute)) {
       throw NotAbsoluteException(absolute);
     }
 
-    if (!p.isWithin(normalizedProjectRoot, normalizedAbsolute)) {
-      throw NotRelativeToProjectRootException(absolute);
+    if (!skipRelativeCheck) {
+      if (!p.isWithin(normalizedProjectRoot, normalizedAbsolute)) {
+        throw NotRelativeToProjectRootException(absolute);
+      }
+
+      if (!normalizedAbsolute.endsWith(normalizedRelative)) {
+        throw NotRelativeToProjectRootException(relative);
+      }
     }
 
-    if (!p.isWithin(normalizedProjectRoot, normalizedRelative)) {
-      throw NotRelativeToProjectRootException(relative);
-    }
-
-    _projectRoot = normalizedProjectRoot;
     this.absolute = normalizedAbsolute;
     this.relative = normalizedRelative;
   }
@@ -80,5 +110,15 @@ class AssetPath {
 
   bool isDirectory(FileSystemClient fs) {
     return fs.isDirectory(absolute);
+  }
+
+  /// Returns (relative, absolute)
+  (String, String) _handleDuplicatePaths(String path1, String path2) {
+    assert(path1 == path2, 'paths are not duplicate');
+    if (p.isAbsolute(path1)) {
+      return (p.relative(path1, from: _projectRoot), path1);
+    } else {
+      return (path1, p.join(_projectRoot, path1));
+    }
   }
 }
