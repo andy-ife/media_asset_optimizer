@@ -123,11 +123,16 @@ class AssetPath {
     return fs.isDirectory(absolute);
   }
 
+  // path Helpers
+
   static String get platformSeparator => p.separator;
 
   static String basename(String path) => p.basename(path);
 
   static String extension(String path) => p.extension(path);
+
+  static bool isWithin(String parent, String child) =>
+      p.isWithin(parent, child);
 }
 
 String _normalizePath(String path) {
