@@ -7,6 +7,7 @@ import 'package:media_asset_optimizer/src/models/compression_result.dart';
 import 'package:media_asset_optimizer/src/io/tui/console.dart';
 import 'package:media_asset_optimizer/src/utils/extension.dart';
 import 'package:media_asset_optimizer/src/utils/asset_utils.dart';
+import 'package:path/path.dart' as p;
 
 /// Handles the core compression logic for different Cli modes, with their successes and failures.
 ///
@@ -87,10 +88,10 @@ class AssetCompressor {
           // assets can be removed when/if they fail compression
           assetsCompressedSuccessfully.add(
             ChangedAsset(
-              name: AssetPath.basename(asset.relative),
+              name: p.basename(asset.relative),
               relativePath: asset.relative,
               outputPath:
-                  AssetUtils.getResolvedOutputPath2(
+                  AssetUtils.getResolvedOutputPath(
                     fs.projectRoot,
                     client.outputPath,
                     asset,
@@ -202,10 +203,10 @@ class AssetCompressor {
       // update changedAssets with the info we know for now. other info added later
       assetsCompressedSuccessfully.add(
         ChangedAsset(
-          name: AssetPath.basename(asset.relative), // relative
+          name: p.basename(asset.relative), // relative
           relativePath: asset.relative,
           outputPath:
-              AssetUtils.getResolvedOutputPath2(
+              AssetUtils.getResolvedOutputPath(
                 fs.projectRoot,
                 client.outputPath,
                 asset,
@@ -357,7 +358,7 @@ class AssetCompressor {
       }
       if (client.isCurrentlyUnsupported(asset.relative)) {
         console.printWarning(
-          '${asset.relative}: ${AssetPath.extension(asset.relative)} files are currently unsupported. We are working hard to add support for all kinds of media. Expect updates soon!',
+          '${asset.relative}: ${p.extension(asset.relative)} files are currently unsupported. We are working hard to add support for all kinds of media. Expect updates soon!',
         );
         _removeFailedAsset(asset);
         continue;
@@ -366,7 +367,7 @@ class AssetCompressor {
         // The original file is overwritten when there is no output directory,
         // so its hash has to be captured before compression
         final beforeHash = fs.hash(asset.absolute);
-        final res = client.compressMedia(asset.absolute);
+        final res = client.compressMedia(asset);
         if (res != null && res > 0) {
           result += res;
           _updateSuccessfulAsset(asset, beforeHash);
@@ -376,7 +377,7 @@ class AssetCompressor {
         } else {
           console.printWarning(
             '\nCould not compress further: ${asset.relative}. ${!['.png', '.gif', '.tif', '.tiff'
-                    '.ico', '.bmp'].contains(AssetPath.extension(asset.relative)) ? 'Consider lowering the quality setting' : ''}',
+                    '.ico', '.bmp'].contains(p.extension(asset.relative)) ? 'Consider lowering the quality setting' : ''}',
           );
           _removeFailedAsset(asset);
         }
@@ -404,7 +405,7 @@ class AssetCompressor {
     if (changedAsset == ChangedAsset.empty()) return;
 
     final index = assetsCompressedSuccessfully.indexOf(changedAsset);
-    final outputPath = AssetUtils.getResolvedOutputPath2(
+    final outputPath = AssetUtils.getResolvedOutputPath(
       fs.projectRoot,
       client.outputPath,
       asset,

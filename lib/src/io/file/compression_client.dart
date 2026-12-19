@@ -116,73 +116,76 @@ class CompressionClient {
 
   int get _videoQuality => (quality ?? defaultQuality).clamp(1, 100).toInt();
 
-  /// Resolves the output path for [path], rejecting outputs that escape the
-  /// output directory or point back at the input file.
-  String _outputPathFor(String path) {
-    final assetPath = AssetPath(projectRoot: fs.projectRoot, relative: path);
-    final resolved = AssetUtils.getResolvedOutputPath2(
+  /// Resolves the output path for [asset].
+  ///
+  /// Checks that the resolve output file lies within the output dir and that the input and output file paths are different.
+  String _outputPathFor(AssetPath asset) {
+    final resolved = AssetUtils.getResolvedOutputPath(
       fs.projectRoot,
       outputPath,
-      assetPath,
+      asset,
     );
     if (outputPath == null) return resolved.absolute;
 
     final outputRoot = outputPath!.absolute;
-    final normalizedOutput = resolved.absolute;
-    final normalizedInput = assetPath.absolute;
+    final output = resolved.absolute;
+    final input = asset.absolute;
 
-    if (!p.isWithin(outputRoot, normalizedOutput)) {
+    if (!p.isWithin(outputRoot, output)) {
       throw UnexpectedFileException(
         message:
             'Resolved output path "${resolved.relative}" is outside the output directory "${outputPath!.relative}"',
       );
     }
-    if (normalizedOutput == normalizedInput) {
+    if (output == input) {
       throw UnexpectedFileException(
-        message: 'Output path must be different from the input path: "$path"',
+        message:
+            'Output path must be different from the input path: "${asset.relative}"',
       );
     }
-    return normalizedOutput;
+    return output;
   }
 
-  double compressImage(String path) {
-    final resolvedOutputPath = _outputPathFor(path);
-    final inputBytes = fs.readAsBytes(path);
+  double compressImage(AssetPath asset) {
+    final resolvedOutputPath = _outputPathFor(asset);
+    final inputBytes = fs.readAsBytes(asset.absolute);
     final inputLength = inputBytes.lengthInBytes;
 
     final outputBytes = img.transcode(
-      ext: p.extension(path),
+      ext: p.extension(asset.absolute),
       inputBytes: inputBytes,
       quality: _imageQuality,
     );
     final outputLength = outputBytes.lengthInBytes;
 
     if (outputLength < inputLength) {
-      if (outputPath == null) {
-        fs.writeAsBytes(path, outputBytes);
-      } else {
-        if (!fs.fileExists(outputPath!.absolute)) {
-          fs.createFile(resolvedOutputPath);
-        }
-        fs.writeAsBytes(resolvedOutputPath, outputBytes);
+      if (!fs.fileExists(resolvedOutputPath)) {
+        fs.createFile(resolvedOutputPath);
       }
+      fs.writeAsBytes(resolvedOutputPath, outputBytes);
+
       return (inputLength - outputLength).toDouble();
     } else {
       return 0;
     }
   }
 
-  double compressVideoOrAudio(String path) {
+  double compressVideoOrAudio(AssetPath asset) {
     final tempPath =
         outputPath == null
-            ? p.join(fs.projectRoot, '.dart_tool', '.temp', p.basename(path))
-            : _outputPathFor(path);
+            ? p.join(
+              fs.projectRoot,
+              '.dart_tool',
+              '.temp',
+              p.basename(asset.absolute),
+            )
+            : _outputPathFor(asset);
 
     try {
       if (!fs.fileExists(tempPath)) fs.createFile(tempPath);
-      final inputLength = fs.lengthSync(path);
+      final inputLength = fs.lengthSync(asset.absolute);
 
-      final extension = p.extension(path).toLowerCase();
+      final extension = p.extension(asset.absolute).toLowerCase();
       final useWebmCore = extension == '.webm' && mct != null;
       final useOggCore = extension == '.ogg' && mct != null;
       final useMediaCore = useWebmCore || useOggCore;
@@ -194,38 +197,38 @@ class CompressionClient {
       final ({int status, int hresult}) result =
           useWebmCore
               ? mct!.transcode(
-                inputPath: path,
+                inputPath: asset.absolute,
                 outputPath: tempPath,
                 quality: _videoQuality,
               )
               : useOggCore
               ? mct!.transcodeOgg(
-                inputPath: path,
+                inputPath: asset.absolute,
                 outputPath: tempPath,
                 quality: _videoQuality,
               )
               : useMacAudio
               ? avt!.transcodeAudio(
-                inputPath: path,
+                inputPath: asset.absolute,
                 outputPath: tempPath,
                 quality: _videoQuality,
               )
               : fs.isWindows
               ? mft!.transcode(
-                inputPath: path,
+                inputPath: asset.absolute,
                 outputPath: tempPath,
                 quality: _videoQuality,
               )
               : fs.isMacOS
               ? avt!.transcode(
-                inputPath: path,
+                inputPath: asset.absolute,
                 outputPath: tempPath,
                 quality: _videoQuality,
               )
               : fs.isLinux
               ? fft!.transcode(
                 fs: fs,
-                inputPath: path,
+                inputPath: asset.absolute,
                 outputPath: tempPath,
                 quality: _videoQuality,
               )
@@ -245,7 +248,7 @@ class CompressionClient {
         final outputBytes = fs.readAsBytes(tempPath);
 
         // overwrite original if there is no outputPath
-        if (outputPath == null) fs.writeAsBytes(path, outputBytes);
+        if (outputPath == null) fs.writeAsBytes(asset.absolute, outputBytes);
 
         return (inputLength - outputLength).toDouble();
       } else {
@@ -264,8 +267,8 @@ class CompressionClient {
     }
   }
 
-  double? compressMedia(String path) {
-    switch (AssetUtils.getAssetType(path)) {
+  double? compressMedia(AssetPath path) {
+    switch (AssetUtils.getAssetType(path.absolute)) {
       case AssetType.image:
         return compressImage(path);
       case AssetType.video:
@@ -275,15 +278,6 @@ class CompressionClient {
       case AssetType.unkown:
         return null;
     }
-  }
-
-  double? compressAllMedia(Iterable<String> paths) {
-    double result = 0;
-    for (var p in paths) {
-      final size = compressMedia(p) ?? 0;
-      result += size;
-    }
-    return result;
   }
 
   bool isCurrentlyUnsupported(String path) {

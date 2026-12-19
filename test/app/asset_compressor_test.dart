@@ -135,7 +135,7 @@ void main() {
         expect(result.potentiallySavedSpace.ceil(), 10);
         expect(result.spaceOfMediaAssetsAfterCompress, 70);
         expect(compressor.result, same(result));
-        verify(() => client.compressMedia(assetPath.absolute)).called(1);
+        verify(() => client.compressMedia(assetPath)).called(1);
         verify(
           () => console.printSuccess(any(that: contains('You have freed up'))),
         ).called(1);
@@ -233,7 +233,7 @@ void main() {
         expect(analyzed.hasCompressed, isTrue);
         expect(analyzed.spaceOfMediaAssetsAfterCompress, 90 * assets.length);
         for (final asset in assets) {
-          verify(() => client.compressMedia(asset.absolute)).called(1);
+          verify(() => client.compressMedia(asset)).called(1);
         }
       });
 
@@ -293,9 +293,9 @@ void main() {
 
         expect(result!.assetsForCompression, [orderedAssets[1]]);
         expect(result.hasCompressed, isTrue);
-        verify(() => client.compressMedia(orderedAssets[1].absolute)).called(1);
-        verifyNever(() => client.compressMedia(orderedAssets[0].absolute));
-        verifyNever(() => client.compressMedia(orderedAssets[2].absolute));
+        verify(() => client.compressMedia(orderedAssets[1])).called(1);
+        verifyNever(() => client.compressMedia(orderedAssets[0]));
+        verifyNever(() => client.compressMedia(orderedAssets[2]));
       });
 
       test(
@@ -367,7 +367,7 @@ void main() {
           () => console.printError(any(that: contains('Error compressing'))),
         ).called(1);
         for (final asset in orderedAssets) {
-          verify(() => client.compressMedia(asset.absolute)).called(1);
+          verify(() => client.compressMedia(asset)).called(1);
         }
       });
 
@@ -401,9 +401,9 @@ void main() {
           result!.assetsCompressedSuccessfully.map((e) => e.relativePath),
           assetsToCompress.map((e) => e.relative),
         );
-        verifyNever(() => client.compressMedia(skippedAsset.absolute));
+        verifyNever(() => client.compressMedia(skippedAsset));
         for (final asset in assetsToCompress) {
-          verify(() => client.compressMedia(asset.absolute)).called(1);
+          verify(() => client.compressMedia(asset)).called(1);
         }
       });
 
@@ -437,9 +437,9 @@ void main() {
           result.assetsCompressedSuccessfully.map((e) => e.relativePath),
           assetsToCompress.map((e) => e.relative),
         );
-        verifyNever(() => client.compressMedia(ignoredAsset.absolute));
+        verifyNever(() => client.compressMedia(ignoredAsset));
         for (final asset in assetsToCompress) {
-          verify(() => client.compressMedia(asset.absolute)).called(1);
+          verify(() => client.compressMedia(asset)).called(1);
         }
       });
     });

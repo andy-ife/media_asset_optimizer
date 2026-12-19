@@ -3,6 +3,7 @@ import 'package:media_asset_optimizer/src/exception/file_exception.dart';
 import 'package:media_asset_optimizer/src/io/tui/console.dart';
 import 'package:media_asset_optimizer/src/models/asset_path.dart';
 import 'package:media_asset_optimizer/src/utils/asset_utils.dart';
+import 'package:path/path.dart' as p;
 
 /// Scans the project for all assets - both media and non-media.
 ///
@@ -143,7 +144,7 @@ class AssetUsageScanner {
       try {
         if (fs.isFile(entity)) {
           // exclude hidden
-          if (!AssetPath.basename(entity).startsWith('.')) {
+          if (!p.basename(entity).startsWith('.')) {
             files.add(AssetPath(projectRoot: fs.projectRoot, relative: entity));
           }
         }
@@ -155,7 +156,7 @@ class AssetUsageScanner {
       console.printWarning('\nNo files found in the assets directory $dir');
     } else {
       console.printInfo(
-        '\nFound ${files.length} files in ${dir.relative}${AssetPath.platformSeparator}',
+        '\nFound ${files.length} files in ${dir.relative}${p.separator}',
       );
       final nonMedia = files.where((e) => !AssetUtils.isMedia(e.absolute));
       if (nonMedia.isNotEmpty) {
@@ -171,7 +172,7 @@ class AssetUsageScanner {
     final filePath = path;
     final rootPath = fs.projectRoot;
     return fs.ignoredDirs.any((dir) {
-      final ignoredPath = '$rootPath${AssetPath.platformSeparator}$dir';
+      final ignoredPath = '$rootPath${p.separator}$dir';
       return filePath.contains(ignoredPath);
     });
   }

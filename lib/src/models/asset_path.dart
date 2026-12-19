@@ -1,5 +1,4 @@
 import 'package:media_asset_optimizer/src/exception/file_exception.dart';
-import 'package:media_asset_optimizer/src/io/file/file_system_client.dart';
 import 'package:path/path.dart' as p;
 
 /// Represents the path to a project Asset.
@@ -71,7 +70,8 @@ class AssetPath {
     }
 
     if (!skipRelativeCheck) {
-      if (!p.isWithin(normalizedProjectRoot, normalizedAbsolute)) {
+      if (!p.equals(normalizedProjectRoot, normalizedAbsolute) &&
+          !p.isWithin(normalizedProjectRoot, normalizedAbsolute)) {
         throw NotRelativeToProjectRootException(normalizedAbsolute);
       }
 
@@ -86,6 +86,15 @@ class AssetPath {
     this.absolute = normalizedAbsolute;
     this.relative = normalizedRelative;
   }
+
+  AssetPath._empty() {
+    _projectRoot = '';
+    _skipRelativeCheck = true;
+    absolute = '';
+    relative = '';
+  }
+
+  factory AssetPath.empty() => AssetPath._empty();
 
   AssetPath copyWith({String? absolute, String? relative}) {
     if (absolute != null && relative == null) {
@@ -114,25 +123,6 @@ class AssetPath {
 
   @override
   int get hashCode => Object.hash(absolute, relative);
-
-  bool isFile(FileSystemClient fs) {
-    return fs.isFile(absolute);
-  }
-
-  bool isDirectory(FileSystemClient fs) {
-    return fs.isDirectory(absolute);
-  }
-
-  // path Helpers
-
-  static String get platformSeparator => p.separator;
-
-  static String basename(String path) => p.basename(path);
-
-  static String extension(String path) => p.extension(path);
-
-  static bool isWithin(String parent, String child) =>
-      p.isWithin(parent, child);
 }
 
 String _normalizePath(String path) {

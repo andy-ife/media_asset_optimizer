@@ -8,6 +8,7 @@ import 'package:media_asset_optimizer/src/models/changed_asset.dart';
 import 'package:media_asset_optimizer/src/models/compression_result.dart';
 import 'package:media_asset_optimizer/src/models/session.dart';
 import 'package:media_asset_optimizer/src/utils/extension.dart';
+import 'package:path/path.dart' as p;
 
 /// Source of truth for asset changelogs
 const logFile = 'media_log.json';
@@ -158,7 +159,7 @@ class AssetChangelogManager {
 
     return result.where((asset) {
       return !previousOutputDirs.any(
-        (outputDir) => AssetPath.isWithin(outputDir.absolute, asset.absolute),
+        (outputDir) => p.isWithin(outputDir.absolute, asset.absolute),
       );
     }).toSet();
   }
@@ -166,7 +167,7 @@ class AssetChangelogManager {
   ChangedAsset? _getChangedAssetOfMatchingNameAndPath(AssetPath asset) {
     final changedAsset = _changelogAssets.firstWhere(
       (cur) =>
-          cur.name == AssetPath.basename(asset.absolute) &&
+          cur.name == p.basename(asset.absolute) &&
           (cur.relativePath == asset.relative ||
               cur.outputPath == asset.relative),
       orElse: () => ChangedAsset.empty(),
