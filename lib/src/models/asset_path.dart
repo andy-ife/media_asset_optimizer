@@ -1,5 +1,3 @@
-import 'dart:io';
-
 import 'package:media_asset_optimizer/src/exception/file_exception.dart';
 import 'package:media_asset_optimizer/src/io/file/file_system_client.dart';
 import 'package:path/path.dart' as p;
@@ -10,6 +8,9 @@ import 'package:path/path.dart' as p;
 class AssetPath {
   /// Absolute path to project root
   late final String _projectRoot;
+
+  /// Whether [absolute] is allowed to live outside [_projectRoot]
+  late final bool _skipRelativeCheck;
 
   /// Absolute path
   late final String absolute;
@@ -39,72 +40,45 @@ class AssetPath {
     String? absolute,
     bool skipRelativeCheck = false,
   }) {
-    absolute = absolute ?? p.join(projectRoot, relative);
-
-    // lowercase ext
-    final lowercasedAbsolute =
-        '${p.withoutExtension(absolute.trim())}${p.extension(absolute.trim()).toLowerCase()}';
-    final lowercasedRelative =
-        '${p.withoutExtension(relative.trim())}${p.extension(relative.trim()).toLowerCase()}';
-    final lowercasedProjectRoot =
-        '${p.withoutExtension(projectRoot.trim())}${p.extension(projectRoot.trim().toLowerCase())}';
-
-    // normalize
-    var normalizedAbsolute = p.normalize(lowercasedAbsolute);
-    var normalizedRelative = p.normalize(lowercasedRelative);
-    var normalizedProjectRoot = p.normalize(lowercasedProjectRoot);
+    final normalizedProjectRoot = _normalizePath(projectRoot);
+    if (!p.isAbsolute(normalizedProjectRoot)) {
+      throw NotAbsoluteException(projectRoot);
+    }
 
     _projectRoot = normalizedProjectRoot;
+    _skipRelativeCheck = skipRelativeCheck;
 
-    if (!p.isAbsolute(projectRoot)) {
-      throw FileSystemException('$projectRoot must be an absolute path');
-    }
-
-    if (!normalizedAbsolute.contains(normalizedRelative)) {
-      throw FileSystemException('$absolute and $relative are different files');
-    }
-
-    if (normalizedRelative == normalizedAbsolute) {
-      final (rel, abs) = _handleDuplicatePaths(
-        normalizedRelative,
-        normalizedAbsolute,
-      );
-      normalizedRelative = rel;
-      normalizedAbsolute = abs;
-    }
+    var normalizedAbsolute = _normalizePath(
+      absolute ?? p.join(normalizedProjectRoot, relative),
+    );
+    var normalizedRelative = _normalizePath(relative);
 
     if (p.isAbsolute(normalizedRelative)) {
-      final (rel, abs) = _handleAbsPassedAsRelative(
-        normalizedRelative,
-        normalizedAbsolute,
+      // [relative] mistakenly holds an absolute path
+      normalizedAbsolute = normalizedRelative;
+      normalizedRelative = p.normalize(
+        p.relative(normalizedAbsolute, from: normalizedProjectRoot),
       );
-      normalizedRelative = rel;
-      normalizedAbsolute = abs;
-    }
-
-    if (p.isRelative(normalizedAbsolute)) {
-      final (rel, abs) = _handleRelativePassedAsAbs(
-        normalizedRelative,
-        normalizedAbsolute,
+    } else if (!p.isAbsolute(normalizedAbsolute)) {
+      // [absolute] mistakenly holds a relative path
+      normalizedAbsolute = p.normalize(
+        p.join(normalizedProjectRoot, normalizedRelative),
       );
-      normalizedRelative = rel;
-      normalizedAbsolute = abs;
     }
 
     if (!p.isAbsolute(normalizedAbsolute)) {
-      throw NotAbsoluteException(absolute);
-    }
-
-    if (!p.isRelative(normalizedRelative)) {
-      throw NotRelativeToProjectRootException(normalizedRelative);
+      throw NotAbsoluteException(normalizedAbsolute);
     }
 
     if (!skipRelativeCheck) {
       if (!p.isWithin(normalizedProjectRoot, normalizedAbsolute)) {
-        throw NotRelativeToProjectRootException(absolute);
+        throw NotRelativeToProjectRootException(normalizedAbsolute);
       }
 
-      if (!normalizedAbsolute.endsWith(normalizedRelative)) {
+      final expectedRelative = p.normalize(
+        p.relative(normalizedAbsolute, from: normalizedProjectRoot),
+      );
+      if (!p.equals(expectedRelative, normalizedRelative)) {
         throw NotRelativeToProjectRootException(relative);
       }
     }
@@ -114,10 +88,19 @@ class AssetPath {
   }
 
   AssetPath copyWith({String? absolute, String? relative}) {
+    if (absolute != null && relative == null) {
+      return AssetPath(
+        projectRoot: _projectRoot,
+        relative: absolute,
+        skipRelativeCheck: _skipRelativeCheck,
+      );
+    }
+
     return AssetPath(
-      absolute: absolute ?? this.absolute,
-      relative: relative ?? this.relative,
       projectRoot: _projectRoot,
+      relative: relative ?? this.relative,
+      absolute: absolute ?? (relative == null ? this.absolute : null),
+      skipRelativeCheck: _skipRelativeCheck,
     );
   }
 
@@ -140,56 +123,15 @@ class AssetPath {
     return fs.isDirectory(absolute);
   }
 
-  /// Input (relative, absolute)
-  /// Returns (relative, absolute)
-  (String, String) _handleDuplicatePaths(String path1, String path2) {
-    assert(path1 == path2, 'paths are not duplicate');
-    if (p.isAbsolute(path1)) {
-      return (p.relative(path1, from: _projectRoot), path1);
-    } else {
-      return (path1, p.join(_projectRoot, path1));
-    }
-  }
-
-  (String, String) _handleAbsPassedAsRelative(String path1, String path2) {
-    // relative mistakenly holds an absolute path
-    assert(
-      p.isAbsolute(path1) || p.isAbsolute(path2),
-      'at least one path should be absolute',
-    );
-    final abs = [path1, path2].firstWhere(
-      (e) => p.isAbsolute(e) && p.isWithin(_projectRoot, e),
-      orElse: () => '',
-    );
-    if (abs.isEmpty) {
-      throw NotRelativeToProjectRootException('paths: $path1, $path2');
-    }
-
-    final rel = p.relative(abs, from: _projectRoot);
-
-    return (abs, rel);
-  }
-
-  (String, String) _handleRelativePassedAsAbs(String path1, String path2) {
-    // absolute mistakenly holds a relative path
-    assert(
-      p.isRelative(path1) || p.isRelative(path2),
-      'at least one path should be relative',
-    );
-    final rel = [
-      path1,
-      path2,
-    ].firstWhere((e) => p.isRelative(e), orElse: () => '');
-    if (rel.isEmpty) {
-      throw NotRelativeToProjectRootException('paths: $path1, $path2');
-    }
-
-    final abs = p.join(_projectRoot, rel);
-
-    return (abs, rel);
-  }
-
   static String get platformSeparator => p.separator;
 
   static String basename(String path) => p.basename(path);
+
+  static String extension(String path) => p.extension(path);
+}
+
+String _normalizePath(String path) {
+  final trimmed = path.trim();
+  final extension = p.extension(trimmed).toLowerCase();
+  return p.normalize('${p.withoutExtension(trimmed)}$extension');
 }

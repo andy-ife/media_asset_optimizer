@@ -34,7 +34,7 @@ void main() {
     }) {
       return ChangedAsset(
         name: name,
-        path: path,
+        relativePath: path,
         outputPath: outputPath,
         fileHashChanged: ChangedHash(before: hashBefore, after: hashAfter),
         fileSizeChanged: ChangedSize(before: sizeBefore, after: sizeAfter),

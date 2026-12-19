@@ -8,6 +8,7 @@ import 'package:media_asset_optimizer/src/io/file/bindings/mf_transcoder.dart';
 import 'package:media_asset_optimizer/src/io/file/bindings/media_core_transcoder.dart';
 import 'package:media_asset_optimizer/src/io/file/file_system_client.dart';
 import 'package:media_asset_optimizer/src/exception/transcoder_exception.dart';
+import 'package:media_asset_optimizer/src/models/asset_path.dart';
 import 'package:media_asset_optimizer/src/utils/asset_utils.dart';
 import 'package:path/path.dart' as p;
 
@@ -83,7 +84,7 @@ class CompressionClient {
         ),
       );
     } else if (fs.isLinux) {
-      fft = FfmpegTranscoder(ffmpegPath: ffmpegPath);
+      fft = FfmpegTranscoder(ffmpegPath: ffmpegPath?.absolute);
     } else {
       throw UnsupportedPlatformException(null);
     }
@@ -97,8 +98,8 @@ class CompressionClient {
   ///
   /// Each media type keeps its own default when this is null.
   final int? quality;
-  final String? outputPath;
-  final String? ffmpegPath;
+  final AssetPath? outputPath;
+  final AssetPath? ffmpegPath;
 
   late final ImageTranscoder img;
   AvTranscoder? avt;
@@ -118,21 +119,22 @@ class CompressionClient {
   /// Resolves the output path for [path], rejecting outputs that escape the
   /// output directory or point back at the input file.
   String _outputPathFor(String path) {
-    final resolved = AssetUtils.getResolvedOutputPath(
+    final assetPath = AssetPath(projectRoot: fs.projectRoot, relative: path);
+    final resolved = AssetUtils.getResolvedOutputPath2(
       fs.projectRoot,
       outputPath,
-      path,
+      assetPath,
     );
-    if (outputPath == null) return resolved;
+    if (outputPath == null) return resolved.absolute;
 
-    final outputRoot = p.normalize(p.join(fs.projectRoot, outputPath!));
-    final normalizedOutput = p.normalize(p.join(fs.projectRoot, resolved));
-    final normalizedInput = p.normalize(p.join(fs.projectRoot, path));
+    final outputRoot = outputPath!.absolute;
+    final normalizedOutput = resolved.absolute;
+    final normalizedInput = assetPath.absolute;
 
     if (!p.isWithin(outputRoot, normalizedOutput)) {
       throw UnexpectedFileException(
         message:
-            'Resolved output path "$resolved" is outside the output directory "$outputPath"',
+            'Resolved output path "${resolved.relative}" is outside the output directory "${outputPath!.relative}"',
       );
     }
     if (normalizedOutput == normalizedInput) {
@@ -140,7 +142,7 @@ class CompressionClient {
         message: 'Output path must be different from the input path: "$path"',
       );
     }
-    return resolved;
+    return normalizedOutput;
   }
 
   double compressImage(String path) {
@@ -159,7 +161,9 @@ class CompressionClient {
       if (outputPath == null) {
         fs.writeAsBytes(path, outputBytes);
       } else {
-        if (!fs.fileExists(outputPath!)) fs.createFile(resolvedOutputPath);
+        if (!fs.fileExists(outputPath!.absolute)) {
+          fs.createFile(resolvedOutputPath);
+        }
         fs.writeAsBytes(resolvedOutputPath, outputBytes);
       }
       return (inputLength - outputLength).toDouble();

@@ -66,7 +66,7 @@ class AssetChangelogManager {
       _changelogAssets =
           _changelogAssets.map((changelogAsset) {
             final newlyChanged = newlyChangedAssets.firstWhere(
-              (e) => e.path == changelogAsset.path,
+              (e) => e.relativePath == changelogAsset.relativePath,
               orElse: () => ChangedAsset.empty(),
             );
             if (newlyChanged == ChangedAsset.empty()) {
@@ -164,7 +164,7 @@ class AssetChangelogManager {
     final changedAsset = _changelogAssets.firstWhere(
       (asset) =>
           asset.name == p.basename(file) &&
-          (asset.path == file || asset.outputPath == file),
+          (asset.relativePath == file || asset.outputPath == file),
       orElse: () => ChangedAsset.empty(),
     );
 
