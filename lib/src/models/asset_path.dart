@@ -188,4 +188,8 @@ class AssetPath {
 
     return (abs, rel);
   }
+
+  static String get platformSeparator => p.separator;
+
+  static String basename(String path) => p.basename(path);
 }

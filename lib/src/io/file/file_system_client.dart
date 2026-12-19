@@ -159,6 +159,7 @@ class FileSystemClient {
     return Directory(path).parent.path;
   }
 
+  /// Recursively gets all files in a directory relative to project root.
   Set<String> getFilesRecursivelyRelative(String dirPath) {
     final files = <String>{};
     if (!directoryExists(dirPath)) return files;

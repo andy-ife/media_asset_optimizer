@@ -75,8 +75,10 @@ USER FEEDBACK
 
 - Fix inaccurate pre-compression estimate
 - Improve test structure. It's highly disorganized
-- Consider adding an Asset model to clearly differentiate relativePath and absolutePath properties of an asset
+- ~~Consider adding an Asset model to clearly differentiate relativePath and absolutePath properties of an asset~~
 - Check that tests pass on Windows
+- Add tests that enforce code boundaries: io does not import model, io does not import app, only io imports dart:io (app, model do not), only model (and maybe io) import path
+- Move AssetUtils features into AssetPath
 - Clean up App().start(). It is doing too much setup work
 - Create example app: Should be a simple app showing a variety of media files - original vs compressed at different qualities
 - Add integration test

@@ -161,6 +161,10 @@ class Cli {
       this.quality = quality;
     }
 
+    // Any or all of [outputPath], [ffmpegPath], and [singleFile] could be relative or absolute.
+    // No way to know what user passed.
+    // So we assign it to both [absolute] and [relative] when building the [AssetPath]
+
     final rawOutputPath = argResults[CliArgs.outputPath.name] as String?;
     final outputPath = rawOutputPath?.trim();
     if (outputPath != null && outputPath.isNotEmpty) {

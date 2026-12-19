@@ -1,30 +1,12 @@
 import 'package:media_asset_optimizer/src/io/file/file_system_client.dart';
 import 'package:media_asset_optimizer/src/exception/file_exception.dart';
 import 'package:media_asset_optimizer/src/io/tui/console.dart';
+import 'package:media_asset_optimizer/src/models/asset_path.dart';
 import 'package:media_asset_optimizer/src/utils/asset_utils.dart';
-import 'package:path/path.dart' as p;
-
-/// Base Flutter assets dir
-const assetsDir = 'assets';
-
-/// Android resources dir
-const androidAssetsDir = 'android/app/src/main/res';
-
-/// iOS assets dir
-const iosAssetsDir = 'ios/Runner/Assets/Assets.xcassets';
-
-/// All assets
-List<String> get allAssetsDirs => [assetsDir, androidAssetsDir, iosAssetsDir];
-
-final pubspecNameRegex = RegExp(r'^\s*name:\s*([a-z0-9_]+)', multiLine: true);
-final pubspecEnvironmentRegex = RegExp(
-  r'^\s*environment:\s*\n(?:[ \t]+.+\n?)*',
-  multiLine: true,
-);
 
 /// Scans the project for all assets - both media and non-media.
 ///
-/// Checks the pubspec.yaml file, [assetsDir], [androidAssetsDir], and [iosAssetsDir].
+/// Checks the pubspec.yaml file, [_assetsDir], [_androidAssetsDir], and [_iosAssetsDir].
 class AssetUsageScanner {
   /// Creates an [AssetUsageScanner] with a [FileSystemClient] and [Console]
   AssetUsageScanner({required this.fs, Console? console})
@@ -37,9 +19,38 @@ class AssetUsageScanner {
   final FileSystemClient fs;
   final Console console;
 
+  /// Base Flutter assets dir
+  AssetPath get _assetsDir =>
+      AssetPath(projectRoot: fs.projectRoot, relative: 'assets');
+
+  /// Android resources dir
+  AssetPath get _androidAssetsDir => AssetPath(
+    projectRoot: fs.projectRoot,
+    relative: 'android/app/src/main/res',
+  );
+
+  /// iOS assets dir
+  AssetPath get _iosAssetsDir => AssetPath(
+    projectRoot: fs.projectRoot,
+    relative: 'ios/Runner/Assets/Assets.xcassets',
+  );
+
+  /// All assets
+  List<AssetPath> get allAssetsDirs => [
+    _assetsDir,
+    _androidAssetsDir,
+    _iosAssetsDir,
+  ];
+
+  final pubspecNameRegex = RegExp(r'^\s*name:\s*([a-z0-9_]+)', multiLine: true);
+  final pubspecEnvironmentRegex = RegExp(
+    r'^\s*environment:\s*\n(?:[ \t]+.+\n?)*',
+    multiLine: true,
+  );
+
   /// Scans the entire project for all assets, including non-media. Excludes hidden and ignored dirs.
-  Future<Set<String>> getAllAssets() {
-    return console.printLoading<Set<String>>(
+  Future<Set<AssetPath>> getAllAssets() {
+    return console.printLoading<Set<AssetPath>>(
       message: 'Finding project assets (Excluding hidden and ignored dirs)',
       work: () {
         return {
@@ -53,22 +64,22 @@ class AssetUsageScanner {
   }
 
   /// Scans the Flutter assets folder
-  Set<String> getFlutterAssets() {
-    return findAllFilesInDirectory(p.join(fs.projectRoot, assetsDir));
+  Set<AssetPath> getFlutterAssets() {
+    return findAllAssetsInDirectory(_assetsDir);
   }
 
   /// Scans the Android resources folder
-  Set<String> getAndroidAssets() {
-    return findAllFilesInDirectory(p.join(fs.projectRoot, androidAssetsDir));
+  Set<AssetPath> getAndroidAssets() {
+    return findAllAssetsInDirectory(_androidAssetsDir);
   }
 
   /// Scans the iOS assets folder
-  Set<String> getIosAssets() {
-    return findAllFilesInDirectory(p.join(fs.projectRoot, iosAssetsDir));
+  Set<AssetPath> getIosAssets() {
+    return findAllAssetsInDirectory(_iosAssetsDir);
   }
 
   /// Retrieves assets declared in the pubspec.yaml file
-  Set<String> getPubspecAssets() {
+  Set<AssetPath> getPubspecAssets() {
     return extractPubspecAssets();
   }
 
@@ -77,7 +88,7 @@ class AssetUsageScanner {
   // ==============
 
   /// Returns the list of assets from the assets section if present in pubspec.yaml
-  Set<String> extractPubspecAssets() {
+  Set<AssetPath> extractPubspecAssets() {
     final pubspecContent = fs.readPubspec();
     if (!(pubspecNameRegex.hasMatch(pubspecContent) &&
         pubspecEnvironmentRegex.hasMatch(pubspecContent))) {
@@ -101,35 +112,39 @@ class AssetUsageScanner {
                   .replaceAll('"', ''),
             )
             .toList();
-    final assets = <String>{};
+    final assets = <AssetPath>{};
     for (var declaration in assetLines) {
-      String path = declaration;
-      if (declaration.contains(fs.projectRoot)) {
-        path = p.relative(declaration, from: fs.projectRoot);
-      }
-      if (fs.isDirectory(path)) {
-        assets.addAll(fs.getFilesRecursivelyRelative(path));
+      if (fs.isDirectory(declaration)) {
+        assets.addAll(
+          fs.getFilesRecursivelyRelative(declaration).map((file) {
+            return AssetPath(projectRoot: fs.projectRoot, relative: file);
+          }),
+        );
       } else {
-        assets.add(path);
+        // if declaration is not relative, [AssetPath] handles it for us
+        assets.add(
+          AssetPath(projectRoot: fs.projectRoot, relative: declaration),
+        );
       }
     }
     return assets;
   }
 
-  /// Find all files in a directory.
+  /// Find all [AssetPath] in a directory.
   ///
   /// Excludes hidden files
-  Set<String> findAllFilesInDirectory(String dir) {
-    final files = <String>{};
-    if (!fs.directoryExists(dir)) {
+  Set<AssetPath> findAllAssetsInDirectory(AssetPath dir) {
+    final files = <AssetPath>{};
+    if (!fs.directoryExists(dir.absolute)) {
       return files;
     }
-    for (var entity in fs.getFilesRecursivelyRelative(dir)) {
-      if (_shouldIgnore(dir)) continue;
+    for (var entity in fs.getFilesRecursivelyRelative(dir.absolute)) {
+      if (_shouldIgnore(dir.absolute) || _shouldIgnore(dir.relative)) continue;
       try {
         if (fs.isFile(entity)) {
-          if (!p.basename(entity).startsWith('.')) {
-            files.add(p.relative(entity, from: fs.projectRoot));
+          // exclude hidden
+          if (!AssetPath.basename(entity).startsWith('.')) {
+            files.add(AssetPath(projectRoot: fs.projectRoot, relative: entity));
           }
         }
       } catch (e) {
@@ -140,9 +155,9 @@ class AssetUsageScanner {
       console.printWarning('\nNo files found in the assets directory $dir');
     } else {
       console.printInfo(
-        '\nFound ${files.length} files in ${p.relative(dir, from: fs.projectRoot)}${p.separator}',
+        '\nFound ${files.length} files in ${dir.relative}${AssetPath.platformSeparator}',
       );
-      final nonMedia = files.where((e) => !AssetUtils.isMedia(e));
+      final nonMedia = files.where((e) => !AssetUtils.isMedia(e.absolute));
       if (nonMedia.isNotEmpty) {
         console.printInfo(
           '${nonMedia.length} are non-media files or unsupported',
@@ -156,7 +171,7 @@ class AssetUsageScanner {
     final filePath = path;
     final rootPath = fs.projectRoot;
     return fs.ignoredDirs.any((dir) {
-      final ignoredPath = p.join(rootPath, dir);
+      final ignoredPath = '$rootPath${AssetPath.platformSeparator}$dir';
       return filePath.contains(ignoredPath);
     });
   }
