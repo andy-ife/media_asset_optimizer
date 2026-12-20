@@ -127,6 +127,5 @@ class AssetPath {
 
 String _normalizePath(String path) {
   final trimmed = path.trim();
-  final extension = p.extension(trimmed).toLowerCase();
-  return p.normalize('${p.withoutExtension(trimmed)}$extension');
+  return p.normalize(trimmed);
 }

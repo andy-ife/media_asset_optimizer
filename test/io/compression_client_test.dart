@@ -121,6 +121,12 @@ void main() {
 
     test('rejects an output path that is the input path', () {
       final client = getClient(outputPath: '.');
+      smallerFile = p.join(
+        sampleProjectRoot,
+        '.dart_tool',
+        '.temp',
+        'track.mp3',
+      );
       expect(
         () => client.compressVideoOrAudio(sampleAsset('assets/track.mp3')),
         throwsA(isA<UnexpectedFileException>()),
@@ -130,16 +136,30 @@ void main() {
     test('transcodes into the output folder without touching the original', () {
       final outputDir = p.join(defaultFs.projectRoot, 'out', 'compressed');
       final target = p.join(outputDir, 'videos', 'intro.mp4');
-      smallerFile = target;
+      final tempPath = p.join(
+        defaultFs.projectRoot,
+        '.dart_tool',
+        '.temp',
+        'intro.mp4',
+      );
+      smallerFile = tempPath;
 
       final saved = getClient(
         outputPath: outputDir,
       ).compressVideoOrAudio(sampleAsset('videos/intro.mp4'));
 
       expect(saved, 60);
-      expect(transcodedTo, [target]);
-      verifyNever(() => defaultFs.writeAsBytes('videos/intro.mp4', any()));
-      verifyNever(() => defaultFs.deleteSync(any()));
+      expect(transcodedTo, [tempPath]);
+      verify(
+        () => defaultFs.writeAsBytes(target, any(that: isA<Uint8List>())),
+      ).called(1);
+      verify(() => defaultFs.deleteSync(tempPath)).called(1);
+      verifyNever(
+        () => defaultFs.writeAsBytes(
+          p.join(sampleProjectRoot, 'videos/intro.mp4'),
+          any(),
+        ),
+      );
     });
 
     test('leaves the original alone when transcoding saves no space', () {
@@ -185,7 +205,13 @@ void main() {
 
       final outputDir = p.join(defaultFs.projectRoot, 'out', 'compressed');
       final target = p.join(outputDir, 'videos', 'intro.webm');
-      smallerFile = target;
+      final tempPath = p.join(
+        defaultFs.projectRoot,
+        '.dart_tool',
+        '.temp',
+        'intro.webm',
+      );
+      smallerFile = tempPath;
 
       final client = getClient(outputPath: outputDir)..mct = mct;
       final saved = client.compressVideoOrAudio(
@@ -193,15 +219,24 @@ void main() {
       );
 
       expect(saved, 60);
-      expect(transcodedTo, [target]);
+      expect(transcodedTo, [tempPath]);
       verify(
         () => mct.transcode(
           inputPath: p.join(sampleProjectRoot, 'videos/intro.webm'),
-          outputPath: target,
+          outputPath: tempPath,
           quality: 80,
         ),
       ).called(1);
-      verifyNever(() => defaultFs.writeAsBytes('videos/intro.webm', any()));
+      verify(
+        () => defaultFs.writeAsBytes(target, any(that: isA<Uint8List>())),
+      ).called(1);
+      verify(() => defaultFs.deleteSync(tempPath)).called(1);
+      verifyNever(
+        () => defaultFs.writeAsBytes(
+          p.join(sampleProjectRoot, 'videos/intro.webm'),
+          any(),
+        ),
+      );
     });
 
     test('uses the Ogg media core for .ogg files', () {
@@ -219,20 +254,30 @@ void main() {
 
       final outputDir = p.join(defaultFs.projectRoot, 'out', 'compressed');
       final target = p.join(outputDir, 'audio', 'track.ogg');
-      smallerFile = target;
+      final tempPath = p.join(
+        defaultFs.projectRoot,
+        '.dart_tool',
+        '.temp',
+        'track.ogg',
+      );
+      smallerFile = tempPath;
 
       final client = getClient(outputPath: outputDir)..mct = mct;
       final saved = client.compressVideoOrAudio(sampleAsset('audio/track.ogg'));
 
       expect(saved, 60);
-      expect(transcodedTo, [target]);
+      expect(transcodedTo, [tempPath]);
       verify(
         () => mct.transcodeOgg(
           inputPath: p.join(sampleProjectRoot, 'audio/track.ogg'),
-          outputPath: target,
+          outputPath: tempPath,
           quality: 80,
         ),
       ).called(1);
+      verify(
+        () => defaultFs.writeAsBytes(target, any(that: isA<Uint8List>())),
+      ).called(1);
+      verify(() => defaultFs.deleteSync(tempPath)).called(1);
       verifyNever(
         () => mct.transcode(
           inputPath: any(named: 'inputPath'),
@@ -260,7 +305,13 @@ void main() {
 
       for (final name in ['track.mp3', 'track.aac', 'track.wav']) {
         final target = p.join(outputDir, 'audio', name);
-        smallerFile = target;
+        final tempPath = p.join(
+          defaultFs.projectRoot,
+          '.dart_tool',
+          '.temp',
+          name,
+        );
+        smallerFile = tempPath;
 
         final saved = client.compressVideoOrAudio(sampleAsset('audio/$name'));
 
@@ -268,10 +319,14 @@ void main() {
         verify(
           () => avt.transcodeAudio(
             inputPath: p.join(sampleProjectRoot, 'audio/$name'),
-            outputPath: target,
+            outputPath: tempPath,
             quality: 80,
           ),
         ).called(1);
+        verify(
+          () => defaultFs.writeAsBytes(target, any(that: isA<Uint8List>())),
+        ).called(1);
+        verify(() => defaultFs.deleteSync(tempPath)).called(1);
       }
 
       verifyNever(
@@ -308,7 +363,13 @@ void main() {
 
         for (final name in ['track.mp3', 'track.aac', 'track.wav']) {
           final target = p.join(outputDir, 'audio', name);
-          smallerFile = target;
+          final tempPath = p.join(
+            defaultFs.projectRoot,
+            '.dart_tool',
+            '.temp',
+            name,
+          );
+          smallerFile = tempPath;
 
           final saved = client.compressVideoOrAudio(sampleAsset('audio/$name'));
 
@@ -316,10 +377,14 @@ void main() {
           verify(
             () => mft.transcode(
               inputPath: p.join(sampleProjectRoot, 'audio/$name'),
-              outputPath: target,
+              outputPath: tempPath,
               quality: 80,
             ),
           ).called(1);
+          verify(
+            () => defaultFs.writeAsBytes(target, any(that: isA<Uint8List>())),
+          ).called(1);
+          verify(() => defaultFs.deleteSync(tempPath)).called(1);
         }
 
         verifyNever(
@@ -390,10 +455,19 @@ void main() {
         sampleProjectRoot,
         'out/compressed/assets/music.mp3',
       );
+      smallerFile = p.join(
+        sampleProjectRoot,
+        '.dart_tool',
+        '.temp',
+        'music.mp3',
+      );
       when(() => fs.fileExists(musicFile)).thenAnswer((_) => false);
 
       client.compressVideoOrAudio(sampleAsset('assets/music.mp3'));
       verify(() => fs.createFile(musicFile)).called(1);
+      verify(
+        () => fs.writeAsBytes(musicFile, any(that: isA<Uint8List>())),
+      ).called(1);
     });
   });
 }

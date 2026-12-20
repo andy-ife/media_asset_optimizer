@@ -376,8 +376,7 @@ class AssetCompressor {
           );
         } else {
           console.printWarning(
-            '\nCould not compress further: ${asset.relative}. ${!['.png', '.gif', '.tif', '.tiff'
-                    '.ico', '.bmp'].contains(p.extension(asset.relative)) ? 'Consider lowering the quality setting' : ''}',
+            '\nCould not compress further: ${asset.relative}. ${!['.png', '.gif', '.tif', '.tiff', '.ico', '.bmp'].contains(p.extension(asset.relative)) ? 'Consider lowering the quality setting' : ''}',
           );
           _removeFailedAsset(asset);
         }

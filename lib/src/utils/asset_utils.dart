@@ -38,11 +38,11 @@ class AssetUtils {
   ];
 
   static bool isImage(String path) =>
-      imageExtensions.contains(p.extension(path, 2));
+      imageExtensions.contains(p.extension(path, 2).toLowerCase());
   static bool isVideo(String path) =>
-      videoExtensions.contains(p.extension(path, 2));
+      videoExtensions.contains(p.extension(path, 2).toLowerCase());
   static bool isAudio(String path) =>
-      audioExtensions.contains(p.extension(path, 2));
+      audioExtensions.contains(p.extension(path, 2).toLowerCase());
   static bool isMedia(String path) =>
       isImage(path) || isVideo(path) || isAudio(path);
 

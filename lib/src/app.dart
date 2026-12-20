@@ -27,7 +27,7 @@ class App {
         cli ?? Cli(projectRoot: this.fs.projectRoot, console: this.console);
 
     assert(
-      console != null && console.initialized,
+      this.console.initialized,
       'Console() must be initialized asynchronously using Console.init()',
     );
   }

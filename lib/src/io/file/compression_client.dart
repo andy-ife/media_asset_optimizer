@@ -152,7 +152,7 @@ class CompressionClient {
     final inputLength = inputBytes.lengthInBytes;
 
     final outputBytes = img.transcode(
-      ext: p.extension(asset.absolute),
+      ext: p.extension(asset.absolute).toLowerCase(),
       inputBytes: inputBytes,
       quality: _imageQuality,
     );
@@ -171,15 +171,12 @@ class CompressionClient {
   }
 
   double compressVideoOrAudio(AssetPath asset) {
-    final tempPath =
-        outputPath == null
-            ? p.join(
-              fs.projectRoot,
-              '.dart_tool',
-              '.temp',
-              p.basename(asset.absolute),
-            )
-            : _outputPathFor(asset);
+    final tempPath = p.join(
+      fs.projectRoot,
+      '.dart_tool',
+      '.temp',
+      p.basename(asset.absolute),
+    );
 
     try {
       if (!fs.fileExists(tempPath)) fs.createFile(tempPath);
@@ -245,12 +242,11 @@ class CompressionClient {
 
       final outputLength = fs.lengthSync(tempPath);
       if (outputLength < inputLength) {
-        // overwrite original if there is no outputPath
-        // transcoders already write to outputPath if specified
-        if (outputPath == null) {
-          final outputBytes = fs.readAsBytes(tempPath);
-          fs.writeAsBytes(asset.absolute, outputBytes);
-        }
+        // copy from temp path to output path
+        final outputBytes = fs.readAsBytes(tempPath);
+        final target = _outputPathFor(asset);
+        if (!fs.fileExists(target)) fs.createFile(target);
+        fs.writeAsBytes(target, outputBytes);
 
         return (inputLength - outputLength).toDouble();
       } else {
@@ -263,7 +259,7 @@ class CompressionClient {
       throw getTranscoderException(e, null, fs);
     } finally {
       // delete tempFile if there is no outputPath
-      if (fs.fileExists(tempPath) && outputPath == null) {
+      if (fs.fileExists(tempPath)) {
         fs.deleteSync(tempPath);
       }
     }
