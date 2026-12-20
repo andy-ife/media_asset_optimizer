@@ -34,14 +34,12 @@ class AnalysisPrinter {
     final selectedAssets = result.assetsForCompression.toSet();
     final totalAssets = result.allMediaAssets.length;
     final totalForCompression = selectedAssets.length;
-    final totalNotSelected =
-        result.allMediaAssets.difference(selectedAssets).length;
     final spaceBefore = result.spaceOfMediaAssetsBeforeCompress;
     final totalSkippedAssets = result.skippedAssets?.length;
 
     console.printSubHeader('Pre-compression Summary:');
     console.printInfo(
-      '• Total assets (excluding hidden): ${totalAssets.toString()}',
+      '• Total media assets (excluding hidden): ${totalAssets.toString()}',
     );
 
     console.printInfo(
@@ -58,10 +56,6 @@ class AnalysisPrinter {
       );
     }
 
-    console.printInfo(
-      '• Assets not selected for compression: ${totalNotSelected.toString()}',
-    );
-
     if (totalAssets > 0) {
       console.printInfo(
         '• Percentage selected for compression: ${((totalForCompression / totalAssets) * 100).toStringAsFixed(1)}%',
@@ -74,7 +68,7 @@ class AnalysisPrinter {
         'The operation will overwrite original files. Ensure you are using version control like Git, or specify an output path to prevent overwrites',
       );
     } else {
-      console.printInfo('• Output path: ${result.outputPath}');
+      console.printInfo('• Output path: ${result.outputPath!.relative}');
     }
 
     console.printSuccess(
@@ -141,6 +135,12 @@ class AnalysisPrinter {
       console.printSuccess(
         'Saved: ${(compressResult.spaceOfMediaAssetsBeforeCompress - compressResult.spaceOfMediaAssetsAfterCompress!).to1dp.toStorageString()}',
       );
+      if (compressResult.skippedAssets != null &&
+          compressResult.skippedAssets!.isNotEmpty) {
+        console.printWarning(
+          '\n${compressResult.skippedAssets!.length} previously compressed assets were skipped (Check media_log.json for details). You can override this behaviour and force the tool to compress all assets using --force',
+        );
+      }
     }
   }
 }

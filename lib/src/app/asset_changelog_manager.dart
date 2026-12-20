@@ -96,7 +96,7 @@ class AssetChangelogManager {
         jsonEncode({
           'created_by': 'media_asset_optimizer',
           'description':
-              'Created to track previously compressed assets and prevent recompression on subsequent runs. Ignore this file with `--force`',
+              'Created to track previously compressed assets and prevent recompression on subsequent runs. You can delete this file or ignore it with `--force`',
           'session': session.toJson(),
           'files': _changelogAssets.map((e) => e.toJson()).toList(),
         }).formatJson();
