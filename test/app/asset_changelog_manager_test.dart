@@ -149,7 +149,7 @@ void main() {
     test('reads valid media_log.json content', () {
       final logged = makeAsset(
         name: 'logo.png',
-        path: 'assets/logo.png',
+        path: p.join('assets', 'logo.png'),
         hashBefore: 'h1',
         hashAfter: 'h2',
         sizeBefore: 100,
@@ -210,7 +210,7 @@ void main() {
     test('returns nothing if all media_log assets were unchanged', () {
       final logged = makeAsset(
         name: 'logo.png',
-        path: 'assets/logo.png',
+        path: p.join('assets', 'logo.png'),
         sizeBefore: 100,
         sizeAfter: 80,
         modified: modifiedAt,

@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:media_asset_optimizer/src/models/asset_path.dart';
 
 const validPubspec = '''
@@ -151,46 +153,51 @@ dev_dependencies:
 ''';
 
 final Set<AssetPath> samplePubspecAssets = {
-  _sampleAsset('assets/awesome_vid.mp4'),
-  _sampleAsset('assets/awesome_aud.mp3'),
-  _sampleAsset('assets/awesome_pic.jpg'),
-  _sampleAsset('android/app/src/main/res/raw/alarm.wav'),
-  _sampleAsset('android/app/src/main/res/drawable/background.png'),
-  _sampleAsset(
+  sampleAsset('assets/awesome_vid.mp4'),
+  sampleAsset('assets/awesome_aud.mp3'),
+  sampleAsset('assets/awesome_pic.jpg'),
+  sampleAsset('android/app/src/main/res/raw/alarm.wav'),
+  sampleAsset('android/app/src/main/res/drawable/background.png'),
+  sampleAsset(
     'ios/Runner/Assets.xcassets/AppIcon.appiconset/AppIcon-20@2x.png',
   ),
-  _sampleAsset(
+  sampleAsset(
     'ios/Runner/Assets.xcassets/LaunchBackground.imageset/background.png',
   ),
 };
 
 final Set<AssetPath> sampleFlutterAssets = {
-  _sampleAsset('assets/images/logo.png'),
-  _sampleAsset('assets/images/banner.jpg'),
-  _sampleAsset('assets/icons/home.svg'),
-  _sampleAsset('assets/audio/alert.wav'),
-  _sampleAsset('assets/videos/intro.mp4'),
+  sampleAsset('assets/images/logo.png'),
+  sampleAsset('assets/images/banner.jpg'),
+  sampleAsset('assets/icons/home.svg'),
+  sampleAsset('assets/audio/alert.wav'),
+  sampleAsset('assets/videos/intro.mp4'),
 };
 
 final Set<AssetPath> sampleAndroidAssets = {
-  _sampleAsset('android/app/src/main/res/drawable/background.png'),
-  _sampleAsset('android/app/src/main/res/drawable-hdpi/icon.png'),
-  _sampleAsset('android/app/src/main/res/raw/alarm.wav'),
-  _sampleAsset('android/app/src/main/res/raw/theme.mp3'),
+  sampleAsset('android/app/src/main/res/drawable/background.png'),
+  sampleAsset('android/app/src/main/res/drawable-hdpi/icon.png'),
+  sampleAsset('android/app/src/main/res/raw/alarm.wav'),
+  sampleAsset('android/app/src/main/res/raw/theme.mp3'),
 };
 
 final Set<AssetPath> sampleIosAssets = {
-  _sampleAsset(
-    'ios/Runner/Assets/Assets.xcassets/AppIcon.appiconset/AppIcon-20@2x.png',
+  sampleAsset(
+    'ios/Runner/Assets.xcassets/AppIcon.appiconset/AppIcon-20@2x.png',
   ),
-  _sampleAsset(
-    'ios/Runner/Assets/Assets.xcassets/LaunchBackground.imageset/background.png',
+  sampleAsset(
+    'ios/Runner/Assets.xcassets/LaunchBackground.imageset/background.png',
   ),
-  _sampleAsset('ios/Runner/Assets/Assets.xcassets/Sounds/alert.wav'),
+  sampleAsset('ios/Runner/Assets.xcassets/Sounds/alert.wav'),
 };
 
-const sampleProjectRoot = '/rootProj';
+String get sampleProjectRoot =>
+    Platform.isWindows ? 'C:\\rootProj' : '/rootProj';
+String get sampleFfmpegPath =>
+    Platform.isWindows
+        ? 'C:\\Program Files\\ffmpeg\\ffmpeg'
+        : '/usr/bin/ffmpeg';
 const sampleIgnoredDirs = ['test', 'build'];
 
-AssetPath _sampleAsset(String relative) =>
+AssetPath sampleAsset(String relative) =>
     AssetPath(projectRoot: sampleProjectRoot, relative: relative);

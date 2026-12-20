@@ -14,8 +14,7 @@ import '../mocks/sample_data.dart';
 typedef CompressionWorkResult =
     ({double freedSpace, List<ChangedAsset> changedAssets});
 
-AssetPath sampleAsset(String relative) =>
-    AssetPath(projectRoot: sampleProjectRoot, relative: relative);
+
 
 void main() {
   group('Asset compressor', () {

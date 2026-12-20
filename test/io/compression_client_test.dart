@@ -11,8 +11,6 @@ import '../mocks/mock_io.dart';
 import '../mocks/sample_data.dart';
 
 void main() {
-  AssetPath sampleAsset(String relative) =>
-      AssetPath(projectRoot: sampleProjectRoot, relative: relative);
   group('CompressionClient', () {
     late MockFileSystemClient defaultFs;
     late MockFfmpegTranscoder transcoder;
@@ -88,22 +86,20 @@ void main() {
       getClient().compressImage(asset);
 
       verify(
-        () => defaultFs.writeAsBytes(
-          asset.absolute,
-          any(that: isA<Uint8List>()),
-        ),
+        () =>
+            defaultFs.writeAsBytes(asset.absolute, any(that: isA<Uint8List>())),
       ).called(1);
     });
 
     test('saves compressed image into output path', () {
       final outputDir = p.join(defaultFs.projectRoot, 'out', 'compressed');
-      getClient(
-        outputPath: outputDir,
-      ).compressImage(sampleAsset('assets/logo.png'));
+      final asset = sampleAsset('assets/logo.png');
+
+      getClient(outputPath: outputDir).compressImage(asset);
 
       verify(
         () => defaultFs.writeAsBytes(
-          p.join(outputDir, 'assets/logo.png'),
+          p.join(outputDir, asset.relative),
           any(that: isA<Uint8List>()),
         ),
       ).called(1);
@@ -215,15 +211,14 @@ void main() {
       smallerFile = tempPath;
 
       final client = getClient(outputPath: outputDir)..mct = mct;
-      final saved = client.compressVideoOrAudio(
-        sampleAsset('videos/intro.webm'),
-      );
+      final asset = sampleAsset('videos/intro.webm');
+      final saved = client.compressVideoOrAudio(asset);
 
       expect(saved, 60);
       expect(transcodedTo, [tempPath]);
       verify(
         () => mct.transcode(
-          inputPath: p.join(sampleProjectRoot, 'videos/intro.webm'),
+          inputPath: asset.absolute,
           outputPath: tempPath,
           quality: 80,
         ),
@@ -232,12 +227,7 @@ void main() {
         () => defaultFs.writeAsBytes(target, any(that: isA<Uint8List>())),
       ).called(1);
       verify(() => defaultFs.deleteSync(tempPath)).called(1);
-      verifyNever(
-        () => defaultFs.writeAsBytes(
-          p.join(sampleProjectRoot, 'videos/intro.webm'),
-          any(),
-        ),
-      );
+      verifyNever(() => defaultFs.writeAsBytes(asset.absolute, any()));
     });
 
     test('uses the Ogg media core for .ogg files', () {
@@ -264,13 +254,14 @@ void main() {
       smallerFile = tempPath;
 
       final client = getClient(outputPath: outputDir)..mct = mct;
-      final saved = client.compressVideoOrAudio(sampleAsset('audio/track.ogg'));
+      final asset = sampleAsset('audio/track.ogg');
+      final saved = client.compressVideoOrAudio(asset);
 
       expect(saved, 60);
       expect(transcodedTo, [tempPath]);
       verify(
         () => mct.transcodeOgg(
-          inputPath: p.join(sampleProjectRoot, 'audio/track.ogg'),
+          inputPath: asset.absolute,
           outputPath: tempPath,
           quality: 80,
         ),
@@ -313,13 +304,13 @@ void main() {
           name,
         );
         smallerFile = tempPath;
-
-        final saved = client.compressVideoOrAudio(sampleAsset('audio/$name'));
+        final asset = sampleAsset('audio/$name');
+        final saved = client.compressVideoOrAudio(asset);
 
         expect(saved, 60);
         verify(
           () => avt.transcodeAudio(
-            inputPath: p.join(sampleProjectRoot, 'audio/$name'),
+            inputPath: asset.absolute,
             outputPath: tempPath,
             quality: 80,
           ),
@@ -371,13 +362,13 @@ void main() {
             name,
           );
           smallerFile = tempPath;
-
-          final saved = client.compressVideoOrAudio(sampleAsset('audio/$name'));
+          final asset = sampleAsset('audio/$name');
+          final saved = client.compressVideoOrAudio(asset);
 
           expect(saved, 60);
           verify(
             () => mft.transcode(
-              inputPath: p.join(sampleProjectRoot, 'audio/$name'),
+              inputPath: asset.absolute,
               outputPath: tempPath,
               quality: 80,
             ),
@@ -420,23 +411,25 @@ void main() {
             fs: defaultFs,
             ffmpegPath: AssetPath(
               projectRoot: defaultFs.projectRoot,
-              relative: '/usr/bin/ffmpeg',
+              relative: sampleFfmpegPath,
               skipRelativeCheck: true,
             ),
           ).init();
-      client.compressVideoOrAudio(sampleAsset('assets/logo.png'));
+      final asset = sampleAsset('assets/logo.png');
+      client.compressVideoOrAudio(asset);
 
       expect(client.fft, isNotNull);
-      expect(client.fft!.ffmpegPath, '/usr/bin/ffmpeg');
-      verify(() => defaultFs.runProcess('/usr/bin/ffmpeg', any())).called(1);
+      expect(client.fft!.ffmpegPath, sampleFfmpegPath);
+      verify(() => defaultFs.runProcess(sampleFfmpegPath, any())).called(1);
     });
 
     test('output path is created if not exists', () async {
       final fs = MockFileSystemClient();
-      final client = getClient(outputPath: 'out/compressed', fs: fs);
+      final outputDir = p.join('out', 'compressed');
+      final client = getClient(outputPath: outputDir, fs: fs);
       when(
         () => fs.fileExists(
-          p.join(sampleProjectRoot, 'out/compressed/assets/logo.png'),
+          p.join(sampleProjectRoot, 'out', 'compressed', 'assets', 'logo.png'),
         ),
       ).thenAnswer((_) => false);
       when(() => fs.readAsBytes(any())).thenReturn(imageBytes);
@@ -444,17 +437,19 @@ void main() {
         final path = invocation.positionalArguments.first as String;
         return path == smallerFile ? 40 : 100;
       });
-
-      client.compressImage(sampleAsset('assets/logo.png'));
+      final asset = sampleAsset('assets/logo.png');
+      client.compressImage(asset);
       verify(
-        () => fs.createFile(
-          p.join(sampleProjectRoot, 'out/compressed/assets/logo.png'),
-        ),
+        () =>
+            fs.createFile(p.join(sampleProjectRoot, outputDir, asset.relative)),
       ).called(1);
 
       final musicFile = p.join(
         sampleProjectRoot,
-        'out/compressed/assets/music.mp3',
+        'out',
+        'compressed',
+        'assets',
+        'music.mp3',
       );
       smallerFile = p.join(
         sampleProjectRoot,

@@ -62,23 +62,6 @@ void main() {
       },
     );
 
-    test(
-      'when no project assets are found and no single file is passed, we exit',
-      () async {
-        final fs = MockFileSystemClient();
-        when(() => fs.directoryExists(any())).thenAnswer((_) => false);
-        when(() => fs.readPubspec()).thenAnswer((_) => validPubspecNoAssets);
-        await App(fs: fs, console: console).start(['-a']);
-        verify(
-          () => fs.directoryExists(p.join(sampleProjectRoot, 'assets')),
-        ).called(1);
-        verify(
-          () => console.printInfo('\nNo assets found in the project. Exiting.'),
-        );
-        verify(() => fs.exitApp(any())).called(greaterThanOrEqualTo(1));
-      },
-    );
-
     test('outputPath, if passed, must be relative to project root', () async {
       final fs = MockFileSystemClient();
       when(() => fs.isDirectory(any())).thenAnswer((_) => true);

@@ -33,7 +33,7 @@ class AssetUsageScanner {
   /// iOS assets dir
   AssetPath get _iosAssetsDir => AssetPath(
     projectRoot: fs.projectRoot,
-    relative: 'ios/Runner/Assets/Assets.xcassets',
+    relative: 'ios/Runner/Assets.xcassets',
   );
 
   /// All assets

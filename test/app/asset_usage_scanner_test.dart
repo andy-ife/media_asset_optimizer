@@ -45,21 +45,20 @@ void main() {
 
       final flutterAssets = sampleFlutterAssets;
       when(
-        () =>
-            fs.getFilesRecursivelyRelative(p.join(sampleProjectRoot, 'assets')),
+        () => fs.getFilesRecursivelyRelative(sampleAsset('assets').absolute),
       ).thenAnswer((_) => _relativePaths(flutterAssets));
 
       final androidAssets = sampleAndroidAssets;
       when(
         () => fs.getFilesRecursivelyRelative(
-          p.join(sampleProjectRoot, 'android/app/src/main/res'),
+          sampleAsset('android/app/src/main/res').absolute,
         ),
       ).thenAnswer((_) => _relativePaths(androidAssets));
 
       final iosAssets = sampleIosAssets;
       when(
         () => fs.getFilesRecursivelyRelative(
-          p.join(sampleProjectRoot, 'ios/Runner/Assets/Assets.xcassets'),
+          sampleAsset('ios/Runner/Assets.xcassets').absolute,
         ),
       ).thenAnswer((_) => _relativePaths(iosAssets));
 
@@ -131,7 +130,7 @@ void main() {
       };
       when(
         () => fs.getFilesRecursivelyRelative(
-          p.join(sampleProjectRoot, 'ios/Runner/Assets/Assets.xcassets'),
+          p.join(sampleProjectRoot, 'ios/Runner/Assets.xcassets'),
         ),
       ).thenAnswer((_) => _relativePaths(iosAssets));
 
