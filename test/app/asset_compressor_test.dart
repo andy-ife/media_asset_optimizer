@@ -22,6 +22,7 @@ void main() {
     final mockFs = MockFileSystemClient();
     final mockConsole = MockConsole();
     final mockClient = MockCompressionClient();
+
     test('analysis result is empty when assets are empty', () {
       final compressor = AssetCompressor(
         allAssets: {},
@@ -344,7 +345,15 @@ void main() {
         when(() => fs.lengthSync(any())).thenReturn(100);
         when(() => client.compressMedia(any())).thenReturn(10);
         when(
-          () => client.compressMedia(any(that: contains('theme.mp3'))),
+          () => client.compressMedia(
+            any(
+              that: isA<AssetPath>().having(
+                (e) => e.relative,
+                'relative',
+                contains('theme.mp3'),
+              ),
+            ),
+          ),
         ).thenThrow(Exception('transcoder failed'));
         when(() => console.read()).thenReturn('y');
         stubPrintLoading<CompressionWorkResult>(console);

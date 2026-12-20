@@ -62,13 +62,6 @@ void main() {
       },
     );
 
-    test('when an output path is passed, it is created', () async {
-      final fs = MockFileSystemClient();
-      when(() => fs.isDirectory(any())).thenAnswer((_) => true);
-      await App(fs: fs, console: console).start(['-o', singleFile]);
-      verify(() => fs.createDir(p.normalize(singleFile))).called(1);
-    });
-
     test(
       'when no project assets are found and no single file is passed, we exit',
       () async {

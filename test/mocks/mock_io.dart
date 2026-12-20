@@ -7,6 +7,7 @@ import 'package:media_asset_optimizer/src/io/file/bindings/mf_transcoder.dart';
 import 'package:media_asset_optimizer/src/io/file/compression_client.dart';
 import 'package:media_asset_optimizer/src/io/tui/console.dart';
 import 'package:media_asset_optimizer/src/io/file/file_system_client.dart';
+import 'package:media_asset_optimizer/src/models/asset_path.dart';
 import 'package:mocktail/mocktail.dart';
 
 import 'sample_data.dart';
@@ -71,6 +72,7 @@ void _registerDefaultFsStubs(MockFileSystemClient fs) {
 }
 
 void _registerDefaultCompressionClientStubs(MockCompressionClient client) {
+  registerFallbackValue(AssetPath.empty());
   when(() => client.compressImage(any())).thenAnswer((_) => 20);
   when(() => client.compressVideoOrAudio(any())).thenAnswer((_) => 20);
   when(() => client.compressMedia(any())).thenAnswer((_) => 20);

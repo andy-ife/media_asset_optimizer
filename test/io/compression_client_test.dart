@@ -22,6 +22,7 @@ void main() {
 
     setUpAll(() {
       registerFallbackValue(Uint8List(0));
+      registerFallbackValue(MockFileSystemClient());
     });
 
     setUp(() {
@@ -31,7 +32,7 @@ void main() {
       smallerFile = '';
       imageBytes =
           File(
-            p.join(Directory.current.path, 'example/web/icons/Icon-192.png'),
+            p.join(Directory.current.path, 'test/fixtures/flutter-logo.png'),
           ).readAsBytesSync();
 
       when(() => defaultFs.readAsBytes(any())).thenReturn(imageBytes);
@@ -41,7 +42,7 @@ void main() {
       });
       when(
         () => transcoder.transcode(
-          fs: defaultFs,
+          fs: any(named: 'fs'),
           inputPath: any(named: 'inputPath'),
           outputPath: any(named: 'outputPath'),
           quality: any(named: 'quality'),
@@ -362,6 +363,37 @@ void main() {
       expect(client.fft, isNotNull);
       expect(client.fft!.ffmpegPath, '/usr/bin/ffmpeg');
       verify(() => defaultFs.runProcess('/usr/bin/ffmpeg', any())).called(1);
+    });
+
+    test('output path is created if not exists', () async {
+      final fs = MockFileSystemClient();
+      final client = getClient(outputPath: 'out/compressed', fs: fs);
+      when(
+        () => fs.fileExists(
+          p.join(sampleProjectRoot, 'out/compressed/assets/logo.png'),
+        ),
+      ).thenAnswer((_) => false);
+      when(() => fs.readAsBytes(any())).thenReturn(imageBytes);
+      when(() => fs.lengthSync(any())).thenAnswer((invocation) {
+        final path = invocation.positionalArguments.first as String;
+        return path == smallerFile ? 40 : 100;
+      });
+
+      client.compressImage(sampleAsset('assets/logo.png'));
+      verify(
+        () => fs.createFile(
+          p.join(sampleProjectRoot, 'out/compressed/assets/logo.png'),
+        ),
+      ).called(1);
+
+      final musicFile = p.join(
+        sampleProjectRoot,
+        'out/compressed/assets/music.mp3',
+      );
+      when(() => fs.fileExists(musicFile)).thenAnswer((_) => false);
+
+      client.compressVideoOrAudio(sampleAsset('assets/music.mp3'));
+      verify(() => fs.createFile(musicFile)).called(1);
     });
   });
 }

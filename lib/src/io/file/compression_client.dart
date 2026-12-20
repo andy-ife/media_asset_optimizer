@@ -239,16 +239,18 @@ class CompressionClient {
             ? getMediaCoreTranscoderException(result.status, result.hresult)
             : getTranscoderException(result.status, result.hresult, fs);
       }
-      if (!fs.fileExists(tempPath) || fs.lengthSync(tempPath) == 0) {
+      if (fs.lengthSync(tempPath) == 0) {
         throw UnexpectedTranscoderException(result.hresult);
       }
 
       final outputLength = fs.lengthSync(tempPath);
       if (outputLength < inputLength) {
-        final outputBytes = fs.readAsBytes(tempPath);
-
         // overwrite original if there is no outputPath
-        if (outputPath == null) fs.writeAsBytes(asset.absolute, outputBytes);
+        // transcoders already write to outputPath if specified
+        if (outputPath == null) {
+          final outputBytes = fs.readAsBytes(tempPath);
+          fs.writeAsBytes(asset.absolute, outputBytes);
+        }
 
         return (inputLength - outputLength).toDouble();
       } else {

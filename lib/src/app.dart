@@ -84,7 +84,11 @@ class App {
           ffmpeg =
               ffPath.isEmpty
                   ? AssetPath.empty()
-                  : AssetPath(projectRoot: fs.projectRoot, relative: ffPath);
+                  : AssetPath(
+                    projectRoot: fs.projectRoot,
+                    relative: ffPath,
+                    skipRelativeCheck: true,
+                  );
         } else if (fs.isFile(ffmpegPath.absolute) &&
             p.basename(ffmpegPath.absolute) == 'ffmpeg') {
           ffmpeg = ffmpegPath;

@@ -60,7 +60,7 @@ class AssetChangelogManager {
     if (!result.hasCompressed) {
       return;
     }
-    final newlyChangedAssets = result.assetsCompressedSuccessfully;
+    final newlyChangedAssets = List.of(result.assetsCompressedSuccessfully);
     final totalCompressed = newlyChangedAssets.length;
     if (_changelogAssets.isEmpty ||
         (session.force && session.mode == CliMode.compressAll)) {
