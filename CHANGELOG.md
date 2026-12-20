@@ -9,3 +9,7 @@
 - Improved `--dry-run` output.
 - Added more dartdocs.
 - Bug fixes and improvements.
+
+## 1.0.2
+- Added example app
+- Improved analysis and media_log.json description
