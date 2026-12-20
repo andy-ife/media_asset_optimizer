@@ -1,3 +1,11 @@
 ## 1.0.0
 
 - Initial version.
+
+## 1.0.1
+- Added the `crypto` package for file hashing.
+- Created `media_log.json` to track previously compressed files and skip them on subsequent runs.
+- Added the `--force` flag to override the above and compress everything.
+- Improved `--dry-run` output.
+- Added more dartdocs.
+- Bug fixes and improvements.
