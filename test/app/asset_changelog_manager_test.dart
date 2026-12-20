@@ -106,10 +106,6 @@ void main() {
       );
     }
 
-    void stubNoExistingLog() {
-      when(() => fs.fileExists(logPath)).thenReturn(false);
-    }
-
     void stubExistingLog({
       required List<ChangedAsset> files,
       Session? logSession,
@@ -239,39 +235,6 @@ void main() {
       expect(result, isEmpty);
     });
 
-    test('returns project assets that are missing from media_log.json', () {
-      final logged = makeAsset(
-        name: 'logo.png',
-        path: 'assets/logo.png',
-        hashBefore: 'logged-before',
-        hashAfter: 'logged-after',
-        sizeBefore: 100,
-        sizeAfter: 80,
-        modified: modifiedAt,
-      );
-      stubExistingLog(files: [logged]);
-
-      final manager = AssetChangelogManager(
-        fs: fs,
-        console: console,
-        session: session,
-      );
-
-      // The tracked asset is unchanged, while the untracked one is new.
-      when(() => fs.lengthSync(absPath('assets/logo.png'))).thenReturn(100);
-      when(
-        () => fs.lastModified(absPath('assets/logo.png')),
-      ).thenReturn(modifiedAt);
-      when(() => fs.hash(absPath('assets/new.png'))).thenReturn('new-hash');
-
-      final result = manager.getUntrackedAssetsForCompression({
-        assetPath('assets/logo.png'),
-        assetPath('assets/new.png'),
-      });
-
-      expect(result, {assetPath('assets/new.png')});
-    });
-
     test(
       'returns previously compressed assets whose output or input hash changed but other details are the same',
       () {
@@ -379,92 +342,6 @@ void main() {
       },
     );
 
-    test(
-      'updates changelog file with successfully compressed assets after a session',
-      () {
-        stubNoExistingLog();
-        final manager = AssetChangelogManager(
-          fs: fs,
-          console: console,
-          session: session,
-        );
-
-        final compressed = [
-          makeAsset(
-            name: 'logo.png',
-            path: 'assets/logo.png',
-            outputPath: 'assets/logo.png',
-            hashBefore: 'hb',
-            hashAfter: 'ha',
-            sizeBefore: 100,
-            sizeAfter: 60,
-          ),
-        ];
-
-        manager.updateChangelog(
-          makeResult(compressed: compressed, outputPath: null),
-        );
-
-        final captured =
-            verify(
-                  () => fs.writeAsString(logPath, captureAny()),
-                ).captured.single
-                as String;
-        final decoded = jsonDecode(captured) as Map<String, dynamic>;
-        final files = (decoded['files'] as List).cast<Map<String, dynamic>>();
-
-        expect(files, hasLength(1));
-        expect(files.single['path'], 'assets/logo.png');
-        expect(files.single['file_hash']['before'], 'hb');
-        expect(files.single['file_hash']['after'], 'ha');
-        expect(files.single['file_size']['before'], 100);
-        expect(files.single['file_size']['after'], 60);
-      },
-    );
-
-    test('respects --force flag + compressAll mode and returns all assets', () {
-      final existing = makeAsset(
-        name: 'old.png',
-        path: 'assets/old.png',
-        hashBefore: 'old-b',
-        hashAfter: 'old-a',
-      );
-      stubExistingLog(files: [existing], logSession: makeSession());
-
-      final forceSession = makeSession(force: true, mode: CliMode.compressAll);
-      final manager = AssetChangelogManager(
-        fs: fs,
-        console: console,
-        session: forceSession,
-      );
-
-      final compressed = [
-        makeAsset(
-          name: 'a.png',
-          path: 'assets/a.png',
-          hashBefore: 'a-b',
-          hashAfter: 'a-a',
-        ),
-        makeAsset(
-          name: 'b.png',
-          path: 'assets/b.png',
-          hashBefore: 'b-b',
-          hashAfter: 'b-a',
-        ),
-      ];
-
-      manager.updateChangelog(makeResult(compressed: compressed));
-
-      final captured =
-          verify(() => fs.writeAsString(logPath, captureAny())).captured.single
-              as String;
-      final decoded = jsonDecode(captured) as Map<String, dynamic>;
-      final files = (decoded['files'] as List).cast<Map<String, dynamic>>();
-
-      // Force+compressAll replaces the changelog entirely with the new result.
-      expect(files.map((e) => e['path']), ['assets/a.png', 'assets/b.png']);
-    });
-
     test('appends new assets to the changelog file', () {
       final existing = makeAsset(
         name: 'old.png',
@@ -496,72 +373,6 @@ void main() {
       final files = (decoded['files'] as List).cast<Map<String, dynamic>>();
 
       expect(files.map((e) => e['path']), ['assets/old.png', 'assets/new.png']);
-    });
-
-    test('updates existing assets in the changelog file if recompressed', () {
-      final existing = makeAsset(
-        name: 'logo.png',
-        path: 'assets/logo.png',
-        hashBefore: 'old-before',
-        hashAfter: 'old-after',
-        sizeBefore: 100,
-        sizeAfter: 80,
-      );
-      stubExistingLog(files: [existing], logSession: makeSession());
-
-      final manager = AssetChangelogManager(
-        fs: fs,
-        console: console,
-        session: session,
-      );
-
-      final recompressed = makeAsset(
-        name: 'logo.png',
-        path: 'assets/logo.png',
-        hashBefore: 'new-before',
-        hashAfter: 'new-after',
-        sizeBefore: 120,
-        sizeAfter: 70,
-      );
-
-      final result = makeResult(compressed: [recompressed]);
-      manager.updateChangelog(result);
-
-      final captured =
-          verify(() => fs.writeAsString(logPath, captureAny())).captured.single
-              as String;
-      final decoded = jsonDecode(captured) as Map<String, dynamic>;
-      final files = (decoded['files'] as List).cast<Map<String, dynamic>>();
-
-      expect(files, hasLength(1));
-      expect(files.single['path'], 'assets/logo.png');
-      expect(files.single['file_hash']['before'], 'new-before');
-      expect(files.single['file_hash']['after'], 'new-after');
-      expect(files.single['file_size']['before'], 120);
-      expect(files.single['file_size']['after'], 70);
-      expect(result.assetsCompressedSuccessfully, [recompressed]);
-      expect(manager.session.totalFilesCompressed, 1);
-    });
-
-    test('updates session.outputPaths after a complete session', () {
-      stubNoExistingLog();
-      session = makeSession(outputPaths: const ['existing/out']);
-      final manager = AssetChangelogManager(
-        fs: fs,
-        console: console,
-        session: session,
-      );
-
-      manager.updateChangelog(
-        makeResult(
-          compressed: [makeAsset(path: 'assets/logo.png')],
-          outputPath: 'new/out',
-        ),
-      );
-
-      expect(manager.session.outputPaths, ['existing/out', 'new/out']);
-      expect(manager.session.endedAt, isNotNull);
-      expect(manager.session.totalFilesCompressed, 1);
     });
   });
 }

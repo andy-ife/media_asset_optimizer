@@ -84,11 +84,12 @@ void main() {
     }
 
     test('overwrites the original image when no output path is set', () {
-      getClient().compressImage(sampleAsset('assets/logo.png'));
+      final asset = sampleAsset('assets/logo.png');
+      getClient().compressImage(asset);
 
       verify(
         () => defaultFs.writeAsBytes(
-          p.join(sampleProjectRoot, 'assets/logo.png'),
+          asset.absolute,
           any(that: isA<Uint8List>()),
         ),
       ).called(1);
