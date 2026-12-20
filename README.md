@@ -114,3 +114,9 @@ This project uses [lame](https://lame.sourceforge.io), [libvpx](https://www.webm
 # Acknowledgement
 The interactive list TUI code in `src/ui` is adapted from [interact_cli](https://github.com/payam-zahedi/interact) by [@payam-zahedi](https://github.com/payam-zahedi), licensed under the MIT license. Many thanks to the maintainers of this awesome project.
 
+# Support
+If this CLI provides you value, please consider:
+- Starring the project on [GitHub](https://github.com/andy-ife/media_asset_optimizer)
+- Sharing it with other developers
+- Reporting bugs and suggesting features in the [issue tracker](https://github.com/andy-ife/media_asset_optimizer/issues)
+
