@@ -27,5 +27,5 @@ native_libs/shared/build/
 # Dart doc
 doc/api/
 
-# Internal template used for testing with real media
+# Internal template app used for testing with real media
 test_app/
