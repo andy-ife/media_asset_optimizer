@@ -11,6 +11,7 @@ import 'package:media_asset_optimizer/src/io/tui/util/key.dart';
 import 'package:media_asset_optimizer/src/io/tui/util/theme.dart';
 import 'package:media_asset_optimizer/src/io/tui/components/multi_select.dart';
 import 'package:media_asset_optimizer/src/io/tui/components/select.dart';
+import 'package:media_asset_optimizer/src/models/asset_path.dart';
 import 'package:path/path.dart' as p;
 
 const ansiResetColor = '\x1B[0m';
@@ -538,10 +539,10 @@ class Console {
 
   Map<String, dynamic> treePaths = {};
 
-  Map<String, dynamic> buildTree(List<String> paths) {
+  Map<String, dynamic> buildTree(List<AssetPath> paths) {
     Map<String, dynamic> root = SplayTreeMap<String, dynamic>();
     for (var path in paths) {
-      final parts = p.split(path);
+      final parts = p.split(path.relative);
       Map<String, dynamic> currentNode = root;
       for (var i = 0; i < parts.length; i++) {
         final part = parts[i];
@@ -574,7 +575,7 @@ class Console {
     }
   }
 
-  void buildAndPrintTree(List<String> paths) {
+  void buildAndPrintTree(List<AssetPath> paths) {
     buildTree(paths);
     printTree();
   }

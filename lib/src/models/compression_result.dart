@@ -1,3 +1,4 @@
+import 'package:media_asset_optimizer/src/models/asset_path.dart';
 import 'package:media_asset_optimizer/src/models/changed_asset.dart';
 
 /// Represents the result of a compression session by the application
@@ -20,21 +21,21 @@ class CompressionResult {
   });
 
   /// All assets in the project including non-media assets
-  Set<String> allMediaAssets;
+  Set<AssetPath> allMediaAssets;
 
   /// Assets to be compressed. Media assets only. Usually excludes previously compressed assets via media_log.json,
   /// but this behaviour can be overriden using `--force` Cli Flag
-  List<String> assetsForCompression;
+  List<AssetPath> assetsForCompression;
 
   /// Assets compressed successfully without errors.
   /// Ready to be processed by [AssetChangelogManager] and added to the [logFile]
   List<ChangedAsset> assetsCompressedSuccessfully;
 
   /// List of previously compressed assets from media_log.json that we are skipping
-  List<String>? skippedAssets;
+  List<AssetPath>? skippedAssets;
 
   /// User-specified list of assets to ignore
-  List<String>? assetsToIgnore;
+  List<AssetPath>? assetsToIgnore;
 
   /// Used to print the file tree
   Map<String, dynamic> assetsForCompressionTree;
@@ -52,7 +53,7 @@ class CompressionResult {
   int quality;
 
   /// Output folder for compressed files
-  String? outputPath;
+  AssetPath? outputPath;
 
   /// Whether analysis has been performed
   bool hasAnalyzed;

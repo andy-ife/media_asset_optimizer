@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:media_asset_optimizer/src/app/asset_changelog_manager.dart';
 import 'package:media_asset_optimizer/src/app/cli.dart';
+import 'package:media_asset_optimizer/src/models/asset_path.dart';
 import 'package:media_asset_optimizer/src/models/changed_asset.dart';
 import 'package:media_asset_optimizer/src/models/changed_size.dart';
 import 'package:media_asset_optimizer/src/models/compression_result.dart';
@@ -11,6 +12,12 @@ import 'package:path/path.dart' as p;
 import 'package:test/test.dart';
 
 import '../mocks/mock_io.dart';
+import '../mocks/sample_data.dart';
+
+AssetPath assetPath(String relative) =>
+    AssetPath(projectRoot: sampleProjectRoot, relative: relative);
+
+String absPath(String relative) => assetPath(relative).absolute;
 
 void main() {
   group('Asset changelog manager', () {
@@ -18,7 +25,7 @@ void main() {
     late MockConsole console;
     late Session session;
 
-    final logPath = p.join('rootProj', 'media_log.json');
+    final logPath = p.join(sampleProjectRoot, logFile);
     final modifiedAt = DateTime.parse('2024-01-01T00:00:00.000');
 
     ChangedAsset makeAsset({
@@ -34,7 +41,7 @@ void main() {
     }) {
       return ChangedAsset(
         name: name,
-        path: path,
+        relativePath: path,
         outputPath: outputPath,
         fileHashChanged: ChangedHash(before: hashBefore, after: hashAfter),
         fileSizeChanged: ChangedSize(before: sizeBefore, after: sizeAfter),
@@ -93,7 +100,7 @@ void main() {
         potentiallySavedSpace: 0,
         spaceOfMediaAssetsAfterCompress: 0,
         quality: 80,
-        outputPath: outputPath,
+        outputPath: outputPath == null ? null : assetPath(outputPath),
         hasAnalyzed: true,
         hasCompressed: hasCompressed,
       );
@@ -135,12 +142,12 @@ void main() {
       // New/untracked assets: one inside a previous output dir, one not.
       when(() => fs.hash(any())).thenReturn('new-hash');
       final result = manager.getUntrackedAssetsForCompression({
-        'assets/fresh.png',
-        'compressed/assets/fresh.png',
-        'compressed/deep/nested.png',
+        assetPath('assets/fresh.png'),
+        assetPath('compressed/assets/fresh.png'),
+        assetPath('compressed/deep/nested.png'),
       });
 
-      expect(result, {'assets/fresh.png'});
+      expect(result, {assetPath('assets/fresh.png')});
     });
 
     test('reads valid media_log.json content', () {
@@ -168,10 +175,12 @@ void main() {
       expect(session.outputPaths, ['out', 'out2']);
 
       // Changelog assets were loaded: a matching asset is recognized as tracked.
-      when(() => fs.lengthSync('assets/logo.png')).thenReturn(100);
-      when(() => fs.lastModified('assets/logo.png')).thenReturn(modifiedAt);
+      when(() => fs.lengthSync(absPath('assets/logo.png'))).thenReturn(100);
+      when(
+        () => fs.lastModified(absPath('assets/logo.png')),
+      ).thenReturn(modifiedAt);
       final result = manager.getUntrackedAssetsForCompression({
-        'assets/logo.png',
+        assetPath('assets/logo.png'),
       });
 
       expect(result, isEmpty);
@@ -193,9 +202,12 @@ void main() {
           () => console.printWarning(any(that: contains('--force'))),
         ).called(1);
         expect(manager.session.force, isTrue);
-        expect(manager.getUntrackedAssetsForCompression({'assets/logo.png'}), {
-          'assets/logo.png',
-        });
+        expect(
+          manager.getUntrackedAssetsForCompression({
+            assetPath('assets/logo.png'),
+          }),
+          {assetPath('assets/logo.png')},
+        );
       },
     );
 
@@ -215,11 +227,13 @@ void main() {
         session: session,
       );
 
-      when(() => fs.lengthSync('assets/logo.png')).thenReturn(100);
-      when(() => fs.lastModified('assets/logo.png')).thenReturn(modifiedAt);
+      when(() => fs.lengthSync(absPath('assets/logo.png'))).thenReturn(100);
+      when(
+        () => fs.lastModified(absPath('assets/logo.png')),
+      ).thenReturn(modifiedAt);
 
       final result = manager.getUntrackedAssetsForCompression({
-        'assets/logo.png',
+        assetPath('assets/logo.png'),
       });
 
       expect(result, isEmpty);
@@ -244,16 +258,18 @@ void main() {
       );
 
       // The tracked asset is unchanged, while the untracked one is new.
-      when(() => fs.lengthSync('assets/logo.png')).thenReturn(100);
-      when(() => fs.lastModified('assets/logo.png')).thenReturn(modifiedAt);
-      when(() => fs.hash('assets/new.png')).thenReturn('new-hash');
+      when(() => fs.lengthSync(absPath('assets/logo.png'))).thenReturn(100);
+      when(
+        () => fs.lastModified(absPath('assets/logo.png')),
+      ).thenReturn(modifiedAt);
+      when(() => fs.hash(absPath('assets/new.png'))).thenReturn('new-hash');
 
       final result = manager.getUntrackedAssetsForCompression({
-        'assets/logo.png',
-        'assets/new.png',
+        assetPath('assets/logo.png'),
+        assetPath('assets/new.png'),
       });
 
-      expect(result, {'assets/new.png'});
+      expect(result, {assetPath('assets/new.png')});
     });
 
     test(
@@ -278,17 +294,19 @@ void main() {
 
         // Size matches (same "other detail"), but mtime differs so the manager
         // falls through to the hash check; hash differs => asset is returned.
-        when(() => fs.lengthSync('assets/logo.png')).thenReturn(100);
+        when(() => fs.lengthSync(absPath('assets/logo.png'))).thenReturn(100);
         when(
-          () => fs.lastModified('assets/logo.png'),
+          () => fs.lastModified(absPath('assets/logo.png')),
         ).thenReturn(DateTime.parse('2025-01-01T00:00:00.000'));
-        when(() => fs.hash('assets/logo.png')).thenReturn('brand-new-hash');
+        when(
+          () => fs.hash(absPath('assets/logo.png')),
+        ).thenReturn('brand-new-hash');
 
         final result = manager.getUntrackedAssetsForCompression({
-          'assets/logo.png',
+          assetPath('assets/logo.png'),
         });
 
-        expect(result, {'assets/logo.png'});
+        expect(result, {assetPath('assets/logo.png')});
       },
     );
 
@@ -312,10 +330,12 @@ void main() {
 
         // Path/name don't match the log entry, but the hash matches the
         // original (before) hash, so it should be treated as already handled.
-        when(() => fs.hash('assets/new/logo.png')).thenReturn('same-hash');
+        when(
+          () => fs.hash(absPath('assets/new/logo.png')),
+        ).thenReturn('same-hash');
 
         final result = manager.getUntrackedAssetsForCompression({
-          'assets/new/logo.png',
+          assetPath('assets/new/logo.png'),
         });
 
         expect(result, isEmpty);
@@ -343,14 +363,16 @@ void main() {
         );
 
         // Size/mtime changed, but the current hash still matches a known hash.
-        when(() => fs.lengthSync('assets/logo.png')).thenReturn(999);
+        when(() => fs.lengthSync(absPath('assets/logo.png'))).thenReturn(999);
         when(
-          () => fs.lastModified('assets/logo.png'),
+          () => fs.lastModified(absPath('assets/logo.png')),
         ).thenReturn(DateTime.parse('2025-06-01T00:00:00.000'));
-        when(() => fs.hash('assets/logo.png')).thenReturn('compressed-hash');
+        when(
+          () => fs.hash(absPath('assets/logo.png')),
+        ).thenReturn('compressed-hash');
 
         final result = manager.getUntrackedAssetsForCompression({
-          'assets/logo.png',
+          assetPath('assets/logo.png'),
         });
 
         expect(result, isEmpty);
@@ -502,7 +524,8 @@ void main() {
         sizeAfter: 70,
       );
 
-      manager.updateChangelog(makeResult(compressed: [recompressed]));
+      final result = makeResult(compressed: [recompressed]);
+      manager.updateChangelog(result);
 
       final captured =
           verify(() => fs.writeAsString(logPath, captureAny())).captured.single
@@ -516,6 +539,8 @@ void main() {
       expect(files.single['file_hash']['after'], 'new-after');
       expect(files.single['file_size']['before'], 120);
       expect(files.single['file_size']['after'], 70);
+      expect(result.assetsCompressedSuccessfully, [recompressed]);
+      expect(manager.session.totalFilesCompressed, 1);
     });
 
     test('updates session.outputPaths after a complete session', () {

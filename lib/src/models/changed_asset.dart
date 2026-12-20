@@ -11,7 +11,7 @@ class ChangedAsset {
   final String name;
 
   /// The relative path of the asset
-  final String path;
+  final String relativePath;
 
   /// The relative output path of the asset
   final String? outputPath;
@@ -31,7 +31,7 @@ class ChangedAsset {
   /// Create a [ChangedAsset]
   const ChangedAsset({
     required this.name,
-    required this.path,
+    required this.relativePath,
     required this.outputPath,
     required this.fileHashChanged,
     required this.fileSizeChanged,
@@ -42,7 +42,7 @@ class ChangedAsset {
   Map<String, dynamic> toJson() {
     return {
       'name': name,
-      'path': path,
+      'path': relativePath,
       if (outputPath != null) 'output_path': outputPath,
       'file_hash': fileHashChanged.toJson(),
       'file_size': fileSizeChanged.toJson(),
@@ -54,7 +54,7 @@ class ChangedAsset {
   factory ChangedAsset.fromJson(Map<String, dynamic> json) {
     return ChangedAsset(
       name: json['name'],
-      path: json['path'],
+      relativePath: json['path'],
       outputPath: json['output_path'],
       fileHashChanged: ChangedHash.fromJson(json['file_hash']),
       fileSizeChanged: ChangedSize.fromJson(json['file_size']),
@@ -65,7 +65,7 @@ class ChangedAsset {
 
   factory ChangedAsset.empty() => ChangedAsset(
     name: '',
-    path: '',
+    relativePath: '',
     outputPath: null,
     fileHashChanged: const ChangedHash(before: '', after: ''),
     fileSizeChanged: const ChangedSize(before: 0, after: 0),
@@ -88,7 +88,7 @@ class ChangedAsset {
   }) {
     return ChangedAsset(
       name: name ?? this.name,
-      path: path ?? this.path,
+      relativePath: path ?? relativePath,
       outputPath: outputPath == null ? this.outputPath : outputPath(),
       fileHashChanged: fileHashChanged ?? this.fileHashChanged,
       fileSizeChanged: fileSizeChanged ?? this.fileSizeChanged,
@@ -105,7 +105,7 @@ class ChangedAsset {
     return identical(this, other) ||
         other is ChangedAsset &&
             name == other.name &&
-            path == other.path &&
+            relativePath == other.relativePath &&
             outputPath == other.outputPath &&
             fileHashChanged == other.fileHashChanged &&
             fileSizeChanged == other.fileSizeChanged &&
@@ -116,7 +116,7 @@ class ChangedAsset {
   @override
   int get hashCode => Object.hash(
     name,
-    path,
+    relativePath,
     outputPath,
     fileHashChanged,
     fileSizeChanged,

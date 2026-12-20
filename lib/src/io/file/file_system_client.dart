@@ -19,7 +19,10 @@ class FileSystemClient {
     _findProjectRoot();
   }
 
+  /// Absolute path to project root
   late final String projectRoot;
+
+  /// Absolute path to pubspec file
   late final String pubspecPath;
 
   final List<String> ignoredDirs; // folders to ignore during code search
@@ -71,13 +74,13 @@ class FileSystemClient {
   bool get isMacOS => Platform.isMacOS;
   bool get isLinux => Platform.isLinux;
 
-  // ============
-  // File
-  // ============
-
   String readPubspec() {
     return readAsString(pubspecPath);
   }
+
+  // ============
+  // File
+  // ============
 
   bool fileExists(String path) {
     return File(path).existsSync();
@@ -150,12 +153,13 @@ class FileSystemClient {
     return Directory(path).createSync(recursive: true);
   }
 
-  String get currentDir => Directory.current.path;
+  String get currentDir => Directory.current.absolute.path;
 
   String getParentDir(String path) {
     return Directory(path).parent.path;
   }
 
+  /// Recursively gets all files in a directory relative to project root.
   Set<String> getFilesRecursivelyRelative(String dirPath) {
     final files = <String>{};
     if (!directoryExists(dirPath)) return files;

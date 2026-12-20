@@ -1,5 +1,6 @@
 import 'package:media_asset_optimizer/src/io/file/compression_client.dart';
 import 'package:media_asset_optimizer/src/io/file/file_system_client.dart';
+import 'package:media_asset_optimizer/src/models/asset_path.dart';
 import 'package:media_asset_optimizer/src/models/changed_asset.dart';
 import 'package:media_asset_optimizer/src/models/changed_size.dart';
 import 'package:media_asset_optimizer/src/models/compression_result.dart';
@@ -38,13 +39,13 @@ class AssetCompressor {
        );
 
   /// Set of all assets including non-media
-  final Set<String> allAssets;
+  final Set<AssetPath> allAssets;
 
   /// List of assets marked for compression (media + non-skipped + non-ignored)
-  final List<String> assetsToCompress;
+  final List<AssetPath> assetsToCompress;
 
   /// List of previously compressed assets from the changelog file that should be skipped
-  final List<String> skippedAssets;
+  final List<AssetPath> skippedAssets;
 
   /// Core compression engine that supports images, video, and audio across formats and platforms
   final CompressionClient client;
@@ -67,7 +68,7 @@ class AssetCompressor {
   /// Performs initial analysis of discovered assets before compression.
   /// This includes file content verification, calculation of size before compression, and file tree building.
   CompressionResult analyze() {
-    final List<String> verifiedAssetsToCompress = [];
+    final List<AssetPath> verifiedAssetsToCompress = [];
     double spaceofMediaAssetsBeforeCompress = 0;
 
     if (skippedAssets.isNotEmpty) {
@@ -76,26 +77,25 @@ class AssetCompressor {
       );
     }
 
-    for (final assetRelativePath in assetsToCompress) {
-      final path = p.join(fs.projectRoot, assetRelativePath);
+    for (final asset in assetsToCompress) {
       bool isNonEmpty = false;
       try {
-        if (fs.fileExists(path)) {
-          final size = fs.lengthSync(path);
+        if (fs.fileExists(asset.absolute)) {
+          final size = fs.lengthSync(asset.absolute);
           isNonEmpty = size > 0;
           spaceofMediaAssetsBeforeCompress += size;
           // update the list with the info we know for now. other info added later
           // assets can be removed when/if they fail compression
           assetsCompressedSuccessfully.add(
             ChangedAsset(
-              name: p.basename(assetRelativePath),
-              path: assetRelativePath,
-              outputPath: AssetUtils.getResolvedOutputPath(
-                fs.projectRoot,
-                client.outputPath,
-                assetRelativePath,
-                relative: true,
-              ),
+              name: p.basename(asset.relative),
+              relativePath: asset.relative,
+              outputPath:
+                  AssetUtils.getResolvedOutputPath(
+                    fs.projectRoot,
+                    client.outputPath,
+                    asset,
+                  ).relative,
               // hashing takes time so save it till we're sure of success
               fileHashChanged: ChangedHash(before: '', after: null),
               fileSizeChanged: ChangedSize(before: size, after: null),
@@ -105,13 +105,11 @@ class AssetCompressor {
           );
         }
       } catch (e) {
-        console.printWarning(
-          'Could not check size of "$assetRelativePath": $e',
-        );
+        console.printWarning('Could not check size of "${asset.relative}": $e');
       }
 
       if (isNonEmpty) {
-        verifiedAssetsToCompress.add(assetRelativePath);
+        verifiedAssetsToCompress.add(asset);
       }
     }
 
@@ -119,7 +117,8 @@ class AssetCompressor {
     final quality = client.quality ?? defaultQuality;
 
     _result = CompressionResult(
-      allMediaAssets: allAssets.where(AssetUtils.isMedia).toSet(),
+      allMediaAssets:
+          allAssets.where((e) => AssetUtils.isMedia(e.relative)).toSet(),
       assetsForCompression: verifiedAssetsToCompress,
       assetsCompressedSuccessfully: [],
       skippedAssets: skippedAssets,
@@ -140,23 +139,23 @@ class AssetCompressor {
   /// Analyzes one asset without modifying it, for dry-run mode.
   ///
   /// [assetPath] may be absolute or relative to the project root.
-  CompressionResult? analyzeFile(String assetPath) {
+  CompressionResult? analyzeFile(AssetPath assetPath) {
     return _prepareFile(assetPath, trackSuccess: false)?.result;
   }
 
   /// Compress one asset instead of the whole project.
   ///
   /// [assetPath] may be absolute or relative to the project root.
-  Future<CompressionResult?> compressFile(String assetPath) async {
-    final prepared = _prepareFile(assetPath, trackSuccess: true);
+  Future<CompressionResult?> compressFile(AssetPath asset) async {
+    final prepared = _prepareFile(asset, trackSuccess: true);
     if (prepared == null) return null;
 
-    final relativePath = prepared.relativePath;
+    final relativePath = prepared.asset.relative;
     final size = prepared.size;
     final result = prepared.result;
 
     console.printInfo('\nCompressing single asset: $relativePath');
-    final freedSpace = _compress([relativePath]);
+    final freedSpace = _compress([asset]);
 
     _result =
         result
@@ -178,26 +177,25 @@ class AssetCompressor {
 
   /// Validates a single asset and builds the result used by both
   /// [compressFile] and [analyzeFile].
-  ({String relativePath, int size, CompressionResult result})? _prepareFile(
-    String assetPath, {
+  ({AssetPath asset, int size, CompressionResult result})? _prepareFile(
+    AssetPath asset, {
     required bool trackSuccess,
   }) {
-    final relativePath = _normalizeAssetPath(assetPath);
-    final absolutePath = p.join(fs.projectRoot, relativePath);
-
-    if (!fs.fileExists(absolutePath)) {
-      console.printError('File not found: "$assetPath"');
+    if (!fs.fileExists(asset.absolute)) {
+      console.printError('File not found: "${asset.relative}"');
       return null;
     }
 
-    if (!AssetUtils.isMedia(relativePath)) {
-      console.printError('Unsupported media file: "$assetPath"');
+    if (!AssetUtils.isMedia(asset.relative)) {
+      console.printError('Unsupported media file: "${asset.relative}"');
       return null;
     }
 
-    final size = fs.lengthSync(absolutePath);
+    final size = fs.lengthSync(asset.absolute);
     if (size <= 0) {
-      console.printWarning('File is empty, skipping compression: "$assetPath"');
+      console.printWarning(
+        'File is empty, skipping compression: "${asset.relative}"',
+      );
       return null;
     }
 
@@ -205,14 +203,14 @@ class AssetCompressor {
       // update changedAssets with the info we know for now. other info added later
       assetsCompressedSuccessfully.add(
         ChangedAsset(
-          name: p.basename(relativePath), // relative
-          path: relativePath,
-          outputPath: AssetUtils.getResolvedOutputPath(
-            fs.projectRoot,
-            client.outputPath,
-            relativePath,
-            relative: true,
-          ),
+          name: p.basename(asset.relative), // relative
+          relativePath: asset.relative,
+          outputPath:
+              AssetUtils.getResolvedOutputPath(
+                fs.projectRoot,
+                client.outputPath,
+                asset,
+              ).relative,
           // hashing takes time so save it till we're sure of success
           fileHashChanged: ChangedHash(before: '', after: null),
           fileSizeChanged: ChangedSize(before: size, after: null),
@@ -225,12 +223,12 @@ class AssetCompressor {
     final quality = client.quality ?? defaultQuality;
 
     final result = CompressionResult(
-      allMediaAssets: {relativePath},
-      assetsForCompression: [relativePath],
+      allMediaAssets: {asset},
+      assetsForCompression: [asset],
       assetsCompressedSuccessfully: [],
       assetsToIgnore: null,
       skippedAssets: null,
-      assetsForCompressionTree: console.buildTree([relativePath]),
+      assetsForCompressionTree: console.buildTree([asset]),
       spaceOfMediaAssetsBeforeCompress: size.toDouble(),
       potentiallySavedSpace: (size.toDouble() * (1 - quality / 100)) / 2,
       spaceOfMediaAssetsAfterCompress: null,
@@ -240,13 +238,7 @@ class AssetCompressor {
       hasCompressed: false,
     );
     _result = result;
-    return (relativePath: relativePath, size: size, result: result);
-  }
-
-  String _normalizeAssetPath(String assetPath) {
-    final absolutePath =
-        p.isAbsolute(assetPath) ? assetPath : p.join(fs.projectRoot, assetPath);
-    return p.relative(absolutePath, from: fs.projectRoot);
+    return (asset: asset, size: size, result: result);
   }
 
   /// Compress multiple assets. Used in the [compressAll] and [compressSome] Cli Modes.
@@ -264,13 +256,13 @@ class AssetCompressor {
     var curResult = _result!;
 
     if (selectAssetsToIgnore) {
-      List<String> totalAssets = [];
+      List<AssetPath> totalAssets = [];
       console.printInfo(
         '\nSelect assets to skip (Remove from compression list)',
       );
       final indexes = console.printMultiSelect(
         message: 'space: Select  |  enter: Confirm selection',
-        options: curResult.assetsForCompression.toList(),
+        options: curResult.assetsForCompression.map((e) => e.relative).toList(),
       );
       final toRemove = curResult.assetsForCompression.indexed
           .where((e) => indexes.contains(e.$1))
@@ -354,60 +346,58 @@ class AssetCompressor {
     return _result;
   }
 
-  double _compress(List<String> assets) {
+  double _compress(List<AssetPath> assets) {
     double result = 0;
-    for (var assetRelativePath in assets) {
-      final path = p.join(fs.projectRoot, assetRelativePath);
-      if (!fs.fileExists(path)) {
+    for (var asset in assets) {
+      if (!fs.fileExists(asset.absolute)) {
         console.printWarning(
-          'File not found, skipping compression: "$assetRelativePath"',
+          'File not found, skipping compression: "${asset.relative}"',
         );
-        _removeFailedAsset(assetRelativePath);
+        _removeFailedAsset(asset);
         continue;
       }
-      if (client.isCurrentlyUnsupported(assetRelativePath)) {
+      if (client.isCurrentlyUnsupported(asset.relative)) {
         console.printWarning(
-          '$assetRelativePath: ${p.extension(assetRelativePath)} files are currently unsupported. We are working hard to add support for all kinds of media. Expect updates soon!',
+          '${asset.relative}: ${p.extension(asset.relative)} files are currently unsupported. We are working hard to add support for all kinds of media. Expect updates soon!',
         );
-        _removeFailedAsset(assetRelativePath);
+        _removeFailedAsset(asset);
         continue;
       }
       try {
         // The original file is overwritten when there is no output directory,
         // so its hash has to be captured before compression
-        final beforeHash = fs.hash(path);
-        final res = client.compressMedia(path);
+        final beforeHash = fs.hash(asset.absolute);
+        final res = client.compressMedia(asset);
         if (res != null && res > 0) {
           result += res;
-          _updateSuccessfulAsset(assetRelativePath, beforeHash);
+          _updateSuccessfulAsset(asset, beforeHash);
           console.printSuccess(
-            '\nCompressed: $assetRelativePath: -${res.toStorageString()}',
+            '\nCompressed: ${asset.relative}: -${res.toStorageString()}',
           );
         } else {
           console.printWarning(
-            '\nCould not compress further: $assetRelativePath. ${!['.png', '.gif', '.tif', '.tiff'
-                    '.ico', '.bmp'].contains(p.extension(assetRelativePath)) ? 'Consider lowering the quality setting' : ''}',
+            '\nCould not compress further: ${asset.relative}. ${!['.png', '.gif', '.tif', '.tiff', '.ico', '.bmp'].contains(p.extension(asset.relative)) ? 'Consider lowering the quality setting' : ''}',
           );
-          _removeFailedAsset(assetRelativePath);
+          _removeFailedAsset(asset);
         }
       } catch (e) {
-        console.printError('Error compressing $path: $e');
-        _removeFailedAsset(assetRelativePath);
+        console.printError('Error compressing ${asset.relative}: $e');
+        _removeFailedAsset(asset);
       }
     }
     return result;
   }
 
-  void _removeFailedAsset(String assetRelativePath) {
+  void _removeFailedAsset(AssetPath asset) {
     assetsCompressedSuccessfully.removeWhere(
-      (e) => e.path == assetRelativePath,
+      (e) => e.relativePath == asset.relative,
     );
   }
 
   /// Store the [beforeHash] and [modifiedAt] of the original asset
-  void _updateSuccessfulAsset(String assetRelativePath, String beforeHash) {
+  void _updateSuccessfulAsset(AssetPath asset, String beforeHash) {
     var changedAsset = assetsCompressedSuccessfully.firstWhere(
-      (e) => e.path == assetRelativePath,
+      (e) => e.relativePath == asset.relative,
       orElse: () => ChangedAsset.empty(),
     );
 
@@ -417,15 +407,14 @@ class AssetCompressor {
     final outputPath = AssetUtils.getResolvedOutputPath(
       fs.projectRoot,
       client.outputPath,
-      assetRelativePath,
-      relative: true,
+      asset,
     );
     // The compressed asset is written over the original when there is no output dir
-    final outputFullPath = p.join(fs.projectRoot, outputPath);
-    final originalFullPath = p.join(fs.projectRoot, assetRelativePath);
+    final outputFullPath = outputPath.absolute;
+    final originalFullPath = asset.absolute;
 
     changedAsset = changedAsset.copyWith(
-      outputPath: () => outputPath,
+      outputPath: () => outputPath.relative,
       fileHashChanged: ChangedHash(
         before: beforeHash,
         after: fs.hash(outputFullPath),

@@ -8,6 +8,7 @@ import 'package:media_asset_optimizer/src/io/file/bindings/mf_transcoder.dart';
 import 'package:media_asset_optimizer/src/io/file/bindings/media_core_transcoder.dart';
 import 'package:media_asset_optimizer/src/io/file/file_system_client.dart';
 import 'package:media_asset_optimizer/src/exception/transcoder_exception.dart';
+import 'package:media_asset_optimizer/src/models/asset_path.dart';
 import 'package:media_asset_optimizer/src/utils/asset_utils.dart';
 import 'package:path/path.dart' as p;
 
@@ -83,7 +84,7 @@ class CompressionClient {
         ),
       );
     } else if (fs.isLinux) {
-      fft = FfmpegTranscoder(ffmpegPath: ffmpegPath);
+      fft = FfmpegTranscoder(ffmpegPath: ffmpegPath?.absolute);
     } else {
       throw UnsupportedPlatformException(null);
     }
@@ -97,8 +98,8 @@ class CompressionClient {
   ///
   /// Each media type keeps its own default when this is null.
   final int? quality;
-  final String? outputPath;
-  final String? ffmpegPath;
+  final AssetPath? outputPath;
+  final AssetPath? ffmpegPath;
 
   late final ImageTranscoder img;
   AvTranscoder? avt;
@@ -115,70 +116,73 @@ class CompressionClient {
 
   int get _videoQuality => (quality ?? defaultQuality).clamp(1, 100).toInt();
 
-  /// Resolves the output path for [path], rejecting outputs that escape the
-  /// output directory or point back at the input file.
-  String _outputPathFor(String path) {
+  /// Resolves the output path for [asset].
+  ///
+  /// Checks that the resolve output file lies within the output dir and that the input and output file paths are different.
+  String _outputPathFor(AssetPath asset) {
     final resolved = AssetUtils.getResolvedOutputPath(
       fs.projectRoot,
       outputPath,
-      path,
+      asset,
     );
-    if (outputPath == null) return resolved;
+    if (outputPath == null) return resolved.absolute;
 
-    final outputRoot = p.normalize(p.join(fs.projectRoot, outputPath!));
-    final normalizedOutput = p.normalize(p.join(fs.projectRoot, resolved));
-    final normalizedInput = p.normalize(p.join(fs.projectRoot, path));
+    final outputRoot = outputPath!.absolute;
+    final output = resolved.absolute;
+    final input = asset.absolute;
 
-    if (!p.isWithin(outputRoot, normalizedOutput)) {
+    if (!p.isWithin(outputRoot, output)) {
       throw UnexpectedFileException(
         message:
-            'Resolved output path "$resolved" is outside the output directory "$outputPath"',
+            'Resolved output path "${resolved.relative}" is outside the output directory "${outputPath!.relative}"',
       );
     }
-    if (normalizedOutput == normalizedInput) {
+    if (output == input) {
       throw UnexpectedFileException(
-        message: 'Output path must be different from the input path: "$path"',
+        message:
+            'Output path must be different from the input path: "${asset.relative}"',
       );
     }
-    return resolved;
+    return output;
   }
 
-  double compressImage(String path) {
-    final resolvedOutputPath = _outputPathFor(path);
-    final inputBytes = fs.readAsBytes(path);
+  double compressImage(AssetPath asset) {
+    final resolvedOutputPath = _outputPathFor(asset);
+    final inputBytes = fs.readAsBytes(asset.absolute);
     final inputLength = inputBytes.lengthInBytes;
 
     final outputBytes = img.transcode(
-      ext: p.extension(path),
+      ext: p.extension(asset.absolute).toLowerCase(),
       inputBytes: inputBytes,
       quality: _imageQuality,
     );
     final outputLength = outputBytes.lengthInBytes;
 
     if (outputLength < inputLength) {
-      if (outputPath == null) {
-        fs.writeAsBytes(path, outputBytes);
-      } else {
-        if (!fs.fileExists(outputPath!)) fs.createFile(resolvedOutputPath);
-        fs.writeAsBytes(resolvedOutputPath, outputBytes);
+      if (!fs.fileExists(resolvedOutputPath)) {
+        fs.createFile(resolvedOutputPath);
       }
+      fs.writeAsBytes(resolvedOutputPath, outputBytes);
+
       return (inputLength - outputLength).toDouble();
     } else {
       return 0;
     }
   }
 
-  double compressVideoOrAudio(String path) {
-    final tempPath =
-        outputPath == null
-            ? p.join(fs.projectRoot, '.dart_tool', '.temp', p.basename(path))
-            : _outputPathFor(path);
+  double compressVideoOrAudio(AssetPath asset) {
+    final tempPath = p.join(
+      fs.projectRoot,
+      '.dart_tool',
+      '.temp',
+      p.basename(asset.absolute),
+    );
 
     try {
       if (!fs.fileExists(tempPath)) fs.createFile(tempPath);
-      final inputLength = fs.lengthSync(path);
+      final inputLength = fs.lengthSync(asset.absolute);
 
-      final extension = p.extension(path).toLowerCase();
+      final extension = p.extension(asset.absolute).toLowerCase();
       final useWebmCore = extension == '.webm' && mct != null;
       final useOggCore = extension == '.ogg' && mct != null;
       final useMediaCore = useWebmCore || useOggCore;
@@ -190,38 +194,38 @@ class CompressionClient {
       final ({int status, int hresult}) result =
           useWebmCore
               ? mct!.transcode(
-                inputPath: path,
+                inputPath: asset.absolute,
                 outputPath: tempPath,
                 quality: _videoQuality,
               )
               : useOggCore
               ? mct!.transcodeOgg(
-                inputPath: path,
+                inputPath: asset.absolute,
                 outputPath: tempPath,
                 quality: _videoQuality,
               )
               : useMacAudio
               ? avt!.transcodeAudio(
-                inputPath: path,
+                inputPath: asset.absolute,
                 outputPath: tempPath,
                 quality: _videoQuality,
               )
               : fs.isWindows
               ? mft!.transcode(
-                inputPath: path,
+                inputPath: asset.absolute,
                 outputPath: tempPath,
                 quality: _videoQuality,
               )
               : fs.isMacOS
               ? avt!.transcode(
-                inputPath: path,
+                inputPath: asset.absolute,
                 outputPath: tempPath,
                 quality: _videoQuality,
               )
               : fs.isLinux
               ? fft!.transcode(
                 fs: fs,
-                inputPath: path,
+                inputPath: asset.absolute,
                 outputPath: tempPath,
                 quality: _videoQuality,
               )
@@ -232,16 +236,17 @@ class CompressionClient {
             ? getMediaCoreTranscoderException(result.status, result.hresult)
             : getTranscoderException(result.status, result.hresult, fs);
       }
-      if (!fs.fileExists(tempPath) || fs.lengthSync(tempPath) == 0) {
+      if (fs.lengthSync(tempPath) == 0) {
         throw UnexpectedTranscoderException(result.hresult);
       }
 
       final outputLength = fs.lengthSync(tempPath);
       if (outputLength < inputLength) {
+        // copy from temp path to output path
         final outputBytes = fs.readAsBytes(tempPath);
-
-        // overwrite original if there is no outputPath
-        if (outputPath == null) fs.writeAsBytes(path, outputBytes);
+        final target = _outputPathFor(asset);
+        if (!fs.fileExists(target)) fs.createFile(target);
+        fs.writeAsBytes(target, outputBytes);
 
         return (inputLength - outputLength).toDouble();
       } else {
@@ -254,14 +259,14 @@ class CompressionClient {
       throw getTranscoderException(e, null, fs);
     } finally {
       // delete tempFile if there is no outputPath
-      if (fs.fileExists(tempPath) && outputPath == null) {
+      if (fs.fileExists(tempPath)) {
         fs.deleteSync(tempPath);
       }
     }
   }
 
-  double? compressMedia(String path) {
-    switch (AssetUtils.getAssetType(path)) {
+  double? compressMedia(AssetPath path) {
+    switch (AssetUtils.getAssetType(path.absolute)) {
       case AssetType.image:
         return compressImage(path);
       case AssetType.video:
@@ -271,15 +276,6 @@ class CompressionClient {
       case AssetType.unkown:
         return null;
     }
-  }
-
-  double? compressAllMedia(Iterable<String> paths) {
-    double result = 0;
-    for (var p in paths) {
-      final size = compressMedia(p) ?? 0;
-      result += size;
-    }
-    return result;
   }
 
   bool isCurrentlyUnsupported(String path) {

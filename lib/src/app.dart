@@ -5,6 +5,7 @@ import 'package:media_asset_optimizer/src/app/asset_usage_scanner.dart';
 import 'package:media_asset_optimizer/src/exception/file_exception.dart';
 import 'package:media_asset_optimizer/src/exception/transcoder_exception.dart';
 import 'package:media_asset_optimizer/src/io/file/compression_client.dart';
+import 'package:media_asset_optimizer/src/models/asset_path.dart';
 import 'package:media_asset_optimizer/src/models/session.dart';
 import 'package:media_asset_optimizer/src/runner.dart';
 import 'package:media_asset_optimizer/src/io/file/file_system_client.dart';
@@ -22,10 +23,11 @@ class App {
   App({FileSystemClient? fs, Console? console, Cli? cli}) {
     this.fs = fs ?? FileSystemClient(ignoredDirs: ['test', 'build']);
     this.console = console ?? Console();
-    this.cli = cli ?? Cli(console: console);
+    this.cli =
+        cli ?? Cli(projectRoot: this.fs.projectRoot, console: this.console);
 
     assert(
-      console != null && console.initialized,
+      this.console.initialized,
       'Console() must be initialized asynchronously using Console.init()',
     );
   }
@@ -42,7 +44,7 @@ class App {
 
   /// The [Cli] to be used for this session
   ///
-  /// Initiates basic Cli operations
+  /// Starts the interactive Cli and records user flags and inputs
   late final Cli cli;
 
   /// Starts the app
@@ -65,44 +67,34 @@ class App {
         fs.exitApp(0);
       }
 
-      String? outputPath = cli.outputPath;
-      if (outputPath != null) {
-        if (fs.isFile(outputPath)) {
-          throw IsAFileException(outputPath);
-        }
-
-        final normalizedRoot = p.normalize(fs.projectRoot);
-        final resolvedOutput =
-            p.isAbsolute(outputPath)
-                ? p.normalize(outputPath)
-                : p.normalize(p.join(normalizedRoot, outputPath));
-        if (!p.isWithin(normalizedRoot, resolvedOutput)) {
-          throw NotRelativeToProjectRootException(outputPath);
-        }
-
-        if (!fs.directoryExists(outputPath)) {
-          fs.createDir(outputPath);
-        }
-        outputPath = p.relative(resolvedOutput, from: normalizedRoot);
-        fs.createDir(outputPath);
-        cli.outputPath = outputPath;
+      AssetPath? outputPath = cli.outputPath;
+      if (outputPath != null && fs.isFile(outputPath.absolute)) {
+        throw IsAFileException(outputPath.relative);
       }
 
-      String? ffmpegPath = cli.ffmpegPath;
+      AssetPath? ffmpegPath = cli.ffmpegPath;
       if (ffmpegPath != null && fs.isLinux) {
-        String? ffmpeg;
-        if (fs.isDirectory(ffmpegPath)) {
-          final files = fs.getFilesRecursivelyRelative(ffmpegPath);
-          ffmpeg = files.firstWhere(
+        AssetPath? ffmpeg;
+        if (fs.isDirectory(ffmpegPath.absolute)) {
+          final files = fs.getFilesRecursivelyRelative(ffmpegPath.absolute);
+          final ffPath = files.firstWhere(
             (e) => p.basename(e) == 'ffmpeg',
             orElse: () => '',
           );
-        } else if (fs.isFile(ffmpegPath) &&
-            p.basename(ffmpegPath) == 'ffmpeg') {
+          ffmpeg =
+              ffPath.isEmpty
+                  ? AssetPath.empty()
+                  : AssetPath(
+                    projectRoot: fs.projectRoot,
+                    relative: ffPath,
+                    skipRelativeCheck: true,
+                  );
+        } else if (fs.isFile(ffmpegPath.absolute) &&
+            p.basename(ffmpegPath.absolute) == 'ffmpeg') {
           ffmpeg = ffmpegPath;
         }
 
-        if (ffmpeg == null || ffmpeg.isEmpty) {
+        if (ffmpeg == null || ffmpeg == AssetPath.empty()) {
           throw InvalidFfmpegPathException(null);
         }
         cli.ffmpegPath = ffmpeg;
@@ -111,7 +103,7 @@ class App {
       final bool isSingleFileRun =
           cliMode == CliMode.compressFile ||
           (cliMode == CliMode.dryRun && cli.singleFile != null);
-      final Set<String> allAssets;
+      final Set<AssetPath> allAssets;
       if (isSingleFileRun) {
         // A single file does not need the whole project scanned.
         allAssets = {};
@@ -142,7 +134,8 @@ class App {
             ).init(),
       );
 
-      final mediaAssets = allAssets.where(AssetUtils.isMedia).toSet();
+      final mediaAssets =
+          allAssets.where((e) => AssetUtils.isMedia(e.absolute)).toSet();
       final assetsToCompress =
           cli.force
               ? mediaAssets

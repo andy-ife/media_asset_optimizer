@@ -2,8 +2,8 @@ import 'dart:collection';
 
 import 'package:media_asset_optimizer/src/app/asset_compressor.dart';
 import 'package:media_asset_optimizer/src/io/tui/console.dart';
+import 'package:media_asset_optimizer/src/models/asset_path.dart';
 import 'package:media_asset_optimizer/src/models/changed_asset.dart';
-import 'package:path/path.dart' as p;
 import 'package:mocktail/mocktail.dart';
 import 'package:test/test.dart';
 
@@ -14,11 +14,15 @@ import '../mocks/sample_data.dart';
 typedef CompressionWorkResult =
     ({double freedSpace, List<ChangedAsset> changedAssets});
 
+AssetPath sampleAsset(String relative) =>
+    AssetPath(projectRoot: sampleProjectRoot, relative: relative);
+
 void main() {
   group('Asset compressor', () {
     final mockFs = MockFileSystemClient();
     final mockConsole = MockConsole();
     final mockClient = MockCompressionClient();
+
     test('analysis result is empty when assets are empty', () {
       final compressor = AssetCompressor(
         allAssets: {},
@@ -51,12 +55,9 @@ void main() {
       );
       final result = compressor.analyze();
 
-      expect(result.assetsForCompressionTree.values.first, isA<SplayTreeMap>());
-      expect(result.assetsForCompressionTree.values.first.length, 3); // 3 dirs
-      expect(
-        result.assetsForCompressionTree.values.first.keys.first,
-        'android',
-      );
+      expect(result.assetsForCompressionTree, isA<SplayTreeMap>());
+      expect(result.assetsForCompressionTree.length, 3); // 3 dirs
+      expect(result.assetsForCompressionTree.keys.first, 'android');
     });
 
     test('analysis gets initial size of files', () {
@@ -80,7 +81,7 @@ void main() {
     });
 
     group('analyzeFile', () {
-      final assetPath = p.join('assets', 'logo.png');
+      final assetPath = sampleAsset('assets/logo.png');
 
       test('analyzes one file without compressing it', () {
         final client = MockCompressionClient();
@@ -106,7 +107,7 @@ void main() {
     });
 
     group('compressFile', () {
-      final assetPath = p.join('assets', 'logo.png');
+      final assetPath = sampleAsset('assets/logo.png');
 
       test('compresses a media file and reports the freed space', () async {
         final fs = MockFileSystemClient();
@@ -135,9 +136,7 @@ void main() {
         expect(result.potentiallySavedSpace.ceil(), 10);
         expect(result.spaceOfMediaAssetsAfterCompress, 70);
         expect(compressor.result, same(result));
-        verify(
-          () => client.compressMedia(p.join('rootProj', assetPath)),
-        ).called(1);
+        verify(() => client.compressMedia(assetPath)).called(1);
         verify(
           () => console.printSuccess(any(that: contains('You have freed up'))),
         ).called(1);
@@ -172,10 +171,10 @@ void main() {
     });
 
     group('compressMultiple', () {
-      const assets = {
-        'assets/logo.png',
-        'assets/theme.mp3',
-        'videos/intro.mp4',
+      final assets = {
+        sampleAsset('assets/logo.png'),
+        sampleAsset('assets/theme.mp3'),
+        sampleAsset('videos/intro.mp4'),
       };
 
       setUp(() {
@@ -235,9 +234,7 @@ void main() {
         expect(analyzed.hasCompressed, isTrue);
         expect(analyzed.spaceOfMediaAssetsAfterCompress, 90 * assets.length);
         for (final asset in assets) {
-          verify(
-            () => client.compressMedia(p.join('rootProj', asset)),
-          ).called(1);
+          verify(() => client.compressMedia(asset)).called(1);
         }
       });
 
@@ -297,15 +294,9 @@ void main() {
 
         expect(result!.assetsForCompression, [orderedAssets[1]]);
         expect(result.hasCompressed, isTrue);
-        verify(
-          () => client.compressMedia(p.join('rootProj', orderedAssets[1])),
-        ).called(1);
-        verifyNever(
-          () => client.compressMedia(p.join('rootProj', orderedAssets[0])),
-        );
-        verifyNever(
-          () => client.compressMedia(p.join('rootProj', orderedAssets[2])),
-        );
+        verify(() => client.compressMedia(orderedAssets[1])).called(1);
+        verifyNever(() => client.compressMedia(orderedAssets[0]));
+        verifyNever(() => client.compressMedia(orderedAssets[2]));
       });
 
       test(
@@ -354,7 +345,15 @@ void main() {
         when(() => fs.lengthSync(any())).thenReturn(100);
         when(() => client.compressMedia(any())).thenReturn(10);
         when(
-          () => client.compressMedia(any(that: contains('theme.mp3'))),
+          () => client.compressMedia(
+            any(
+              that: isA<AssetPath>().having(
+                (e) => e.relative,
+                'relative',
+                contains('theme.mp3'),
+              ),
+            ),
+          ),
         ).thenThrow(Exception('transcoder failed'));
         when(() => console.read()).thenReturn('y');
         stubPrintLoading<CompressionWorkResult>(console);
@@ -377,9 +376,7 @@ void main() {
           () => console.printError(any(that: contains('Error compressing'))),
         ).called(1);
         for (final asset in orderedAssets) {
-          verify(
-            () => client.compressMedia(p.join('rootProj', asset)),
-          ).called(1);
+          verify(() => client.compressMedia(asset)).called(1);
         }
       });
 
@@ -387,7 +384,7 @@ void main() {
         final fs = MockFileSystemClient();
         final console = MockConsole();
         final client = MockCompressionClient();
-        const skippedAsset = 'assets/theme.mp3';
+        final skippedAsset = sampleAsset('assets/theme.mp3');
         final assetsToCompress =
             assets.where((e) => e != skippedAsset).toList();
         when(() => fs.lengthSync(any())).thenReturn(100);
@@ -410,16 +407,12 @@ void main() {
         expect(analyzed.skippedAssets, [skippedAsset]);
         expect(analyzed.assetsForCompression, assetsToCompress);
         expect(
-          result!.assetsCompressedSuccessfully.map((e) => e.path),
-          assetsToCompress,
+          result!.assetsCompressedSuccessfully.map((e) => e.relativePath),
+          assetsToCompress.map((e) => e.relative),
         );
-        verifyNever(
-          () => client.compressMedia(p.join('rootProj', skippedAsset)),
-        );
+        verifyNever(() => client.compressMedia(skippedAsset));
         for (final asset in assetsToCompress) {
-          verify(
-            () => client.compressMedia(p.join('rootProj', asset)),
-          ).called(1);
+          verify(() => client.compressMedia(asset)).called(1);
         }
       });
 
@@ -427,7 +420,7 @@ void main() {
         final fs = MockFileSystemClient();
         final console = MockConsole();
         final client = MockCompressionClient();
-        const ignoredAsset = 'ignored/unused.mp4';
+        final ignoredAsset = sampleAsset('ignored/unused.mp4');
         final allAssets = {...assets, ignoredAsset};
         final assetsToCompress = assets.toList();
         when(() => fs.lengthSync(any())).thenReturn(100);
@@ -450,16 +443,12 @@ void main() {
         expect(analyzed.allMediaAssets, allAssets);
         expect(result!.assetsForCompression, assetsToCompress);
         expect(
-          result.assetsCompressedSuccessfully.map((e) => e.path),
-          assetsToCompress,
+          result.assetsCompressedSuccessfully.map((e) => e.relativePath),
+          assetsToCompress.map((e) => e.relative),
         );
-        verifyNever(
-          () => client.compressMedia(p.join('rootProj', ignoredAsset)),
-        );
+        verifyNever(() => client.compressMedia(ignoredAsset));
         for (final asset in assetsToCompress) {
-          verify(
-            () => client.compressMedia(p.join('rootProj', asset)),
-          ).called(1);
+          verify(() => client.compressMedia(asset)).called(1);
         }
       });
     });

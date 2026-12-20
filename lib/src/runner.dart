@@ -2,6 +2,7 @@ import 'package:media_asset_optimizer/src/app/analysis_printer.dart';
 import 'package:media_asset_optimizer/src/app/asset_changelog_manager.dart';
 import 'package:media_asset_optimizer/src/app/asset_compressor.dart';
 import 'package:media_asset_optimizer/src/app/cli.dart';
+import 'package:media_asset_optimizer/src/models/asset_path.dart';
 import 'package:media_asset_optimizer/src/models/compression_result.dart';
 
 /// Orchestrates the workflow between different app components
@@ -21,7 +22,7 @@ class Runner {
   final CliMode cliMode;
 
   /// Asset to compress when [cliMode] is [CliMode.compressFile].
-  final String? singleFile;
+  final AssetPath? singleFile;
 
   /// The [AssetCompressor] that handles the actual file compression
   final AssetCompressor compressor;
@@ -52,11 +53,10 @@ class Runner {
         }
       case CliMode.compressFile:
         {
-          final assetPath = singleFile;
-          if (assetPath == null) {
+          if (singleFile == null) {
             break;
           }
-          final result = await compressor.compressFile(assetPath);
+          final result = await compressor.compressFile(singleFile!);
           if (result != null && result.hasCompressed) {
             changelogManager.updateChangelog(result);
             printer.printWorkSummary(result);

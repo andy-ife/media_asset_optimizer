@@ -1,3 +1,4 @@
+import 'package:media_asset_optimizer/src/models/asset_path.dart';
 import 'package:path/path.dart' as p;
 
 enum AssetType { image, video, audio, unkown }
@@ -37,11 +38,11 @@ class AssetUtils {
   ];
 
   static bool isImage(String path) =>
-      imageExtensions.contains(p.extension(path, 2));
+      imageExtensions.contains(p.extension(path, 2).toLowerCase());
   static bool isVideo(String path) =>
-      videoExtensions.contains(p.extension(path, 2));
+      videoExtensions.contains(p.extension(path, 2).toLowerCase());
   static bool isAudio(String path) =>
-      audioExtensions.contains(p.extension(path, 2));
+      audioExtensions.contains(p.extension(path, 2).toLowerCase());
   static bool isMedia(String path) =>
       isImage(path) || isVideo(path) || isAudio(path);
 
@@ -54,23 +55,19 @@ class AssetUtils {
           ? AssetType.audio
           : AssetType.unkown;
 
-  static String getResolvedOutputPath(
+  static AssetPath getResolvedOutputPath(
     String projectRoot,
-    String? outputDir,
-    String assetRelativePath, {
-    bool relative = false,
-  }) {
+    AssetPath? outputDir,
+    AssetPath assetPath,
+  ) {
     if (outputDir == null) {
-      return assetRelativePath;
+      return assetPath;
     }
-    final relativePath =
-        p.isAbsolute(assetRelativePath)
-            ? p.relative(assetRelativePath, from: projectRoot)
-            : assetRelativePath;
-
-    final fullAssetPath = p.join(outputDir, relativePath);
-    return !relative
-        ? fullAssetPath
-        : p.relative(fullAssetPath, from: projectRoot);
+    final fullAssetPath = p.join(outputDir.absolute, assetPath.relative);
+    return AssetPath(
+      absolute: fullAssetPath,
+      relative: p.relative(fullAssetPath, from: projectRoot),
+      projectRoot: projectRoot,
+    );
   }
 }

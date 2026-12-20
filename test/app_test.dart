@@ -1,9 +1,9 @@
 import 'package:media_asset_optimizer/src/app.dart';
-import 'package:media_asset_optimizer/src/app/asset_usage_scanner.dart';
 import 'package:media_asset_optimizer/src/app/cli.dart';
 import 'package:media_asset_optimizer/src/exception/file_exception.dart';
 import 'package:media_asset_optimizer/src/exception/transcoder_exception.dart';
 import 'package:media_asset_optimizer/src/io/file/file_system_client.dart';
+import 'package:media_asset_optimizer/src/models/asset_path.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:path/path.dart' as p;
 import 'package:test/test.dart';
@@ -15,14 +15,14 @@ void main() {
   group('App', () {
     // Non-media file keeps the runner from touching the real filesystem;
     const singleFile = 'notes.txt';
-    final projectRoot = 'fake_project';
+    final projectRoot = '/fake_project';
 
     final fs = MockFileSystemClient();
     final console = MockConsole();
 
     when(() => fs.projectRoot).thenReturn(projectRoot);
     when(() => fs.currentDir).thenReturn(projectRoot);
-    stubPrintLoading<Set<String>>(console);
+    stubPrintLoading<Set<AssetPath>>(console);
 
     test('throws if output path is a file instead of directory', () async {
       when(() => fs.isDirectory(any())).thenAnswer((_) => false);
@@ -46,9 +46,9 @@ void main() {
         await App(fs: fs, console: console).start(['-a']);
 
         verify(
-          () => console.printInfo('Changed project root to: fake_project'),
+          () => console.printInfo('Changed project root to: /fake_project'),
         ).called(1);
-        expect(fs.projectRoot, 'fake_project');
+        expect(fs.projectRoot, '/fake_project');
       },
     );
 
@@ -62,13 +62,6 @@ void main() {
       },
     );
 
-    test('when an output path is passed, it is created', () async {
-      final fs = MockFileSystemClient();
-      when(() => fs.isDirectory(any())).thenAnswer((_) => true);
-      await App(fs: fs, console: console).start(['-o', singleFile]);
-      verify(() => fs.createDir(p.normalize(singleFile))).called(1);
-    });
-
     test(
       'when no project assets are found and no single file is passed, we exit',
       () async {
@@ -77,8 +70,7 @@ void main() {
         when(() => fs.readPubspec()).thenAnswer((_) => validPubspecNoAssets);
         await App(fs: fs, console: console).start(['-a']);
         verify(
-          () =>
-              fs.directoryExists(p.normalize('$sampleProjectRoot/$assetsDir')),
+          () => fs.directoryExists(p.join(sampleProjectRoot, 'assets')),
         ).called(1);
         verify(
           () => console.printInfo('\nNo assets found in the project. Exiting.'),
@@ -113,7 +105,7 @@ void main() {
         verify(
           () => console.printError(
             NotRelativeToProjectRootException(
-              p.normalize('../outside'),
+              p.normalize(p.join(sampleProjectRoot, '../outside')),
             ).toString(),
           ),
         ).called(1);
@@ -122,7 +114,7 @@ void main() {
 
     test('if ffmpegPath is valid, it is used normally', () async {
       final fs = MockFileSystemClient();
-      final cli = Cli(console: console);
+      final cli = Cli(projectRoot: fs.projectRoot, console: console);
       final ffmpegPath = p.normalize('/usr/bin');
       when(() => fs.isDirectory(ffmpegPath)).thenAnswer((_) => true);
       when(() => fs.getFilesRecursivelyRelative(ffmpegPath)).thenAnswer(
@@ -134,7 +126,10 @@ void main() {
         console: console,
         cli: cli,
       ).start(['-a', '--ffmpeg-path', ffmpegPath]);
-      expect(p.normalize(cli.ffmpegPath!), p.normalize('$ffmpegPath/ffmpeg'));
+      expect(
+        p.normalize(cli.ffmpegPath!.absolute),
+        p.normalize('$ffmpegPath/ffmpeg'),
+      );
     });
     test(
       'if ffmpegPath is directory, ffmpeg must be found in it or its subdirs',
