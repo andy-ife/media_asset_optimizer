@@ -88,7 +88,7 @@ class ChangedAsset {
   }) {
     return ChangedAsset(
       name: name ?? this.name,
-      relativePath: path ?? this.relativePath,
+      relativePath: path ?? relativePath,
       outputPath: outputPath == null ? this.outputPath : outputPath(),
       fileHashChanged: fileHashChanged ?? this.fileHashChanged,
       fileSizeChanged: fileSizeChanged ?? this.fileSizeChanged,
