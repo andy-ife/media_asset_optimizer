@@ -74,6 +74,13 @@ class Session {
     return this;
   }
 
+  @override
+  String toString() =>
+      'Session(command: $command, args: $args, bundleSize: $bundleSize, '
+      'startedAt: $startedAt, endedAt: $endedAt, '
+      'totalFilesCompressed: $totalFilesCompressed, force: $force, '
+      'mode: $mode, outputPaths: $outputPaths)';
+
   Map<String, dynamic> toJson() {
     return {
       'media_asset_optimizer_version': mediaAssetOptimizerVersion,

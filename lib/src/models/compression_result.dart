@@ -60,4 +60,17 @@ class CompressionResult {
 
   /// Whether compression has been performed
   bool hasCompressed;
+
+  @override
+  String toString() =>
+      'CompressionResult(allMediaAssets: $allMediaAssets, '
+      'assetsForCompression: $assetsForCompression, '
+      'assetsCompressedSuccessfully: $assetsCompressedSuccessfully, '
+      'skippedAssets: $skippedAssets, assetsToIgnore: $assetsToIgnore, '
+      'assetsForCompressionTree: $assetsForCompressionTree, '
+      'spaceOfMediaAssetsBeforeCompress: $spaceOfMediaAssetsBeforeCompress, '
+      'potentiallySavedSpace: $potentiallySavedSpace, '
+      'spaceOfMediaAssetsAfterCompress: $spaceOfMediaAssetsAfterCompress, '
+      'quality: $quality, outputPath: $outputPath, '
+      'hasAnalyzed: $hasAnalyzed, hasCompressed: $hasCompressed)';
 }

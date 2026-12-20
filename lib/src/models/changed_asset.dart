@@ -73,6 +73,13 @@ class ChangedAsset {
     compressionQuality: null,
   );
 
+  @override
+  String toString() =>
+      'ChangedAsset(name: $name, relativePath: $relativePath, '
+      'outputPath: $outputPath, fileHashChanged: $fileHashChanged, '
+      'fileSizeChanged: $fileSizeChanged, modifiedAt: $modifiedAt, '
+      'compressionQuality: $compressionQuality)';
+
   /// Creates a copy with the provided values replacing the current values.
   ///
   /// Nullable fields use callbacks so they can be explicitly cleared by

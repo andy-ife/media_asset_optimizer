@@ -114,6 +114,9 @@ class AssetPath {
   }
 
   @override
+  String toString() => 'AssetPath(absolute: $absolute, relative: $relative)';
+
+  @override
   bool operator ==(Object other) {
     return identical(this, other) ||
         other is AssetPath &&

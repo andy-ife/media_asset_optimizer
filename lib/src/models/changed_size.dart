@@ -13,6 +13,9 @@ class ChangedSize {
     return ChangedSize(before: json['before'], after: json['after']);
   }
 
+  @override
+  String toString() => 'ChangedSize(before: $before, after: $after)';
+
   /// Creates a copy with the provided values replacing the current values.
   ChangedSize copyWith({int? before, int? Function()? after}) {
     return ChangedSize(
@@ -45,6 +48,9 @@ class ChangedHash {
   factory ChangedHash.fromJson(Map<String, dynamic> json) {
     return ChangedHash(before: json['before'], after: json['after']);
   }
+
+  @override
+  String toString() => 'ChangedHash(before: $before, after: $after)';
 
   /// Creates a copy with the provided values replacing the current values.
   ChangedHash copyWith({String? before, String? Function()? after}) {
