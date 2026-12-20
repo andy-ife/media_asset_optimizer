@@ -14,8 +14,6 @@ import '../mocks/sample_data.dart';
 typedef CompressionWorkResult =
     ({double freedSpace, List<ChangedAsset> changedAssets});
 
-
-
 void main() {
   group('Asset compressor', () {
     final mockFs = MockFileSystemClient();
