@@ -1,10 +1,8 @@
 import 'dart:convert';
 
+import 'package:media_asset_optimizer/media_asset_optimizer.dart';
 import 'package:media_asset_optimizer/src/app/asset_changelog_manager.dart';
 import 'package:media_asset_optimizer/src/app/cli.dart';
-import 'package:media_asset_optimizer/src/models/asset_path.dart';
-import 'package:media_asset_optimizer/src/models/changed_asset.dart';
-import 'package:media_asset_optimizer/src/models/changed_size.dart';
 import 'package:media_asset_optimizer/src/models/compression_result.dart';
 import 'package:media_asset_optimizer/src/models/session.dart';
 import 'package:mocktail/mocktail.dart';
@@ -43,8 +41,8 @@ void main() {
         name: name,
         relativePath: path,
         outputPath: outputPath,
-        fileHashChanged: ChangedHash(before: hashBefore, after: hashAfter),
-        fileSizeChanged: ChangedSize(before: sizeBefore, after: sizeAfter),
+        fileHashChanged: ChangedValue(before: hashBefore, after: hashAfter),
+        fileSizeChanged: ChangedValue(before: sizeBefore, after: sizeAfter),
         modifiedAt: modified ?? modifiedAt,
         compressionQuality: quality,
       );

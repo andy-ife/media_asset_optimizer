@@ -1,4 +1,4 @@
-import 'package:media_asset_optimizer/src/models/changed_size.dart';
+import 'package:media_asset_optimizer/media_asset_optimizer.dart';
 
 /// Represents a file that may have been formerly optimized by the application.
 ///
@@ -17,10 +17,10 @@ class ChangedAsset {
   final String? outputPath;
 
   /// File hash before and after compression
-  final ChangedHash fileHashChanged;
+  final ChangedValue<String> fileHashChanged;
 
   /// File size before and after compression
-  final ChangedSize fileSizeChanged;
+  final ChangedValue<int> fileSizeChanged;
 
   /// Last modified
   final DateTime modifiedAt;
@@ -56,8 +56,8 @@ class ChangedAsset {
       name: json['name'],
       relativePath: json['path'],
       outputPath: json['output_path'],
-      fileHashChanged: ChangedHash.fromJson(json['file_hash']),
-      fileSizeChanged: ChangedSize.fromJson(json['file_size']),
+      fileHashChanged: ChangedValue.fromJson(json['file_hash']),
+      fileSizeChanged: ChangedValue.fromJson(json['file_size']),
       modifiedAt: DateTime.parse(json['modified_at']),
       compressionQuality: json['compression_quality'],
     );
@@ -67,8 +67,8 @@ class ChangedAsset {
     name: '',
     relativePath: '',
     outputPath: null,
-    fileHashChanged: const ChangedHash(before: '', after: ''),
-    fileSizeChanged: const ChangedSize(before: 0, after: 0),
+    fileHashChanged: const ChangedValue(before: '', after: ''),
+    fileSizeChanged: const ChangedValue(before: 0, after: 0),
     modifiedAt: DateTime.fromMillisecondsSinceEpoch(0),
     compressionQuality: null,
   );
@@ -88,8 +88,8 @@ class ChangedAsset {
     String? name,
     String? path,
     String? Function()? outputPath,
-    ChangedHash? fileHashChanged,
-    ChangedSize? fileSizeChanged,
+    ChangedValue<String>? fileHashChanged,
+    ChangedValue<int>? fileSizeChanged,
     DateTime? modifiedAt,
     int? Function()? compressionQuality,
   }) {

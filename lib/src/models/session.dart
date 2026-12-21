@@ -2,7 +2,7 @@ import 'dart:io';
 import 'dart:isolate';
 
 import 'package:media_asset_optimizer/src/app/cli.dart';
-import 'package:media_asset_optimizer/src/models/changed_size.dart';
+import 'package:media_asset_optimizer/src/models/changed_value.dart';
 import 'package:path/path.dart' as p;
 
 const _packageName = 'media_asset_optimizer';
@@ -20,7 +20,7 @@ class Session {
   final List<String> args;
 
   /// Release bundle size before and after compression
-  final ChangedSize? bundleSize;
+  final ChangedValue<int>? bundleSize;
 
   /// Session start
   final DateTime startedAt;
@@ -104,7 +104,7 @@ class Session {
       bundleSize:
           json['bundle_size'] == null
               ? null
-              : ChangedSize.fromJson(json['bundle_size']),
+              : ChangedValue.fromJson(json['bundle_size']),
       startedAt: DateTime.parse(json['started_at']),
       endedAt:
           json['ended_at'] == null ? null : DateTime.parse(json['ended_at']),
@@ -126,7 +126,7 @@ class Session {
   Session copyWith({
     String? command,
     List<String>? args,
-    ChangedSize? Function()? bundleSize,
+    ChangedValue<int>? Function()? bundleSize,
     DateTime? startedAt,
     DateTime? Function()? endedAt,
     int? totalFilesCompressed,

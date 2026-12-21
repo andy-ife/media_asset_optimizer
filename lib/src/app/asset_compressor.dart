@@ -1,8 +1,6 @@
+import 'package:media_asset_optimizer/media_asset_optimizer.dart';
 import 'package:media_asset_optimizer/src/io/file/compression_client.dart';
 import 'package:media_asset_optimizer/src/io/file/file_system_client.dart';
-import 'package:media_asset_optimizer/src/models/asset_path.dart';
-import 'package:media_asset_optimizer/src/models/changed_asset.dart';
-import 'package:media_asset_optimizer/src/models/changed_size.dart';
 import 'package:media_asset_optimizer/src/models/compression_result.dart';
 import 'package:media_asset_optimizer/src/io/tui/console.dart';
 import 'package:media_asset_optimizer/src/utils/extension.dart';
@@ -97,8 +95,8 @@ class AssetCompressor {
                     asset,
                   ).relative,
               // hashing takes time so save it till we're sure of success
-              fileHashChanged: ChangedHash(before: '', after: null),
-              fileSizeChanged: ChangedSize(before: size, after: null),
+              fileHashChanged: ChangedValue(before: '', after: null),
+              fileSizeChanged: ChangedValue(before: size, after: null),
               modifiedAt: DateTime.fromMicrosecondsSinceEpoch(0),
               compressionQuality: client.quality,
             ),
@@ -212,8 +210,8 @@ class AssetCompressor {
                 asset,
               ).relative,
           // hashing takes time so save it till we're sure of success
-          fileHashChanged: ChangedHash(before: '', after: null),
-          fileSizeChanged: ChangedSize(before: size, after: null),
+          fileHashChanged: ChangedValue(before: '', after: null),
+          fileSizeChanged: ChangedValue(before: size, after: null),
           modifiedAt: DateTime.fromMicrosecondsSinceEpoch(0),
           compressionQuality: client.quality,
         ),
@@ -415,7 +413,7 @@ class AssetCompressor {
 
     changedAsset = changedAsset.copyWith(
       outputPath: () => outputPath.relative,
-      fileHashChanged: ChangedHash(
+      fileHashChanged: ChangedValue(
         before: beforeHash,
         after: fs.hash(outputFullPath),
       ),

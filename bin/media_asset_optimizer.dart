@@ -3,6 +3,7 @@ import 'package:media_asset_optimizer/src/app/cli.dart';
 import 'package:media_asset_optimizer/src/io/file/file_system_client.dart';
 import 'package:media_asset_optimizer/src/io/tui/console.dart';
 
+/// Run app
 Future<void> main(List<String> arguments) async {
   try {
     final fs = FileSystemClient();
