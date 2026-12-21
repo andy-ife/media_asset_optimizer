@@ -1,16 +1,11 @@
-# example
+### example
 
-A new Flutter project.
+The assets/ folder has two subfolders: original/ and compressed/. compressed/ contains the compressed versions of the files in original/.
 
-## Getting Started
+When run, the sample app displays a side-by-side comparison of matching assets from these folders to show the difference in quality. The assets should have matching names in both folders e.g assets/original/logo.png and assets/compressed/logo.png.
 
-This project is a starting point for a Flutter application.
+You can play around with these files and use media_asset_optimizer to try different quality settings. Remember to specify the output folder as `assets/compressed`. For example:
 
-A few resources to get you started if this is your first Flutter project:
-
-- [Lab: Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Cookbook: Useful Flutter samples](https://docs.flutter.dev/cookbook)
-
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+```sh
+dart run media_asset_optimizer -o assets/compressed -a -q 60  # Try different -q (--quality) values 
+```
