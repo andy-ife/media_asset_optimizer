@@ -1,20 +1,27 @@
+import 'package:example/tab_view.dart';
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
+import 'package:media_kit/media_kit.dart';
 
 void main() {
-  runApp(const MyApp());
+  WidgetsFlutterBinding.ensureInitialized();
+  MediaKit.ensureInitialized();
+
+  runApp(const ExampleApp());
 }
 
-class MyApp extends StatelessWidget {
-  const MyApp({super.key});
+class ExampleApp extends StatelessWidget {
+  const ExampleApp({super.key});
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(
-      title: 'Flutter Demo',
-      theme: ThemeData(
-        colorScheme: ColorScheme.fromSeed(seedColor: Colors.blueGrey),
+    return CupertinoApp(
+      title: 'media_asset_optimizer example',
+      theme: CupertinoThemeData(
+        primaryColor: Colors.blueGrey[700],
+        primaryContrastingColor: Colors.white,
       ),
-      home: Placeholder(),
+      home: TabView(),
     );
   }
 }

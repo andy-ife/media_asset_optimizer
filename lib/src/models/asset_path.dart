@@ -180,6 +180,8 @@ class AssetPath {
       projectRoot: _projectRoot,
     );
   }
+
+  static String extension(path) => p.extension(path);
 }
 
 String _normalizePath(String path) {
