@@ -29,3 +29,7 @@ doc/api/
 
 # Internal template app used for testing with real media
 test_app/
+
+# Flutter plugins
+.flutter-plugins
+.flutter-plugins-dependencies

@@ -1,6 +1,6 @@
 ### example
 
-The assets/ folder has two subfolders: original/ and compressed/. compressed/ contains the compressed versions of the files in original/.
+The assets/ folder has two subfolders: original/ and compressed/.
 
 When run, the sample app displays a side-by-side comparison of matching assets from these folders to show the difference in quality. The assets should have matching names in both folders e.g assets/original/logo.png and assets/compressed/logo.png.
 
