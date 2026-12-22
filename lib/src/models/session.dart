@@ -31,15 +31,15 @@ class Session {
   /// How many files were compressed in the session
   final int totalFilesCompressed;
 
-  /// Whether the app was run in `force` mode
+  /// Whether this session was run in `force` mode
   ///
-  /// Force mode makes the app ignore media_log.json, and compress everything
+  /// Force mode makes the app ignore media_log.json, and compress everything (except previous output dirs)
   final bool force;
 
   /// Cli mode for the session
   final CliMode mode;
 
-  /// List of output paths for past and current sessions
+  /// List of relative output paths for past and current sessions
   ///
   /// Contents of these folders are ignored unless the --force flag is used
   List<String> outputPaths;

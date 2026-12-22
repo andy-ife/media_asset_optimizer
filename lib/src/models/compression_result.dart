@@ -18,6 +18,7 @@ class CompressionResult {
     required this.outputPath,
     required this.hasAnalyzed,
     required this.hasCompressed,
+    required this.force,
   });
 
   /// All assets in the project including non-media assets
@@ -61,6 +62,11 @@ class CompressionResult {
   /// Whether compression has been performed
   bool hasCompressed;
 
+  /// Whether the JUST COMPLETED SESSION was run in `force` mode
+  ///
+  /// Force mode makes the app ignore media_log.json, and compress everything (except previous output dirs)
+  final bool force;
+
   @override
   String toString() =>
       'CompressionResult(allMediaAssets: $allMediaAssets, '
@@ -72,5 +78,6 @@ class CompressionResult {
       'potentiallySavedSpace: $potentiallySavedSpace, '
       'spaceOfMediaAssetsAfterCompress: $spaceOfMediaAssetsAfterCompress, '
       'quality: $quality, outputPath: $outputPath, '
-      'hasAnalyzed: $hasAnalyzed, hasCompressed: $hasCompressed)';
+      'hasAnalyzed: $hasAnalyzed, hasCompressed: $hasCompressed, '
+      'force: $force )';
 }

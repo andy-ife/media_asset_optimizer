@@ -89,7 +89,10 @@ class AssetChangelogManager {
       outputPaths:
           result.outputPath == null
               ? null
-              : [...session.outputPaths, result.outputPath!.relative],
+              : {
+                ...session.outputPaths,
+                result.outputPath!.relative,
+              }.toList(), // Set first to prevent dups
     );
 
     final changelogJson =
@@ -109,49 +112,56 @@ class AssetChangelogManager {
   /// Returns a set of assets that are cleared for compression
   /// (i.e they haven't been compressed before, or some metadata about them changed and now allows recompression)
   Set<AssetPath> getUntrackedAssetsForCompression(Set<AssetPath> allAssets) {
-    if (session.force || _changelogAssets.isEmpty) {
-      return allAssets;
-    }
-
     final result = <AssetPath>{};
 
-    for (var asset in allAssets) {
-      try {
-        // first check for name and path
-        final changedAssetByPath = _getChangedAssetOfMatchingNameAndPath(asset);
-
-        if (changedAssetByPath == null) {
-          // check hashes
-          final changedAssetByHash = _getChangedAssetOfMatchingHash(
-            asset.absolute,
+    // Only filter the assets if we're not in force mode, and changelog actually has assets to filter against.
+    if (!session.force && _changelogAssets.isNotEmpty) {
+      for (var asset in allAssets) {
+        try {
+          // first check for name and path
+          final changedAssetByPath = _getChangedAssetOfMatchingNameAndPath(
+            asset,
           );
-          if (changedAssetByHash == null) {
-            result.add(asset);
-          }
-          continue;
-        } else {
-          // check for size and modified_at
-          if (_assetSizeAndModifiedAtAreUnchanged(changedAssetByPath, asset)) {
-            continue;
-          } else {
-            // last resort: check hash
-            final curHash = fs.hash(asset.absolute);
-            if (curHash != changedAssetByPath.fileHashChanged.before &&
-                curHash != changedAssetByPath.fileHashChanged.after) {
+
+          if (changedAssetByPath == null) {
+            // check hashes
+            final changedAssetByHash = _getChangedAssetOfMatchingHash(
+              asset.absolute,
+            );
+            if (changedAssetByHash == null) {
               result.add(asset);
             }
+            continue;
+          } else {
+            // check for size and modified_at
+            if (_assetSizeAndModifiedAtAreUnchanged(
+              changedAssetByPath,
+              asset,
+            )) {
+              continue;
+            } else {
+              // last resort: check hash
+              final curHash = fs.hash(asset.absolute);
+              if (curHash != changedAssetByPath.fileHashChanged.before &&
+                  curHash != changedAssetByPath.fileHashChanged.after) {
+                result.add(asset);
+              }
+            }
           }
+        } catch (e) {
+          console.printError(
+            'Error reading file hash for $asset: ${e.toString()}',
+          );
+          console.printError('Skipping...');
+          continue;
         }
-      } catch (e) {
-        console.printError(
-          'Error reading file hash for $asset: ${e.toString()}',
-        );
-        console.printError('Skipping...');
-        continue;
       }
+    } else {
+      result.addAll(allAssets);
     }
 
-    // Exclude assets that are located in output directories from previous runs
+    // Exclude assets that are located in output directories from previous runs.
+    // This is done even in --force mode or when changelog list is empty.
     final previousOutputDirs = session.outputPaths
         .where((dir) => dir.isNotEmpty && dir != '.')
         .map((dir) => AssetPath(projectRoot: fs.projectRoot, relative: dir))

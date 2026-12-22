@@ -12,4 +12,5 @@
 
 ## 1.0.2
 - Added example app
+- Content of output directories is now always ignored
 - Improved analysis and media_log.json description

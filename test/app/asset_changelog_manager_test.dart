@@ -101,6 +101,7 @@ void main() {
         outputPath: outputPath == null ? null : assetPath(outputPath),
         hasAnalyzed: true,
         hasCompressed: hasCompressed,
+        force: false,
       );
     }
 

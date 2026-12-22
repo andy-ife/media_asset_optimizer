@@ -127,17 +127,15 @@ class App {
               startedAt: DateTime.now(),
               endedAt: null,
               totalFilesCompressed: 0,
-              outputPaths: [],
+              outputPaths: outputPath == null ? [] : [outputPath.relative],
               force: cli.force,
               mode: cliMode,
             ).init(),
       );
 
       final mediaAssets = allAssets.where((e) => e.isMedia()).toSet();
-      final assetsToCompress =
-          cli.force
-              ? mediaAssets
-              : changelogManager.getUntrackedAssetsForCompression(mediaAssets);
+      final assetsToCompress = changelogManager
+          .getUntrackedAssetsForCompression(mediaAssets);
       final skippedAssets = mediaAssets.difference(assetsToCompress).toList();
 
       // Start
@@ -150,6 +148,7 @@ class App {
           skippedAssets: skippedAssets,
           fs: fs,
           console: console,
+          force: cli.force,
           client:
               await CompressionClient(
                 fs: fs,

@@ -24,6 +24,7 @@ class AssetCompressor {
     required this.skippedAssets,
     required this.fs,
     required this.client,
+    bool force = false,
     Console? console,
   }) : console = console ?? Console(),
        assert(
@@ -33,7 +34,8 @@ class AssetCompressor {
        assert(
          client.initialized,
          'CompressionClient() must be initialized asynchronously using CompressionClient.init()',
-       );
+       ),
+       _force = force;
 
   /// Set of all assets including non-media
   final Set<AssetPath> allAssets;
@@ -41,7 +43,7 @@ class AssetCompressor {
   /// List of assets marked for compression (media + non-skipped + non-ignored)
   final List<AssetPath> assetsToCompress;
 
-  /// List of previously compressed assets from the changelog file that should be skipped
+  /// List of previously compressed assets from the changelog file and output dirs that should be skipped
   final List<AssetPath> skippedAssets;
 
   /// Core compression engine that supports images, video, and audio across formats and platforms
@@ -49,6 +51,9 @@ class AssetCompressor {
 
   final FileSystemClient fs;
   final Console console;
+
+  /// Whether the app was run in [force] mode
+  late final bool _force;
 
   CompressionResult? _result;
 
@@ -124,6 +129,7 @@ class AssetCompressor {
           (spaceofMediaAssetsBeforeCompress * (1 - quality / 100)) / 2,
       hasAnalyzed: true,
       hasCompressed: false,
+      force: _force,
     );
     return _result!;
   }
@@ -223,6 +229,7 @@ class AssetCompressor {
       outputPath: client.outputPath,
       hasAnalyzed: true,
       hasCompressed: false,
+      force: _force,
     );
     _result = result;
     return (asset: asset, size: size, result: result);

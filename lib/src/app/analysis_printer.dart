@@ -52,7 +52,7 @@ class AnalysisPrinter {
 
     if (totalSkippedAssets != null) {
       console.printInfo(
-        '• Skipped assets (previously compressed): $totalSkippedAssets',
+        '• Skipped assets (${result.force ? 'previous output directories' : 'previously compressed and output directories'}): $totalSkippedAssets',
       );
     }
 
@@ -101,7 +101,7 @@ class AnalysisPrinter {
       );
       if (totalSkippedAssets != null) {
         console.printInfo(
-          '• Skipped assets (previously compressed): $totalSkippedAssets',
+          '• Skipped assets (${result.force ? 'previous output directories' : 'previously compressed and output directories'}): $totalSkippedAssets',
         );
       }
       console.printInfo(
@@ -119,26 +119,25 @@ class AnalysisPrinter {
   }
 
   /// Summarizes work done after a successful session
-  void printWorkSummary(CompressionResult? compressResult) {
+  void printWorkSummary(CompressionResult? result) {
     final hasCompressed =
-        compressResult != null &&
-        compressResult.hasCompressed &&
-        compressResult.spaceOfMediaAssetsAfterCompress != null;
+        result != null &&
+        result.hasCompressed &&
+        result.spaceOfMediaAssetsAfterCompress != null;
 
     if (hasCompressed) {
       console.printSuccess(
-        "\nSpace taken by media assets before: ${compressResult.spaceOfMediaAssetsBeforeCompress.to1dp.toStorageString()}",
+        "\nSpace taken by media assets before: ${result.spaceOfMediaAssetsBeforeCompress.to1dp.toStorageString()}",
       );
       console.printSuccess(
-        'After compression: ${compressResult.spaceOfMediaAssetsAfterCompress!.to1dp.toStorageString()}',
+        'After compression: ${result.spaceOfMediaAssetsAfterCompress!.to1dp.toStorageString()}',
       );
       console.printSuccess(
-        'Saved: ${(compressResult.spaceOfMediaAssetsBeforeCompress - compressResult.spaceOfMediaAssetsAfterCompress!).to1dp.toStorageString()}',
+        'Saved: ${(result.spaceOfMediaAssetsBeforeCompress - result.spaceOfMediaAssetsAfterCompress!).to1dp.toStorageString()}',
       );
-      if (compressResult.skippedAssets != null &&
-          compressResult.skippedAssets!.isNotEmpty) {
+      if (result.skippedAssets != null && result.skippedAssets!.isNotEmpty) {
         console.printWarning(
-          '\n${compressResult.skippedAssets!.length} previously compressed assets were skipped (Check media_log.json for details).\nYou can override this behaviour and force the tool to compress all assets using --force',
+          '\n${result.skippedAssets!.length} ${result.force ? 'assets from output directories' : 'previously compressed assets'} were skipped (Check media_log.json for details).${result.force ? '' : '\nYou can override this behaviour and force the tool to compress all assets using --force'}',
         );
       }
     }
