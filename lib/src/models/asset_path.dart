@@ -1,6 +1,22 @@
 import 'package:media_asset_optimizer/src/exception/file_exception.dart';
 import 'package:path/path.dart' as p;
 
+enum AssetType { image, video, audio, unkown }
+
+const imageExtensions = [
+  '.jpg',
+  '.jpeg',
+  '.png',
+  '.gif',
+  '.webp',
+  '.tif',
+  '.tiff',
+  '.bmp',
+  '.ico',
+];
+const videoExtensions = ['.mp4', '.m4v', '.mov', '.3gp', '.3g2', '.webm'];
+const audioExtensions = ['.m4a', '.mp3', '.ogg', '.opus', '.wav', '.aac'];
+
 /// Represents the path to a project Asset.
 ///
 /// This can be any kind of folder or file. `Asset` is our domain name.
@@ -126,6 +142,44 @@ class AssetPath {
 
   @override
   int get hashCode => Object.hash(absolute, relative);
+
+  static List<String> get allExtensions =>
+      imageExtensions + videoExtensions + audioExtensions;
+
+  bool isImage() =>
+      imageExtensions.contains(p.extension(absolute, 2).toLowerCase());
+  bool isVideo() =>
+      videoExtensions.contains(p.extension(absolute, 2).toLowerCase());
+  bool isAudio() =>
+      audioExtensions.contains(p.extension(absolute, 2).toLowerCase());
+  bool isMedia() => isImage() || isVideo() || isAudio();
+
+  AssetType getAssetType() =>
+      isImage()
+          ? AssetType.image
+          : isVideo()
+          ? AssetType.video
+          : isAudio()
+          ? AssetType.audio
+          : AssetType.unkown;
+
+  /// Builds the final output file path using the output directory [outputDir].
+  ///
+  /// [relative] is simply appended to [outputDir]. e.g:
+  /// - input = assets/logo.png
+  /// - outputDir = assets/compressed
+  /// - outputPath = assets/compressed/assets/logo.png
+  AssetPath getResolvedOutputPath(AssetPath? outputDir) {
+    if (outputDir == null) {
+      return this;
+    }
+    final fullAssetPath = p.join(outputDir.absolute, relative);
+    return AssetPath(
+      absolute: fullAssetPath,
+      relative: p.relative(fullAssetPath, from: _projectRoot),
+      projectRoot: _projectRoot,
+    );
+  }
 }
 
 String _normalizePath(String path) {

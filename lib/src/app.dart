@@ -11,7 +11,6 @@ import 'package:media_asset_optimizer/src/runner.dart';
 import 'package:media_asset_optimizer/src/io/file/file_system_client.dart';
 import 'package:media_asset_optimizer/src/app/cli.dart';
 import 'package:media_asset_optimizer/src/io/tui/console.dart';
-import 'package:media_asset_optimizer/src/utils/asset_utils.dart';
 import 'package:path/path.dart' as p;
 
 /// Starts the application process.
@@ -134,8 +133,7 @@ class App {
             ).init(),
       );
 
-      final mediaAssets =
-          allAssets.where((e) => AssetUtils.isMedia(e.absolute)).toSet();
+      final mediaAssets = allAssets.where((e) => e.isMedia()).toSet();
       final assetsToCompress =
           cli.force
               ? mediaAssets

@@ -1,6 +1,6 @@
+import 'package:media_asset_optimizer/media_asset_optimizer.dart';
 import 'package:media_asset_optimizer/src/io/file/file_system_client.dart';
 import 'package:media_asset_optimizer/src/exception/file_exception.dart';
-import 'package:media_asset_optimizer/src/utils/asset_utils.dart';
 
 sealed class TranscoderException implements Exception {
   final int? osCode;
@@ -78,7 +78,7 @@ class UnsupportedImageFormatException extends TranscoderException {
 
   @override
   String toString() =>
-      'Unsupported output container. Use one of ${AssetUtils.imageExtensions.join(',')}';
+      'Unsupported output container. Use one of ${imageExtensions.join(',')}';
 }
 
 class InvalidImageFormatException extends TranscoderException {

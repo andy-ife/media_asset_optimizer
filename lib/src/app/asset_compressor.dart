@@ -4,7 +4,6 @@ import 'package:media_asset_optimizer/src/io/file/file_system_client.dart';
 import 'package:media_asset_optimizer/src/models/compression_result.dart';
 import 'package:media_asset_optimizer/src/io/tui/console.dart';
 import 'package:media_asset_optimizer/src/utils/extension.dart';
-import 'package:media_asset_optimizer/src/utils/asset_utils.dart';
 import 'package:path/path.dart' as p;
 
 /// Handles the core compression logic for different Cli modes, with their successes and failures.
@@ -71,7 +70,7 @@ class AssetCompressor {
 
     if (skippedAssets.isNotEmpty) {
       console.printInfo(
-        '\nSkipping ${skippedAssets.length} previously compressed assets (Check media_log.json for details). You can override this behaviour and force the tool to compress all assets using --force',
+        '\nSkipping ${skippedAssets.length} previously compressed assets (Check media_log.json for details).\nYou can override this behaviour and force the tool to compress all assets using --force',
       );
     }
 
@@ -89,11 +88,7 @@ class AssetCompressor {
               name: p.basename(asset.relative),
               relativePath: asset.relative,
               outputPath:
-                  AssetUtils.getResolvedOutputPath(
-                    fs.projectRoot,
-                    client.outputPath,
-                    asset,
-                  ).relative,
+                  asset.getResolvedOutputPath(client.outputPath).relative,
               // hashing takes time so save it till we're sure of success
               fileHashChanged: ChangedValue(before: '', after: null),
               fileSizeChanged: ChangedValue(before: size, after: null),
@@ -115,8 +110,7 @@ class AssetCompressor {
     final quality = client.quality ?? defaultQuality;
 
     _result = CompressionResult(
-      allMediaAssets:
-          allAssets.where((e) => AssetUtils.isMedia(e.relative)).toSet(),
+      allMediaAssets: allAssets.where((e) => e.isMedia()).toSet(),
       assetsForCompression: verifiedAssetsToCompress,
       assetsCompressedSuccessfully: [],
       skippedAssets: skippedAssets,
@@ -184,7 +178,7 @@ class AssetCompressor {
       return null;
     }
 
-    if (!AssetUtils.isMedia(asset.relative)) {
+    if (!asset.isMedia()) {
       console.printError('Unsupported media file: "${asset.relative}"');
       return null;
     }
@@ -203,12 +197,7 @@ class AssetCompressor {
         ChangedAsset(
           name: p.basename(asset.relative), // relative
           relativePath: asset.relative,
-          outputPath:
-              AssetUtils.getResolvedOutputPath(
-                fs.projectRoot,
-                client.outputPath,
-                asset,
-              ).relative,
+          outputPath: asset.getResolvedOutputPath(client.outputPath).relative,
           // hashing takes time so save it till we're sure of success
           fileHashChanged: ChangedValue(before: '', after: null),
           fileSizeChanged: ChangedValue(before: size, after: null),
@@ -402,11 +391,7 @@ class AssetCompressor {
     if (changedAsset == ChangedAsset.empty()) return;
 
     final index = assetsCompressedSuccessfully.indexOf(changedAsset);
-    final outputPath = AssetUtils.getResolvedOutputPath(
-      fs.projectRoot,
-      client.outputPath,
-      asset,
-    );
+    final outputPath = asset.getResolvedOutputPath(client.outputPath);
     // The compressed asset is written over the original when there is no output dir
     final outputFullPath = outputPath.absolute;
     final originalFullPath = asset.absolute;

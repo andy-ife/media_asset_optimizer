@@ -9,7 +9,6 @@ import 'package:media_asset_optimizer/src/io/file/bindings/media_core_transcoder
 import 'package:media_asset_optimizer/src/io/file/file_system_client.dart';
 import 'package:media_asset_optimizer/src/exception/transcoder_exception.dart';
 import 'package:media_asset_optimizer/src/models/asset_path.dart';
-import 'package:media_asset_optimizer/src/utils/asset_utils.dart';
 import 'package:path/path.dart' as p;
 
 const defaultQuality = 80;
@@ -120,11 +119,7 @@ class CompressionClient {
   ///
   /// Checks that the resolve output file lies within the output dir and that the input and output file paths are different.
   String _outputPathFor(AssetPath asset) {
-    final resolved = AssetUtils.getResolvedOutputPath(
-      fs.projectRoot,
-      outputPath,
-      asset,
-    );
+    final resolved = asset.getResolvedOutputPath(outputPath);
     if (outputPath == null) return resolved.absolute;
 
     final outputRoot = outputPath!.absolute;
@@ -266,7 +261,7 @@ class CompressionClient {
   }
 
   double? compressMedia(AssetPath path) {
-    switch (AssetUtils.getAssetType(path.absolute)) {
+    switch (path.getAssetType()) {
       case AssetType.image:
         return compressImage(path);
       case AssetType.video:
@@ -280,7 +275,7 @@ class CompressionClient {
 
   bool isCurrentlyUnsupported(String path) {
     final extension = p.extension(path).toLowerCase();
-    if (!AssetUtils.allExtensions.contains(extension)) return true;
+    if (!AssetPath.allExtensions.contains(extension)) return true;
     return false;
   }
 }

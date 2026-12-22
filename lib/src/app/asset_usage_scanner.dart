@@ -2,7 +2,6 @@ import 'package:media_asset_optimizer/src/io/file/file_system_client.dart';
 import 'package:media_asset_optimizer/src/exception/file_exception.dart';
 import 'package:media_asset_optimizer/src/io/tui/console.dart';
 import 'package:media_asset_optimizer/src/models/asset_path.dart';
-import 'package:media_asset_optimizer/src/utils/asset_utils.dart';
 import 'package:path/path.dart' as p;
 
 /// Scans the project for all assets - both media and non-media.
@@ -158,7 +157,7 @@ class AssetUsageScanner {
       console.printInfo(
         '\nFound ${files.length} files in ${dir.relative}${p.separator}',
       );
-      final nonMedia = files.where((e) => !AssetUtils.isMedia(e.absolute));
+      final nonMedia = files.where((e) => !e.isMedia());
       if (nonMedia.isNotEmpty) {
         console.printInfo(
           '${nonMedia.length} are non-media files or unsupported',
