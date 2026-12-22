@@ -1,4 +1,5 @@
 import 'package:media_asset_optimizer/media_asset_optimizer.dart';
+import 'package:media_asset_optimizer/src/utils/extension.dart';
 
 /// Represents a file that may have been formerly optimized by the application.
 ///
@@ -45,7 +46,11 @@ class ChangedAsset {
       'path': relativePath,
       if (outputPath != null) 'output_path': outputPath,
       'file_hash': fileHashChanged.toJson(),
-      'file_size': fileSizeChanged.toJson(),
+      'file_size': {
+        ...fileSizeChanged.toJson(),
+        'before_str': fileSizeChanged.before.toStorageString(),
+        'after_str': fileSizeChanged.after?.toStorageString(),
+      },
       'modified_at': modifiedAt.toIso8601String(),
       'compression_quality': compressionQuality ?? 80,
     };

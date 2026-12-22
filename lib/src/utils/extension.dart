@@ -15,7 +15,7 @@ extension StringJsonFormatter on String {
   }
 }
 
-extension DoubleStorageFormatter on double {
+extension DoubleStorageFormatter on num {
   /// Converts a double value representing bytes into a human-readable string
   /// with 'b', 'MB', or 'GB' appended as appropriate.
   String toStorageString() {
