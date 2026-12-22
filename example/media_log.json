@@ -1,0 +1,86 @@
+{
+  "created_by": "media_asset_optimizer",
+  "description": "Created to track previously compressed assets and prevent recompression on subsequent runs. You can delete this file or ignore it with `--force`",
+  "session": {
+    "media_asset_optimizer_version": "1.0.1",
+    "command": "`dart run media_asset_optimizer`",
+    "args": [
+      "-o",
+      "assets/compressed",
+      "-q",
+      "60",
+      "-a"
+    ],
+    "started_at": "2026-12-23T00:40:59.815369",
+    "ended_at": "2026-12-23T00:41:33.229785",
+    "output_paths": [
+      "assets/compressed"
+    ],
+    "force": false,
+    "mode": "all",
+    "total_files_compressed": 4,
+    "project_version": "1.0.0+1"
+  },
+  "files": [
+    {
+      "name": "cat-in-grass.mp4",
+      "path": "assets/original/cat-in-grass.mp4",
+      "output_path": "assets/compressed/assets/original/cat-in-grass.mp4",
+      "file_hash": {
+        "before": "dcc5679f16457a3b6635bcd42c5af99d4704e745b7df9d225dc2edec52ddc04f",
+        "after": "7fdf471c2f898b93c1287d43261761e7d467673c2a500f81aaa51ae16c72cf09"
+      },
+      "file_size": {
+        "before": 482999,
+        "after": 147557
+      },
+      "modified_at": "2026-12-23T00:35:08.000",
+      "compression_quality": 60
+    },
+    {
+      "name": "laptop-on-desk.jpg",
+      "path": "assets/original/laptop-on-desk.jpg",
+      "output_path": "assets/compressed/assets/original/laptop-on-desk.jpg",
+      "file_hash": {
+        "before": "9648730ead2fb9774587a9cdde1f3634938c2b70d6bc4cabb044cdc92a5e13f5",
+        "after": "640d160e0268b1dfbcb36d3d5c8a18c9caa173ccee06b0aa52f9b9fba220966c"
+      },
+      "file_size": {
+        "before": 364681,
+        "after": 154303
+      },
+      "modified_at": "2026-12-23T00:26:59.000",
+      "compression_quality": 60
+    },
+    {
+      "name": "cool-music.mp3",
+      "path": "assets/original/cool-music.mp3",
+      "output_path": "assets/compressed/assets/original/cool-music.mp3",
+      "file_hash": {
+        "before": "74423ef0639de010f9e242aa2c32e159a19536f1205ff27f6aaeddb489bc90cb",
+        "after": "88f00e93001a8fc305f3fadc5b093a86c7071ab8f5b0a304e6a92033aaebeee9"
+      },
+      "file_size": {
+        "before": 241206,
+        "after": 181230
+      },
+      "modified_at": "2026-12-23T00:39:40.000",
+      "compression_quality": 60
+    },
+    {
+      "name": "Icon-App-1024x1024@1x.png",
+      "path": "ios/Runner/Assets.xcassets/AppIcon.appiconset/Icon-App-1024x1024@1x.png",
+      "output_path": "assets/compressed/ios/Runner/Assets.xcassets/AppIcon.appiconset/Icon-App-1024x1024@1x.png",
+      "file_hash": {
+        "before": "7770183009e914112de7d8ef1d235a6a30c5834424858e0d2f8253f6b8d31926",
+        "after": "ec6aa5afe6b8f29141654865e6dca7f22aeedc3e4c8f66bbc3cd2dfef172fc56"
+      },
+      "file_size": {
+        "before": 10932,
+        "after": 10729
+      },
+      "modified_at": "2026-12-20T23:37:13.000",
+      "compression_quality": 60
+    }
+  ]
+}
