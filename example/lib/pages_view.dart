@@ -73,7 +73,7 @@ class _PagesViewState extends State<PagesView> {
               children: [
                 Icon(CupertinoIcons.arrow_left, size: 12),
                 Text(
-                  'Swipe to see the next media',
+                  'Swipe to see all media',
                   style:
                       CupertinoTheme.of(context).textTheme.actionSmallTextStyle,
                 ),
