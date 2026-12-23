@@ -6,14 +6,14 @@
     "command": "`dart run media_asset_optimizer`",
     "args": [
       "-o",
-      "assets/compressed",
+      "assets/compressed/",
+      "-a",
       "-q",
       "60",
-      "-a",
       "--force"
     ],
-    "started_at": "2026-12-23T00:46:57.674808",
-    "ended_at": "2026-12-23T00:47:01.565701",
+    "started_at": "2026-12-23T15:05:40.588956",
+    "ended_at": "2026-12-23T15:05:44.330806",
     "output_paths": [
       "assets/compressed"
     ],

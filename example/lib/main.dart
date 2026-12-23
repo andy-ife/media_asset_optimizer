@@ -1,4 +1,4 @@
-import 'package:example/tab_view.dart';
+import 'package:example/pages_view.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:media_kit/media_kit.dart';
@@ -21,7 +21,7 @@ class ExampleApp extends StatelessWidget {
         primaryColor: Colors.blueGrey[700],
         primaryContrastingColor: Colors.white,
       ),
-      home: TabView(),
+      home: PagesView(),
     );
   }
 }

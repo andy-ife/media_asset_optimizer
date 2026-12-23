@@ -49,11 +49,13 @@ class DualMediaWidget extends StatelessWidget {
           url: changedAsset.relativePath,
           title: 'Original',
           size: changedAsset.fileSizeChanged.before,
+          autoplay: true,
         ),
         LabelledAudio(
           url: changedAsset.outputPath,
           title: 'Compressed',
           size: changedAsset.fileSizeChanged.after,
+          autoplay: false,
         ),
       ],
       _ => throw UnimplementedError(),
@@ -64,15 +66,7 @@ class DualMediaWidget extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.center,
         spacing: 8,
-        children: [
-          assets[0],
-          CircleAvatar(
-            radius: 12,
-            backgroundColor: Colors.blueGrey[300],
-            child: Icon(Icons.more_vert, color: Colors.blueGrey[100]),
-          ),
-          assets[1],
-        ],
+        children: [assets[0], SizedBox(height: 40), assets[1]],
       ),
     );
   }
@@ -93,6 +87,7 @@ class LabelledImage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
       spacing: 8.0,
       children: [
         Text(
@@ -102,7 +97,7 @@ class LabelledImage extends StatelessWidget {
         Image.asset(
           url ?? '',
           width: double.infinity,
-          height: MediaQuery.of(context).size.height * 0.25,
+          height: context.getMediaHeight(),
           fit: BoxFit.fitHeight,
           errorBuilder:
               (ctx, _, st) =>
@@ -148,6 +143,7 @@ class _LabelledVideoState extends State<LabelledVideo> {
   @override
   Widget build(BuildContext context) {
     return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
       spacing: 8.0,
       children: [
         Text(
@@ -156,8 +152,8 @@ class _LabelledVideoState extends State<LabelledVideo> {
         ),
         SizedBox(
           width: double.infinity,
-          height: MediaQuery.of(context).size.height * 0.25,
-          child: Video(controller: controller),
+          height: context.getMediaHeight(),
+          child: Video(controller: controller, fit: BoxFit.contain),
         ),
       ],
     );
@@ -170,11 +166,13 @@ class LabelledAudio extends StatefulWidget {
     required this.url,
     required this.title,
     required this.size,
+    this.autoplay = false,
   });
 
   final String? url;
   final String title;
   final int? size;
+  final bool autoplay;
 
   @override
   State<LabelledAudio> createState() => _LabelledAudioState();
@@ -187,7 +185,7 @@ class _LabelledAudioState extends State<LabelledAudio> {
   @override
   void initState() {
     super.initState();
-    player.open(Media('asset:///${widget.url}'));
+    player.open(Media('asset:///${widget.url}'), play: widget.autoplay);
   }
 
   @override
@@ -199,6 +197,7 @@ class _LabelledAudioState extends State<LabelledAudio> {
   @override
   Widget build(BuildContext context) {
     return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
       spacing: 8.0,
       children: [
         Text(
@@ -207,11 +206,18 @@ class _LabelledAudioState extends State<LabelledAudio> {
         ),
         SizedBox(
           width: double.infinity,
-          height: MediaQuery.of(context).size.height * 0.25,
+          height: context.getMediaHeight(),
           child: Video(controller: controller),
         ),
       ],
     );
+  }
+}
+
+extension GetMediaHeight on BuildContext {
+  double getMediaHeight() {
+    final screenHeight = MediaQuery.of(this).size.height;
+    return screenHeight < 600 ? screenHeight * 0.22 : screenHeight * 0.25;
   }
 }
 

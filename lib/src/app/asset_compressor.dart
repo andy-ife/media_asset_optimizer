@@ -75,7 +75,7 @@ class AssetCompressor {
 
     if (skippedAssets.isNotEmpty) {
       console.printInfo(
-        '\nSkipping ${skippedAssets.length} previously compressed assets (Check media_log.json for details).\nYou can override this behaviour and force the tool to compress all assets using --force',
+        '\nSkipping ${skippedAssets.length} previously compressed assets (Check media_log.json for details).\nYou can override this behaviour and compress everything using --force',
       );
     }
 

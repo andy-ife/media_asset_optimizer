@@ -137,7 +137,7 @@ class AnalysisPrinter {
       );
       if (result.skippedAssets != null && result.skippedAssets!.isNotEmpty) {
         console.printWarning(
-          '\n${result.skippedAssets!.length} ${result.force ? 'assets from output directories' : 'previously compressed assets'} were skipped (Check media_log.json for details).${result.force ? '' : '\nYou can override this behaviour and force the tool to compress all assets using --force'}',
+          '\n${result.skippedAssets!.length} ${result.force ? 'assets from output directories' : 'previously compressed assets'} were skipped (Check media_log.json for details).${result.force ? '' : '\nYou can override this behaviour and compress everything using --force'}',
         );
       }
     }
