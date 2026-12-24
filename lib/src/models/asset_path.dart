@@ -181,7 +181,7 @@ class AssetPath {
     );
   }
 
-  static String extension(path) => p.extension(path);
+  static String extension(String path) => p.extension(path);
 }
 
 String _normalizePath(String path) {
