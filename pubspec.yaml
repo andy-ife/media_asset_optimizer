@@ -1,5 +1,5 @@
 name: media_asset_optimizer
-version: 1.0.1
+version: 1.0.2
 description: Compress image, video, and audio assets to reduce your app size
 
 topics:
