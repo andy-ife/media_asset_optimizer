@@ -1,7 +1,6 @@
 import 'dart:convert';
+import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:example/dual_media_widget.dart';
-import 'package:flutter/cupertino.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:media_asset_optimizer/media_asset_optimizer.dart';
 
@@ -85,7 +84,7 @@ class _PagesViewState extends State<PagesView> {
       ),
       child:
           _loading
-              ? Center(child: CircularProgressIndicator())
+              ? Center(child: CupertinoActivityIndicator())
               : _error.isNotEmpty
               ? Center(child: Text(_error, textAlign: TextAlign.center))
               : _changedAssets.isEmpty
@@ -144,7 +143,7 @@ class _PagesViewState extends State<PagesView> {
                           boxShadow: List.generate(
                             1,
                             (_) => BoxShadow(
-                              color: Colors.black.withAlpha(16),
+                              color: CupertinoColors.black.withAlpha(16),
                               blurRadius: 10,
                               spreadRadius: 10,
                             ),
@@ -169,23 +168,6 @@ class _PagesViewState extends State<PagesView> {
                   );
                 },
               ),
-    );
-  }
-}
-
-class Tab extends StatelessWidget {
-  const Tab({super.key, required this.text, required this.selected});
-
-  final String text;
-  final bool selected;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      color: selected ? Colors.orangeAccent[100] : Colors.white,
-      width: double.infinity,
-      padding: EdgeInsets.all(8),
-      child: Text(text),
     );
   }
 }
