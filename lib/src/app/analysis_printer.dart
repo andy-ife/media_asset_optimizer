@@ -65,7 +65,7 @@ class AnalysisPrinter {
     console.printInfo('\n• Target quality: ${result.quality}');
     if (result.outputPath == null) {
       console.printWarning(
-        'The operation will overwrite original files. Ensure you are using version control like Git, or specify an output path to prevent overwrites',
+        'The operation will overwrite original files. Ensure you are using version control like Git, or  use --output-path to specify an output path and prevent overwrites',
       );
     } else {
       console.printInfo('• Output path: ${result.outputPath!.relative}');
