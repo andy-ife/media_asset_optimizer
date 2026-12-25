@@ -17,4 +17,6 @@
 - Improved analysis and media_log.json description
 
 ## 1.0.3
+- Fixed TUI list overscroll bug
+- Fixed dry-run option not working in tutorial
 - Lowered example app's sdk version to match the root project's
