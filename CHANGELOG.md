@@ -15,3 +15,6 @@
 - Content of output directories is now always ignored
 - Added readable storage strings to media_log.json
 - Improved analysis and media_log.json description
+
+## 1.0.3
+- Lowered example app's sdk version to match the root project's
