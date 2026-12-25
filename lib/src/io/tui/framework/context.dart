@@ -48,6 +48,9 @@ class Context {
   /// Returns terminal width in terms of characters.
   int get windowWidth => console.terminalWidth;
 
+  /// Returns terminal height in terms of lines.
+  int get windowHeight => console.terminalRows;
+
   /// Shows the cursor.
   void showCursor() => console.showCursor();
 

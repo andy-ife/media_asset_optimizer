@@ -129,6 +129,8 @@ class Console {
 
   int get terminalWidth => stdout.terminalColumns;
 
+  int get terminalRows => stdout.terminalLines;
+
   bool loading = false; // tracks ongoing terminal work
 
   /// A print() implementation that is aware of ongoing terminal work

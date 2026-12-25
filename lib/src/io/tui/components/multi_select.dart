@@ -38,12 +38,38 @@ class MultiSelect extends Component<List<int>> {
 class _MultiSelectState extends State<MultiSelect> {
   late List<int> selection;
   late int index;
+  int scrollOffset = 0;
+
+  int get _maxVisibleItems {
+    final rows = context.windowHeight;
+    if (rows <= 0) return component.options.length;
+    return rows > 2 ? rows - 2 : 1;
+  }
+
+  void _keepIndexInView() {
+    final visibleCount = _maxVisibleItems;
+    if (visibleCount >= component.options.length) {
+      scrollOffset = 0;
+      return;
+    }
+
+    if (index < scrollOffset) {
+      scrollOffset = index;
+    } else if (index >= scrollOffset + visibleCount) {
+      scrollOffset = index - visibleCount + 1;
+    }
+
+    final maxOffset = component.options.length - visibleCount;
+    if (scrollOffset > maxOffset) scrollOffset = maxOffset;
+    if (scrollOffset < 0) scrollOffset = 0;
+  }
 
   @override
   void init(Console console) {
     super.init(console);
 
     index = 0;
+    scrollOffset = 0;
     selection = [];
     if (component.options.isEmpty) {
       throw Exception("Options can't be empty");
@@ -94,7 +120,14 @@ class _MultiSelectState extends State<MultiSelect> {
 
   @override
   void render() {
-    for (var i = 0; i < component.options.length; i++) {
+    _keepIndexInView();
+    final visibleCount = _maxVisibleItems;
+    final end =
+        scrollOffset + visibleCount < component.options.length
+            ? scrollOffset + visibleCount
+            : component.options.length;
+
+    for (var i = scrollOffset; i < end; i++) {
       final option = component.options[i];
       final line = StringBuffer();
 
