@@ -1,5 +1,5 @@
 import 'package:example/pages_view.dart';
-import 'package:cupertino_ui/cupertino_ui.dart';
+import 'package:flutter/cupertino.dart';
 import 'package:media_kit/media_kit.dart';
 
 void main() {

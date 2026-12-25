@@ -1,6 +1,6 @@
 import 'dart:convert';
-import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:example/dual_media_widget.dart';
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/services.dart';
 import 'package:media_asset_optimizer/media_asset_optimizer.dart';
 
