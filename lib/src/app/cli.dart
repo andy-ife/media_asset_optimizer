@@ -247,6 +247,10 @@ class Cli {
       return CliMode.compressSome;
     }
 
+    if (dryRun) {
+      return CliMode.dryRun;
+    }
+
     return CliMode.none;
   }
 

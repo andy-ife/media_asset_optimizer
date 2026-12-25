@@ -50,7 +50,7 @@ class AnalysisPrinter {
       '• Total media assets size: ${spaceBefore.toStorageString()}',
     );
 
-    if (totalSkippedAssets != null) {
+    if (totalSkippedAssets != null && totalSkippedAssets > 0) {
       console.printInfo(
         '• Skipped assets (${result.force ? 'previous output directories' : 'previously compressed and output directories'}): $totalSkippedAssets',
       );
