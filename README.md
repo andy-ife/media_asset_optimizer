@@ -65,12 +65,7 @@ On Linux, since there are so many distros and configurations, an in-built multim
 
 # Usage
 
-Add the package as a dev dependency:
-
-```yaml
-dev_dependencies:
-  media_asset_optimizer: ^1.0.0
-```
+First add the package as a dev dependency.
 
 Then run it from your project root:
 
@@ -89,9 +84,9 @@ dart run media_asset_optimizer --select   # choose which assets to skip. Compres
 Some useful extras:
 
 ```sh
-dart run media_asset_optimizer -o build/optimized             # save results to a folder inside your project. Originals are untouched
+dart run media_asset_optimizer -o build/optimized             # save results to an output folder inside your project. Originals are untouched
 dart run media_asset_optimizer -f assets/audio/alarm.mp3      # compress one file only
-dart run media_asset_optimizer -q 80                          # quality: 1 = smallest, 100 = best, 80 = default
+dart run media_asset_optimizer -q 80                          # quality: 1 = smallest size, lowest quality; 100 = largest size, highest quality, 80 = default
 dart run media_asset_optimizer -p /usr/bin/ffmpeg             # Linux: point to ffmpeg if it isn't on PATH
 dart run media_asset_optimizer --force                        # Compress every file in the project including previously compressed ones. Ignores media_log.json
 ```
@@ -103,7 +98,7 @@ Run `dart run media_asset_optimizer --help` for the full list of flags.
 # Motivation
 Android performs limited image optimization during a release build, but audio and video files are untouched. iOS does not perform optimization on any kind of media during App Store builds. It's easy to lose track of asset size as a project grows, but you can usually gain some good savings by simply compressing them.
 
-Recently, I was able to cut down the size of one of my apps by 18% by manually compressing audio files (used for alarm ringtones). This led me to build this package to automate the process for my own needs as well as others'. Hopefully it helps a fellow dev!
+Recently, I was able to cut down the size of one of my apps by 17% by manually compressing audio files (used for alarm ringtones). This led me to build this package to automate the process for my own needs as well as others'. Hopefully it helps a fellow dev!
 
 # Contributing
 Contributions are welcome. Please see [CONTRIBUTING.md](./CONTRIBUTING.md) if you would like to contribute to the project.
