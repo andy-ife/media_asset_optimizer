@@ -83,16 +83,16 @@ class AssetChangelogManager {
       _changelogAssets.addAll(newlyChangedAssets);
     }
 
+    final outputPaths =
+        {
+          ...session.outputPaths,
+          if (result.outputPath != null) result.outputPath!.relative,
+        }.toList();
+
     session = session.copyWith(
       endedAt: () => DateTime.now(),
       totalFilesCompressed: totalCompressed,
-      outputPaths:
-          result.outputPath == null
-              ? null
-              : {
-                ...session.outputPaths,
-                result.outputPath!.relative,
-              }.toList(), // Set first to prevent dups
+      outputPaths: outputPaths,
     );
 
     final changelogJson =
