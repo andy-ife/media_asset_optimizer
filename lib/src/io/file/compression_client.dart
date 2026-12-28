@@ -117,7 +117,7 @@ class CompressionClient {
 
   /// Resolves the output path for [asset].
   ///
-  /// Checks that the resolve output file lies within the output dir and that the input and output file paths are different.
+  /// Checks that the resolved output file lies within the output dir and that the input and output file paths are different.
   String _outputPathFor(AssetPath asset) {
     final resolved = asset.getResolvedOutputPath(outputPath);
     if (outputPath == null) return resolved.absolute;

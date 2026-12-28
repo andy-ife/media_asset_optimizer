@@ -76,20 +76,20 @@ class App {
         AssetPath? ffmpeg;
         if (fs.isDirectory(ffmpegPath.absolute)) {
           final files = fs.getFilesRecursivelyRelative(ffmpegPath.absolute);
-          final ffPath = files.firstWhere(
-            (e) => p.basename(e) == 'ffmpeg',
+          final ffBinaryPath = files.firstWhere(
+            (e) => p.basenameWithoutExtension(e) == 'ffmpeg',
             orElse: () => '',
           );
           ffmpeg =
-              ffPath.isEmpty
+              ffBinaryPath.isEmpty
                   ? AssetPath.empty()
                   : AssetPath(
                     projectRoot: fs.projectRoot,
-                    relative: ffPath,
+                    relative: ffBinaryPath,
                     skipRelativeCheck: true,
                   );
         } else if (fs.isFile(ffmpegPath.absolute) &&
-            p.basename(ffmpegPath.absolute) == 'ffmpeg') {
+            p.basenameWithoutExtension(ffmpegPath.absolute) == 'ffmpeg') {
           ffmpeg = ffmpegPath;
         }
 

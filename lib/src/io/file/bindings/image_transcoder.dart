@@ -4,6 +4,10 @@ import 'package:image/image.dart';
 import 'package:media_asset_optimizer/src/exception/transcoder_exception.dart';
 
 class ImageTranscoder {
+  /// Takes an input [Uint8List], transcodes it, and returns the resulting bytes.
+  ///
+  /// [ext] is the input file extension
+  /// [quality] is a value from 1 - 100
   Uint8List transcode({
     required String ext,
     required Uint8List inputBytes,

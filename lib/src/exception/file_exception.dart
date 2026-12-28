@@ -69,5 +69,5 @@ class NotAbsoluteException extends FileException {
   NotAbsoluteException(this.path);
   final String path;
   @override
-  String toString() => '$path is not absolute';
+  String toString() => '$path is not absolute. An absolute path is required';
 }

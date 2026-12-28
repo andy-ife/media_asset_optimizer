@@ -33,8 +33,7 @@ class AssetPath {
   /// Relative path
   late final String relative;
 
-  /// Create an [AssetPath] with [absolute], [relative], and [projectRoot].
-  ///
+  /// Create an [AssetPath] with [absolute], [relative], and [projectRoot] paths.
   ///
   /// This constructor performs standard operations for every path:
   /// - Normalizes separators
@@ -44,11 +43,10 @@ class AssetPath {
   /// - Lowercases extensions
   /// - Trims whitespace
   ///
-  /// Note:
+  /// Notes:
   /// [projectRoot] MUST be an absolute path
   /// [relative] is relative to [projectRoot]
-  ///
-  /// [skipRelativeCheck] is for special paths that may not be relative to [projectRoot] e.g ffmpeg binary
+  /// [skipRelativeCheck] is used when we want to allow a path that may not be relative to [projectRoot] e.g ffmpeg binary
   AssetPath({
     required String projectRoot,
     required String relative,
@@ -110,6 +108,7 @@ class AssetPath {
     relative = '';
   }
 
+  /// Used to represent a null or empty AssetPath
   factory AssetPath.empty() => AssetPath._empty();
 
   AssetPath copyWith({String? absolute, String? relative}) {
