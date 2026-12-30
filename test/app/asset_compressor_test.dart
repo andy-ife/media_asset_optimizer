@@ -28,6 +28,7 @@ void main() {
         fs: mockFs,
         console: mockConsole,
         client: mockClient,
+        updateChangelogSingleFile: (_, _) {},
       );
       final result = compressor.analyze();
 
@@ -49,6 +50,7 @@ void main() {
         fs: mockFs,
         console: console,
         client: mockClient,
+        updateChangelogSingleFile: (_, _) {},
       );
       final result = compressor.analyze();
 
@@ -70,6 +72,7 @@ void main() {
         fs: fs,
         console: mockConsole,
         client: mockClient,
+        updateChangelogSingleFile: (_, _) {},
       );
 
       final result = compressor.analyze();
@@ -89,6 +92,7 @@ void main() {
           fs: MockFileSystemClient(),
           console: mockConsole,
           client: client,
+          updateChangelogSingleFile: (_, _) {},
         );
 
         final result = compressor.analyzeFile(assetPath);
@@ -120,6 +124,7 @@ void main() {
           fs: fs,
           console: console,
           client: client,
+          updateChangelogSingleFile: (_, _) {},
         );
 
         final result = await compressor.compressFile(assetPath);
@@ -153,6 +158,7 @@ void main() {
           fs: fs,
           console: console,
           client: client,
+          updateChangelogSingleFile: (_, _) {},
         );
 
         final result = await compressor.compressFile(assetPath);
@@ -190,6 +196,7 @@ void main() {
           fs: MockFileSystemClient(),
           console: console,
           client: client,
+          updateChangelogSingleFile: (_, _) {},
         );
         final analyzed = compressor.analyze();
 
@@ -221,6 +228,7 @@ void main() {
           fs: fs,
           console: console,
           client: client,
+          updateChangelogSingleFile: (_, _) {},
         );
         final analyzed = compressor.analyze();
 
@@ -247,6 +255,7 @@ void main() {
           fs: MockFileSystemClient(),
           console: console,
           client: client,
+          updateChangelogSingleFile: (_, _) {},
         );
         final analyzed = compressor.analyze();
 
@@ -282,6 +291,7 @@ void main() {
           fs: MockFileSystemClient(),
           console: console,
           client: client,
+          updateChangelogSingleFile: (_, _) {},
         );
         compressor.analyze();
 
@@ -315,6 +325,7 @@ void main() {
             fs: MockFileSystemClient(),
             console: console,
             client: client,
+            updateChangelogSingleFile: (_, _) {},
           );
           compressor.analyze();
 
@@ -362,6 +373,7 @@ void main() {
           fs: fs,
           console: console,
           client: client,
+          updateChangelogSingleFile: (_, _) {},
         );
         compressor.analyze();
 
@@ -396,6 +408,7 @@ void main() {
           fs: fs,
           console: console,
           client: client,
+          updateChangelogSingleFile: (_, _) {},
         );
         final analyzed = compressor.analyze();
 
@@ -432,6 +445,7 @@ void main() {
           fs: fs,
           console: console,
           client: client,
+          updateChangelogSingleFile: (_, _) {},
         );
         final analyzed = compressor.analyze();
 

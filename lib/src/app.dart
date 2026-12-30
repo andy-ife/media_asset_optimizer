@@ -156,6 +156,7 @@ class App {
                 outputPath: cli.outputPath,
                 ffmpegPath: cli.ffmpegPath,
               ).init(),
+          updateChangelogSingleFile: changelogManager.updateChangelogSingleFile,
         ),
         printer: AnalysisPrinter(fs: fs, console: console),
         changelogManager: changelogManager,

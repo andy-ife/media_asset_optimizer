@@ -24,6 +24,7 @@ class AssetCompressor {
     required this.skippedAssets,
     required this.fs,
     required this.client,
+    required this.updateChangelogSingleFile,
     bool force = false,
     Console? console,
   }) : console = console ?? Console(),
@@ -48,6 +49,9 @@ class AssetCompressor {
 
   /// Core compression engine that supports images, video, and audio across formats and platforms
   final CompressionClient client;
+
+  /// Callback to update the changelog file after a successful compression
+  final void Function(ChangedAsset, int) updateChangelogSingleFile;
 
   final FileSystemClient fs;
   final Console console;
@@ -294,6 +298,7 @@ class AssetCompressor {
       );
       finalConfirm = console.read();
       if (finalConfirm.isYes) {
+        // compress in a separate isolate
         final compression = await console.printLoading<
           ({double freedSpace, List<ChangedAsset> changedAssets})
         >(
@@ -417,5 +422,10 @@ class AssetCompressor {
     );
 
     assetsCompressedSuccessfully[index] = changedAsset;
+
+    updateChangelogSingleFile(
+      changedAsset,
+      assetsCompressedSuccessfully.where((e) => e.isCompressed).length,
+    );
   }
 }

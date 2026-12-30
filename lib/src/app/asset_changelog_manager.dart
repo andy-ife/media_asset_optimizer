@@ -55,7 +55,53 @@ class AssetChangelogManager {
     }
   }
 
-  /// Updates the changelog file [logFile] using [result] after a completed app [Session]
+  /// Updates the changelog file [logFile] with a SINGLE file.
+  ///
+  /// Users may cancel the running app any time, so we must update the changelog file continuosly throughout the app session.
+  /// We pass this to the [AssetCompressor] as a callback.
+  ///
+  /// Takes the just compressed [asset] and the [totalCompressed] successfully assets from the session so far.
+  void updateChangelogSingleFile(ChangedAsset asset, int totalCompressed) {
+    if (_changelogAssets.isEmpty) {
+      _changelogAssets.add(asset);
+    } else {
+      _changelogAssets =
+          _changelogAssets.map((changelogAsset) {
+            if (asset.relativePath == changelogAsset.relativePath) {
+              return asset;
+            } else {
+              return changelogAsset;
+            }
+          }).toList();
+
+      if (!_changelogAssets
+          .map((e) => e.relativePath)
+          .contains(asset.relativePath)) {
+        _changelogAssets.add(asset);
+      }
+    }
+
+    session = session.copyWith(
+      endedAt: () => DateTime.now(),
+      totalFilesCompressed: totalCompressed,
+    );
+
+    final changelogJson =
+        jsonEncode({
+          'WARN': 'LAST SESSION DID NOT END PROPERLY!!!',
+          'created_by': 'media_asset_optimizer',
+          'description':
+              'Created to track previously compressed assets and prevent recompression on subsequent runs. You can delete this file or ignore it with `--force`',
+          'last_session': session.toJson(),
+          'files': _changelogAssets.map((e) => e.toJson()).toList(),
+        }).formatJson();
+
+    _saveToLogFile(changelogJson);
+  }
+
+  /// Updates the changelog file [logFile] using [result] after a completed app [Session].
+  ///
+  /// Call this at the end of a complete non-user-cancelled session.
   void updateChangelog(CompressionResult result) {
     if (!result.hasCompressed) {
       return;
@@ -100,7 +146,7 @@ class AssetChangelogManager {
           'created_by': 'media_asset_optimizer',
           'description':
               'Created to track previously compressed assets and prevent recompression on subsequent runs. You can delete this file or ignore it with `--force`',
-          'session': session.toJson(),
+          'last_session': session.toJson(),
           'files': _changelogAssets.map((e) => e.toJson()).toList(),
         }).formatJson();
 

@@ -85,4 +85,5 @@ USER FEEDBACK
 - Add more fine-grained quality controls per format
 - Release audio/video processing as a separate pub.dev package.
 - Consider adding demo gif of CLI in action to README
+- Add TUI tests
 - Add tests that enforce code boundaries: io does not import app, only io imports dart:io (app, model do not), only model (and maybe io) import path 

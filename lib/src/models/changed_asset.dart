@@ -135,4 +135,8 @@ class ChangedAsset {
     modifiedAt,
     compressionQuality,
   );
+
+  bool get isCompressed =>
+      fileSizeChanged.after != null &&
+      fileSizeChanged.after! < fileSizeChanged.before;
 }
