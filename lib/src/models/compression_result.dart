@@ -2,6 +2,8 @@ import 'package:media_asset_optimizer/src/models/asset_path.dart';
 import 'package:media_asset_optimizer/src/models/changed_asset.dart';
 
 /// Represents the result of a compression session by the application
+///
+/// This is the main way to pass data across [App] components.
 class CompressionResult {
   /// Create a [CompressionResult]
   CompressionResult({

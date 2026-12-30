@@ -9,7 +9,6 @@ import 'package:path/path.dart' as p;
 /// Handles the core compression logic for different Cli modes, with their successes and failures.
 ///
 /// The results of its operations are wrapped in a [CompressionResult] which can be sent and consumed by other application components.
-/// This is the main way to pass data across [App] components
 class AssetCompressor {
   /// Creates an [AssetCompressor]
   ///
@@ -38,37 +37,37 @@ class AssetCompressor {
        ),
        _force = force;
 
-  /// Set of all assets including non-media
+  /// Set of all assets including non-media.
   final Set<AssetPath> allAssets;
 
-  /// List of assets marked for compression (media + non-skipped + non-ignored)
+  /// List of assets marked for compression (media + non-skipped + non-ignored).
   final List<AssetPath> assetsToCompress;
 
-  /// List of previously compressed assets from the changelog file and output dirs that should be skipped
+  /// List of previously compressed assets from the changelog file and output dirs that should be skipped.
   final List<AssetPath> skippedAssets;
 
-  /// Core compression engine that supports images, video, and audio across formats and platforms
+  /// Core compression engine that supports images, video, and audio across formats and platforms.
   final CompressionClient client;
 
-  /// Callback to update the changelog file after a successful compression
+  /// Callback to update the changelog file after a single successful compression.
   final void Function(ChangedAsset, int) updateChangelogSingleFile;
 
   final FileSystemClient fs;
   final Console console;
 
-  /// Whether the app was run in [force] mode
+  /// Whether the app was run in [force] mode.
   late final bool _force;
 
   CompressionResult? _result;
 
-  /// The [CompressionResult] for the current session
+  /// The [CompressionResult] for the current session.
   ///
-  /// Its properties are updated incrementally as more app operations are completed
+  /// Its properties are updated incrementally as more app operations are completed.
   CompressionResult? get result => _result;
 
-  /// The list of successfully compressed assets during the session. Updated incrementally
+  /// The list of successfully compressed assets during the session. Updated incrementally.
   ///
-  /// It is assigned to the [CompressionResult] after a complete session
+  /// It is assigned to the [CompressionResult] after a complete session.
   final List<ChangedAsset> assetsCompressedSuccessfully = [];
 
   /// Performs initial analysis of discovered assets before compression.
