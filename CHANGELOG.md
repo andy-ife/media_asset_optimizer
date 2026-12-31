@@ -20,3 +20,6 @@
 - Fixed TUI list overscroll bug
 - Fixed dry-run option not working in tutorial
 - Lowered example app's sdk version to match the root project's
+
+## 1.0.4
+- media_log.json is now updated incrementally after every successful single compression, instead of waiting till the end of the session and then updating in bulk. This means that modified files get tracked even if a session is cancelled/failed halfway.

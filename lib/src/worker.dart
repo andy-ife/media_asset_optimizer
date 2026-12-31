@@ -6,11 +6,11 @@ import 'package:media_asset_optimizer/src/models/asset_path.dart';
 import 'package:media_asset_optimizer/src/models/compression_result.dart';
 
 /// Orchestrates the workflow between different app components
-class Runner {
-  /// Creates a [Runner] with a [CliMode], [AssetCompressor], [AnalysisPrinter], and [AssetChangelogManager]
+class Worker {
+  /// Creates a [Worker] with a [CliMode], [AssetCompressor], [AnalysisPrinter], and [AssetChangelogManager]
   ///
-  /// [Runner] acts as an orchestrator directing the interactions between these different components
-  const Runner({
+  /// [Worker] acts as an orchestrator directing the interactions between these different components
+  const Worker({
     required this.cliMode,
     required this.compressor,
     required this.printer,

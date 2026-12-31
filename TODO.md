@@ -70,7 +70,7 @@ USER FEEDBACK
 3. ~~Improve dry-run output~~
 4. ~~Store a history of what the tool has done - files modified, size changes~~
 5. ~~Update Usage section in README to highlight dry-run, single-file, and output-path first~~.
-- Update the changelog file during compression, not after everything is completed
+- ~~Update the changelog file during compression, not after everything is completed~~
 2. Show diffs of actual release bundle size before and after running the tool
 
 - ~~Improve test structure. It's highly disorganized~~
@@ -80,7 +80,7 @@ USER FEEDBACK
 - ~~Create example app: Should be a simple app showing a variety of media files - original vs compressed at different qualities~~
 - ~~Add tests for ImgTranscoder and CompressionClient.compressImage()~~
 - Fix inaccurate pre-compression estimate
-- Clean up App().start(). It is doing too much setup work
+- ~~Clean up App().start(). It is doing too much setup work~~
 - Add integration test
 - Add more fine-grained quality controls per format
 - Release audio/video processing as a separate pub.dev package.
