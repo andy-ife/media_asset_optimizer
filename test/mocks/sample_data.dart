@@ -106,6 +106,7 @@ dev_dependencies:
   
 ''';
 
+/// missing package `name:` field
 const invalidPubspec = '''
 version: 5.11.1
 
@@ -193,10 +194,12 @@ final Set<AssetPath> sampleIosAssets = {
 
 String get sampleProjectRoot =>
     Platform.isWindows ? 'C:\\rootProj' : '/rootProj';
+
 String get sampleFfmpegPath =>
     Platform.isWindows
         ? 'C:\\Program Files\\ffmpeg\\ffmpeg'
         : '/usr/bin/ffmpeg';
+
 const sampleIgnoredDirs = ['test', 'build'];
 
 AssetPath sampleAsset(String relative) =>

@@ -26,7 +26,7 @@ void main() {
     final logPath = p.join(sampleProjectRoot, logFile);
     final modifiedAt = DateTime.parse('2024-01-01T00:00:00.000');
 
-    ChangedAsset makeAsset({
+    ChangedAsset makeChangedAsset({
       String name = 'logo.png',
       String path = 'assets/logo.png',
       String? outputPath,
@@ -125,7 +125,7 @@ void main() {
 
     test('skips assets in previous output directories', () {
       stubExistingLog(
-        files: [makeAsset(path: 'assets/other.png', name: 'other.png')],
+        files: [makeChangedAsset(path: 'assets/other.png', name: 'other.png')],
         logSession: makeSession(outputPaths: const ['compressed']),
       );
       final manager = AssetChangelogManager(
@@ -146,7 +146,7 @@ void main() {
     });
 
     test('reads valid media_log.json content', () {
-      final logged = makeAsset(
+      final logged = makeChangedAsset(
         name: 'logo.png',
         path: p.join('assets', 'logo.png'),
         hashBefore: 'h1',
@@ -207,7 +207,7 @@ void main() {
     );
 
     test('returns nothing if all media_log assets were unchanged', () {
-      final logged = makeAsset(
+      final logged = makeChangedAsset(
         name: 'logo.png',
         path: p.join('assets', 'logo.png'),
         sizeBefore: 100,
@@ -237,7 +237,7 @@ void main() {
     test(
       'returns previously compressed assets whose output or input hash changed but other details are the same',
       () {
-        final logged = makeAsset(
+        final logged = makeChangedAsset(
           name: 'logo.png',
           path: 'assets/logo.png',
           hashBefore: 'old-before',
@@ -276,7 +276,7 @@ void main() {
       'skips assets whose name or path changed, but output or input hash is the same',
       () {
         // Logged under the original path, but the file now lives at a new path.
-        final logged = makeAsset(
+        final logged = makeChangedAsset(
           name: 'logo.png',
           path: 'assets/old/logo.png',
           hashBefore: 'same-hash',
@@ -307,7 +307,7 @@ void main() {
     test(
       'skips assets whose size or modified at changed, but output or input hash is the same',
       () {
-        final logged = makeAsset(
+        final logged = makeChangedAsset(
           name: 'logo.png',
           path: 'assets/logo.png',
           hashBefore: 'original-hash',
@@ -342,7 +342,7 @@ void main() {
     );
 
     test('appends new assets to the changelog file', () {
-      final existing = makeAsset(
+      final existing = makeChangedAsset(
         name: 'old.png',
         path: 'assets/old.png',
         hashBefore: 'old-b',
@@ -356,7 +356,7 @@ void main() {
         session: session,
       );
 
-      final newAsset = makeAsset(
+      final newAsset = makeChangedAsset(
         name: 'new.png',
         path: 'assets/new.png',
         hashBefore: 'new-b',
@@ -372,6 +372,29 @@ void main() {
       final files = (decoded['files'] as List).cast<Map<String, dynamic>>();
 
       expect(files.map((e) => e['path']), ['assets/old.png', 'assets/new.png']);
+    });
+
+    test('appends new single asset to the changelog file', () {
+      final newAsset = makeChangedAsset();
+      final totalCompressed = 3;
+
+      stubExistingLog(files: [], logSession: makeSession());
+
+      final manager = AssetChangelogManager(
+        fs: fs,
+        console: console,
+        session: session,
+      );
+
+      manager.updateChangelogSingleFile(makeChangedAsset(), totalCompressed);
+
+      final captured =
+          verify(() => fs.writeAsString(logPath, captureAny())).captured.single
+              as String;
+      final decoded = jsonDecode(captured) as Map<String, dynamic>;
+      final files = (decoded['files'] as List).cast<Map<String, dynamic>>();
+
+      expect(files.map((e) => e['path']), [newAsset.relativePath]);
     });
   });
 }

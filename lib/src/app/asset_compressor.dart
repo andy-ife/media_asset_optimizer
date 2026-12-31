@@ -50,6 +50,13 @@ class AssetCompressor {
   final CompressionClient client;
 
   /// Callback to update the changelog file after a single successful compression.
+  ///
+  /// This method should be idempotent and shouldn't modify external objects.
+  /// This is because compression runs in an isolate, so any modifications to external data are lost once it completes.
+  /// 
+  /// The [ChangedAsset] arg is the asset that was just compressed.
+  /// 
+  /// The [int] arg is the number of assets successsfully compressed in the session at that point.
   final void Function(ChangedAsset, int) updateChangelogSingleFile;
 
   final FileSystemClient fs;

@@ -1,5 +1,6 @@
 import 'dart:collection';
 
+import 'package:media_asset_optimizer/src/app/asset_changelog_manager.dart';
 import 'package:media_asset_optimizer/src/app/asset_compressor.dart';
 import 'package:media_asset_optimizer/src/io/tui/console.dart';
 import 'package:media_asset_optimizer/src/models/asset_path.dart';
@@ -19,6 +20,10 @@ void main() {
     final mockFs = MockFileSystemClient();
     final mockConsole = MockConsole();
     final mockClient = MockCompressionClient();
+
+    setUp(() {
+      registerFallbackValue(ChangedAsset.empty());
+    });
 
     test('analysis result is empty when assets are empty', () {
       final compressor = AssetCompressor(
@@ -91,7 +96,7 @@ void main() {
           skippedAssets: [],
           fs: MockFileSystemClient(),
           console: mockConsole,
-          client: client,
+          client: mockClient,
           updateChangelogSingleFile: (_, _) {},
         );
 
@@ -462,6 +467,96 @@ void main() {
           verify(() => client.compressMedia(asset)).called(1);
         }
       });
+
+      test(
+        'updates media_log.json incrementally after every successful compression',
+        () async {
+          final fs = MockFileSystemClient();
+          final console = MockConsole();
+          final client = MockCompressionClient();
+          final outputDir = AssetPath(
+            relative: 'out',
+            projectRoot: sampleProjectRoot,
+          );
+          // stub first length check
+          when(
+            () => fs.lengthSync(any(that: isIn(assets.map((e) => e.absolute)))),
+          ).thenReturn(100);
+          // stub final output length check
+          when(
+            () => fs.lengthSync(any(that: startsWith(outputDir.absolute))),
+          ).thenReturn(10);
+
+          when(() => client.compressMedia(any())).thenReturn(10);
+          when(() => client.outputPath).thenReturn(outputDir);
+          when(() => console.read()).thenReturn('y');
+          stubPrintLoading<CompressionWorkResult>(console);
+
+          final mockChangelog = MockChangelogSingleFileUpdater();
+
+          final compressor = AssetCompressor(
+            allAssets: assets,
+            assetsToCompress: assets.toList(),
+            skippedAssets: [],
+            fs: fs,
+            console: console,
+            client: client,
+            updateChangelogSingleFile: mockChangelog.updateChangelogSingleFile,
+          );
+
+          compressor.analyze();
+          await compressor.compressMultiple();
+
+          verify(
+            () => mockChangelog.updateChangelogSingleFile(
+              any(
+                that: isA<ChangedAsset>().having(
+                  (u) => u.relativePath,
+                  'relativePath',
+                  assets.elementAt(0).relative,
+                ),
+              ),
+              1,
+            ),
+          ).called(1);
+          verify(
+            () => mockChangelog.updateChangelogSingleFile(
+              any(
+                that: isA<ChangedAsset>().having(
+                  (u) => u.relativePath,
+                  'relativePath',
+                  assets.elementAt(1).relative,
+                ),
+              ),
+              2,
+            ),
+          ).called(1);
+          verify(
+            () => mockChangelog.updateChangelogSingleFile(
+              any(
+                that: isA<ChangedAsset>().having(
+                  (u) => u.relativePath,
+                  'relativePath',
+                  assets.elementAt(2).relative,
+                ),
+              ),
+              3,
+            ),
+          ).called(1);
+          verifyNever(() => mockChangelog.updateChangelogSingleFile(any(), 4));
+        },
+      );
     });
   });
+}
+
+/// Used to mock the `updateChangelogSingleFile` callback
+class MockChangelogSingleFileUpdater extends Mock
+    implements AssetChangelogManager {
+  MockChangelogSingleFileUpdater() {
+    registerFallbackValue(ChangedAsset.empty());
+    when(
+      () => this.updateChangelogSingleFile(any(), any()),
+    ).thenAnswer((_) => (_, _) {});
+  }
 }
