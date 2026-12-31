@@ -11,46 +11,46 @@ final _pubspecVersionRegex = RegExp(
   multiLine: true,
 );
 
-/// Represents a complete or running session of the application where at least one file is modified
+/// Represents a complete or running session of the application where at least one file is modified.
 class Session {
-  /// The command that started the session
+  /// The command that started the session.
   final String command;
 
-  /// Cli args list
+  /// Cli args list.
   final List<String> args;
 
-  /// Release bundle size before and after compression
+  /// Release bundle size before and after compression.
   final ChangedValue<int>? bundleSize;
 
-  /// Session start
+  /// Session start.
   final DateTime startedAt;
 
-  /// Session end
+  /// Session end.
   final DateTime? endedAt;
 
-  /// How many files were compressed in the session
+  /// How many files were compressed in the session.
   final int totalFilesCompressed;
 
-  /// Whether this session was run in `force` mode
+  /// Whether this session was run in `force` mode.
   ///
-  /// Force mode makes the app ignore media_log.json, and compress everything (except previous output dirs)
+  /// Force mode makes the app ignore media_log.json, and compress everything (except previous output dirs).
   final bool force;
 
-  /// Cli mode for the session
+  /// Cli mode for the session.
   final CliMode mode;
 
-  /// List of relative output paths for past and current sessions
+  /// List of relative output paths for past and current sessions.
   ///
-  /// Contents of these folders are ignored unless the --force flag is used
+  /// Contents of these folders are ignored unless the --force flag is used.
   List<String> outputPaths;
 
-  /// Project version where the package was used
+  /// Project version where the package was used.
   late final String projectVersion;
 
-  /// Package version
+  /// Package version.
   late final String mediaAssetOptimizerVersion;
 
-  /// Create a session
+  /// Create a session.
   Session({
     required this.command,
     required this.args,
@@ -63,9 +63,9 @@ class Session {
     required this.mode,
   });
 
-  /// Use this to initialize the Session
+  /// Use this to initialize the Session.
   ///
-  /// Locates the running Dart package and gets the version as well as the project version
+  /// Locates the running Dart package and gets the version as well as the project version.
   Future<Session> init() async {
     projectVersion = _readVersionFromPubspec(
       p.join(Directory.current.path, 'pubspec.yaml'),

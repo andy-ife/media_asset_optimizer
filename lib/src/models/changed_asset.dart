@@ -6,30 +6,30 @@ import 'package:media_asset_optimizer/src/utils/extension.dart';
 /// Note that this class is not used to represent or encapsulate a file or path during regular application operations.
 /// Its main use is to represent a (changed) file in the file list in `media_log.json`.
 ///
-/// The `media_log.json` changelog file contains a list of [ChangedAsset.toJson]
+/// The `media_log.json` changelog file contains a list of [ChangedAsset.toJson].
 class ChangedAsset {
-  /// The basename of the asset
+  /// The basename of the asset (with extension).
   final String name;
 
-  /// The relative path of the asset
+  /// The relative path of the asset.
   final String relativePath;
 
-  /// The relative output path of the asset
+  /// The relative output path of the asset.
   final String? outputPath;
 
-  /// File hash before and after compression
+  /// File hash before and after compression.
   final ChangedValue<String> fileHashChanged;
 
-  /// File size before and after compression
+  /// File size before and after compression.
   final ChangedValue<int> fileSizeChanged;
 
-  /// Last modified
+  /// Last modified.
   final DateTime modifiedAt;
 
-  /// Compression quality
+  /// Compression quality.
   final int? compressionQuality;
 
-  /// Create a [ChangedAsset]
+  /// Create a [ChangedAsset].
   const ChangedAsset({
     required this.name,
     required this.relativePath,

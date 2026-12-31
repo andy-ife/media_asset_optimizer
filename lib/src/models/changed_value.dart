@@ -1,7 +1,7 @@
 /// Represents before-and-after values of an object [T] that changed.
 ///
-/// In practice, we use this to hold the size and hash values of an asset before and after compression.
-/// [ChangedValue<int>] and [ChangedValue<String>] respectively.
+/// In practice, we use this to hold the size and hash values of an asset before and after compression -
+/// `ChangedValue<int>` and `ChangedValue<String>` respectively.
 class ChangedValue<T extends Comparable> {
   final T before;
   final T? after;

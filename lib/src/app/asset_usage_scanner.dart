@@ -19,23 +19,23 @@ class AssetUsageScanner {
   final FileSystemClient fs;
   final Console console;
 
-  /// Base Flutter assets dir
+  /// Base Flutter assets dir.
   AssetPath get _assetsDir =>
       AssetPath(projectRoot: fs.projectRoot, relative: 'assets');
 
-  /// Android resources dir
+  /// Android resources dir.
   AssetPath get _androidAssetsDir => AssetPath(
     projectRoot: fs.projectRoot,
     relative: 'android/app/src/main/res',
   );
 
-  /// iOS assets dir
+  /// iOS assets dir.
   AssetPath get _iosAssetsDir => AssetPath(
     projectRoot: fs.projectRoot,
     relative: 'ios/Runner/Assets.xcassets',
   );
 
-  /// All assets
+  /// All assets.
   List<AssetPath> get allAssetsDirs => [
     _assetsDir,
     _androidAssetsDir,
@@ -63,22 +63,22 @@ class AssetUsageScanner {
     );
   }
 
-  /// Scans the Flutter assets folder
+  /// Scans the Flutter assets folder.
   Set<AssetPath> getFlutterAssets() {
     return findAllAssetsInDirectory(_assetsDir);
   }
 
-  /// Scans the Android resources folder
+  /// Scans the Android resources folder.
   Set<AssetPath> getAndroidAssets() {
     return findAllAssetsInDirectory(_androidAssetsDir);
   }
 
-  /// Scans the iOS assets folder
+  /// Scans the iOS assets folder.
   Set<AssetPath> getIosAssets() {
     return findAllAssetsInDirectory(_iosAssetsDir);
   }
 
-  /// Retrieves assets declared in the pubspec.yaml file
+  /// Retrieves assets declared in the pubspec.yaml file.
   Set<AssetPath> getPubspecAssets() {
     return extractPubspecAssets();
   }
@@ -87,7 +87,7 @@ class AssetUsageScanner {
   // Helpers
   // ==============
 
-  /// Returns the list of assets from the assets section if present in pubspec.yaml
+  /// Returns the list of assets from the assets section if present in pubspec.yaml.
   Set<AssetPath> extractPubspecAssets() {
     final pubspecContent = fs.readPubspec();
     if (!(pubspecNameRegex.hasMatch(pubspecContent) &&
@@ -132,7 +132,7 @@ class AssetUsageScanner {
 
   /// Find all [AssetPath] in a directory.
   ///
-  /// Excludes hidden files
+  /// Excludes hidden files.
   Set<AssetPath> findAllAssetsInDirectory(AssetPath dir) {
     final files = <AssetPath>{};
     if (!fs.directoryExists(dir.absolute)) {

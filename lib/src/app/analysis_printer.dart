@@ -3,9 +3,9 @@ import 'package:media_asset_optimizer/src/models/compression_result.dart';
 import 'package:media_asset_optimizer/src/io/tui/console.dart';
 import 'package:media_asset_optimizer/src/utils/extension.dart';
 
-/// Handles printing of dry run and compression analysis to the terminal
+/// Handles printing of dry run and compression analysis to the terminal.
 class AnalysisPrinter {
-  /// Creates an [AnalysisPrinter] with a [FileSystemClient] and [Console] to use for printing
+  /// Creates an [AnalysisPrinter] with a [FileSystemClient] and [Console] to use for printing.
   AnalysisPrinter({required this.fs, Console? console})
     : console = console ?? Console(),
       assert(
@@ -17,7 +17,7 @@ class AnalysisPrinter {
   final Console console;
 
   /// Prints analysis of the discovered files before compression. This includes the file tree,
-  /// total assets, assets to be compressed, total size, skipped assets, target quality, and output path
+  /// total assets, assets to be compressed, total size, skipped assets, target quality, and output path.
   void printCompressAnalysis(CompressionResult result) {
     final isAll =
         result.assetsToIgnore == null || result.assetsToIgnore!.isEmpty;
@@ -118,7 +118,7 @@ class AnalysisPrinter {
     );
   }
 
-  /// Summarizes work done after a successful session
+  /// Summarizes work done after a successful session.
   void printWorkSummary(CompressionResult? result) {
     final hasCompressed =
         result != null &&

@@ -28,7 +28,7 @@ class CompressionClient {
     this.ffmpegPath,
   }) : img = ImageTranscoder();
 
-  /// Initializes the native libraries
+  /// Initializes the native libraries.
   Future<CompressionClient> init() async {
     final packageUri = Uri.parse(
       'package:media_asset_optimizer/media_asset_optimizer.dart',
@@ -106,9 +106,9 @@ class CompressionClient {
   MediaCoreTranscoder? mct;
   FfmpegTranscoder? fft;
 
-  /// [CompressionClient] objects should always be created asynchronously via [CompressionClient.init]
+  /// [CompressionClient] objects should always be created asynchronously via [CompressionClient.init].
   ///
-  /// This is to ensure that the required native libraries are loaded properly
+  /// This is to ensure that the required native libraries are loaded properly.
   bool initialized = false;
 
   int get _imageQuality => (quality ?? defaultQuality).clamp(1, 100).toInt();
@@ -141,6 +141,7 @@ class CompressionClient {
     return output;
   }
 
+  /// Transcode an image using an [ImageTranscoder].
   double compressImage(AssetPath asset) {
     final resolvedOutputPath = _outputPathFor(asset);
     final inputBytes = fs.readAsBytes(asset.absolute);
@@ -165,6 +166,7 @@ class CompressionClient {
     }
   }
 
+  /// Transcode video or audio using the appropriate platform-specific transcoder or a shared transcoder in the case of `.webm` and `.ogg`.
   double compressVideoOrAudio(AssetPath asset) {
     final tempPath = p.join(
       fs.projectRoot,
@@ -264,9 +266,7 @@ class CompressionClient {
     switch (path.getAssetType()) {
       case AssetType.image:
         return compressImage(path);
-      case AssetType.video:
-        return compressVideoOrAudio(path);
-      case AssetType.audio:
+      case AssetType.video || AssetType.audio:
         return compressVideoOrAudio(path);
       case AssetType.unkown:
         return null;

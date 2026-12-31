@@ -21,16 +21,16 @@ const audioExtensions = ['.m4a', '.mp3', '.ogg', '.opus', '.wav', '.aac'];
 ///
 /// This can be any kind of folder or file. `Asset` is our domain name.
 class AssetPath {
-  /// Absolute path to project root
+  /// Absolute path to project root.
   late final String _projectRoot;
 
   /// Whether [absolute] is allowed to live outside [_projectRoot]
   late final bool _skipRelativeCheck;
 
-  /// Absolute path
+  /// Absolute path.
   late final String absolute;
 
-  /// Relative path
+  /// Relative path.
   late final String relative;
 
   /// Create an [AssetPath] with [absolute], [relative], and [projectRoot] paths.
@@ -108,7 +108,7 @@ class AssetPath {
     relative = '';
   }
 
-  /// Used to represent a null or empty AssetPath
+  /// Used to represent a null or empty AssetPath.
   factory AssetPath.empty() => AssetPath._empty();
 
   AssetPath copyWith({String? absolute, String? relative}) {

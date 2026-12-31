@@ -1,7 +1,7 @@
 import 'package:media_asset_optimizer/src/models/asset_path.dart';
 import 'package:media_asset_optimizer/src/models/changed_asset.dart';
 
-/// Represents the result of a compression session by the application
+/// Represents the result of a compression session by the application.
 ///
 /// This is the main way to pass data across [App] components.
 class CompressionResult {
@@ -23,50 +23,50 @@ class CompressionResult {
     required this.force,
   });
 
-  /// All assets in the project including non-media assets
+  /// All assets in the project including non-media assets.
   Set<AssetPath> allMediaAssets;
 
   /// Assets to be compressed. Media assets only. Usually excludes previously compressed assets via media_log.json,
-  /// but this behaviour can be overriden using `--force` Cli Flag
+  /// but this behaviour can be overriden using `--force` Cli Flag.
   List<AssetPath> assetsForCompression;
 
   /// Assets compressed successfully without errors.
-  /// Ready to be processed by [AssetChangelogManager] and added to the [logFile]
+  /// Ready to be processed by [AssetChangelogManager] and added to the [logFile].
   List<ChangedAsset> assetsCompressedSuccessfully;
 
-  /// List of previously compressed assets from media_log.json that we are skipping
+  /// List of previously compressed assets from media_log.json that we are skipping.
   List<AssetPath>? skippedAssets;
 
-  /// User-specified list of assets to ignore
+  /// User-specified list of assets to ignore.
   List<AssetPath>? assetsToIgnore;
 
-  /// Used to print the file tree
+  /// Used to print the file tree.
   Map<String, dynamic> assetsForCompressionTree;
 
-  /// Space taken by all media assets before compression
+  /// Space taken by all media assets before compression.
   double spaceOfMediaAssetsBeforeCompress;
 
-  /// Estimated space that will be saved after compression. Calculated before compression
+  /// Estimated space that will be saved after compression. Calculated before compression.
   double potentiallySavedSpace;
 
-  /// Accurate space taken by media assets after compression. Calculated after compression
+  /// Accurate space taken by media assets after compression. Calculated after compression.
   double? spaceOfMediaAssetsAfterCompress;
 
-  /// Compression quality. Default is 80
+  /// Compression quality. Default is 80.
   int quality;
 
-  /// Output folder for compressed files
+  /// Output folder for compressed files.
   AssetPath? outputPath;
 
-  /// Whether analysis has been performed
+  /// Whether analysis has been performed.
   bool hasAnalyzed;
 
-  /// Whether compression has been performed
+  /// Whether compression has been performed.
   bool hasCompressed;
 
-  /// Whether the JUST COMPLETED SESSION was run in `force` mode
+  /// Whether the JUST COMPLETED SESSION was run in `force` mode.
   ///
-  /// Force mode makes the app ignore media_log.json, and compress everything (except previous output dirs)
+  /// Force mode makes the app ignore media_log.json, and compress everything (except previous output dirs).
   final bool force;
 
   @override

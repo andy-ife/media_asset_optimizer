@@ -10,26 +10,26 @@ import 'package:media_asset_optimizer/src/models/session.dart';
 import 'package:media_asset_optimizer/src/utils/extension.dart';
 import 'package:path/path.dart' as p;
 
-/// Source of truth for asset changelogs
+/// Source of truth for asset changelogs.
 const logFile = 'media_log.json';
 
 /// Manages the asset changelog file [logFile] to track previously compressed assets and skip them
-/// on subsequent runs to prevent recompression
+/// on subsequent runs to prevent recompression.
 class AssetChangelogManager {
   final FileSystemClient fs;
   final Console console;
 
-  /// Metadata about the current running session of the app
+  /// Metadata about the current running session of the app.
   Session session;
 
-  /// List of files/assets from the [logFile]
+  /// List of files/assets from the [logFile].
   List<ChangedAsset> _changelogAssets = [];
 
-  /// Full changelog file path
+  /// Full changelog file path.
   AssetPath get _logPath =>
       AssetPath(projectRoot: fs.projectRoot, relative: logFile);
 
-  /// Creates an AssetChangelogManager with a [FileSystemClient], [Console], and [Session]
+  /// Creates an AssetChangelogManager with a [FileSystemClient], [Console], and [Session].
   AssetChangelogManager({
     required this.fs,
     required this.console,
@@ -153,10 +153,10 @@ class AssetChangelogManager {
     _saveToLogFile(changelogJson);
   }
 
-  /// Compares assets from the [logFile] with [allAssets] to prevent repeated compression
+  /// Compares assets from the [logFile] with [allAssets] to prevent repeated compression.
   ///
   /// Returns a set of assets that are cleared for compression
-  /// (i.e they haven't been compressed before, or some metadata about them changed and now allows recompression)
+  /// (i.e they haven't been compressed before, or some metadata about them changed and now allows recompression).
   Set<AssetPath> getUntrackedAssetsForCompression(Set<AssetPath> allAssets) {
     final result = <AssetPath>{};
 

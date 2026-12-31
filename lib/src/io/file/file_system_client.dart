@@ -7,7 +7,7 @@ import 'package:path/path.dart' as p;
 
 /// Simple wrapper around dart:io.
 ///
-/// Contains information about the Dart process, current project and directories
+/// Contains information about the Dart process, current project and directories.
 class FileSystemClient {
   /// Creates a [FileSystemClient].
   ///
@@ -19,10 +19,10 @@ class FileSystemClient {
     _findProjectRoot();
   }
 
-  /// Absolute path to project root
+  /// Absolute path to project root.
   late final String projectRoot;
 
-  /// Absolute path to pubspec file
+  /// Absolute path to pubspec file.
   late final String pubspecPath;
 
   final List<String> ignoredDirs; // folders to ignore during code search

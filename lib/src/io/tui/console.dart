@@ -38,7 +38,7 @@ String ansiUpdateCursorPosition(int row, int col) => '\x1b[$row;${col}H';
 /// Simple wrapper around [Stdin] and [Stdout].
 ///
 /// Use this everywhere in the application that requires reading or writing to the terminal.
-/// Never use dart:io methods directly
+/// Never use dart:io methods directly.
 class Console {
   /// Creates a new [Console].
   ///
@@ -47,7 +47,7 @@ class Console {
 
   /// Use this to initialize the native library.
   ///
-  /// The native library is used to enable/disable raw mode on Windows/POSIX terminals
+  /// The native library is used to enable/disable raw mode on Windows/POSIX terminals.
   Future<Console> init() async {
     final packageUri = Uri.parse(
       'package:media_asset_optimizer/media_asset_optimizer.dart',
@@ -103,7 +103,7 @@ class Console {
     return this;
   }
 
-  // Used to enable/disable raw mode on the native Windows/POSIX terminal
+  // Used to enable/disable raw mode on the native Windows/POSIX terminal.
   late final NativeConsole nativeConsole;
 
   bool _isRawMode = false;
@@ -117,10 +117,10 @@ class Console {
     _isRawMode = value;
   }
 
-  /// Checks if we initialize the console properly using [init]
+  /// Checks if we initialize the console properly using [init].
   ///
   /// It's important to call [init] whenever creating a Console because it looks up
-  /// and loads the required native libraries
+  /// and loads the required native libraries.
   bool initialized = false;
 
   bool get rawMode => _isRawMode;
@@ -133,12 +133,12 @@ class Console {
 
   bool loading = false; // tracks ongoing terminal work
 
-  /// A print() implementation that is aware of ongoing terminal work
+  /// A print() implementation that is aware of ongoing terminal work.
   ///
   /// The loading message/spinner is always shown on the last line of the terminal. If
   /// [_print] is called while some work is ongoing (i.e loading == true), [_print] will
   /// clear the current loading text before sending its output. It also leaves an extra newline
-  /// so the loading work can continue printing its status once [_print] is done
+  /// so the loading work can continue printing its status once [_print] is done.
   void _print(String value) {
     if (loading) write(ansiEraseLine); // clear the spinner
     return print(
@@ -345,8 +345,8 @@ class Console {
     }
   }
 
-  /// Windows 10+ now supports setting cursor position via ANSI
-  /// No need for native calls via ffi
+  /// Windows 10+ now supports setting cursor position via ANSI.
+  /// No need for native calls via ffi.
   set cursorPosition(Point? value) {
     if (value == null) return;
     write(ansiUpdateCursorPosition(value.y.toInt() + 1, value.x.toInt() + 1));
@@ -402,12 +402,12 @@ class Console {
     printHint('=============');
   }
 
-  /// Print error. Adds leading and trailing newlines by default
+  /// Print error.
   void printError(String message) {
     _print('$ansiRed$message$ansiResetColor');
   }
 
-  /// For small phrases/snippets
+  /// For small phrases/snippets.
   void printHint(String message) {
     _print('$ansiCyan$message$ansiResetColor');
   }
@@ -429,12 +429,12 @@ class Console {
   }
 
   /// Offloads [work] to a separate Isolate, while printing [message]
-  /// and a loading animation on the main Isolate
+  /// and a loading animation on the main Isolate.
   ///
   /// Important to remember that [work] runs in a new Isolate, so variables
   /// from the main Isolate are copied implicitly to the new Isolate.
   /// Meaning that mutating them in the new Isolate will NOT reflect in the
-  /// old Isolate
+  /// old Isolate.
   Future<T> printLoading<T>({
     required String message,
     required T Function() work,
@@ -499,7 +499,7 @@ class Console {
 
   /// Asks the user to select one out of multiple options.
   /// [optionsAndHints] is a map of options (keys) and their respective, optional hints (values).
-  /// Hint will be shown in dim text when the associated item is hovered
+  /// Hint will be shown in dim text when the associated item is hovered.
   int printSelect({
     required String message,
     required Map<String, String?> optionsAndHints,
