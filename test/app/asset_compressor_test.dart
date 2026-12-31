@@ -556,7 +556,7 @@ class MockChangelogSingleFileUpdater extends Mock
   MockChangelogSingleFileUpdater() {
     registerFallbackValue(ChangedAsset.empty());
     when(
-      () => this.updateChangelogSingleFile(any(), any()),
+      () => updateChangelogSingleFile(any(), any()),
     ).thenAnswer((_) => (_, _) {});
   }
 }
